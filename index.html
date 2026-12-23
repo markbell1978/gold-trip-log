@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Gold trip log</title>
+<title>The Prospector's Journal</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#a63d1f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
-<meta name="apple-mobile-web-app-title" content="Gold log">
+<meta name="apple-mobile-web-app-title" content="Prospector">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:'Work Sans';font-weight:400;src:url(fonts/work-sans-latin-400-normal.woff2) format('woff2')}
@@ -97,7 +97,7 @@ label{display:grid;gap:5px;font-weight:500;font-size:15px}label small,.hint{font
 .spotby{margin-bottom:6px}.spotby button,.slot .spotby button{justify-self:stretch;width:100%;padding-inline:8px;line-height:1.25}.slot .spotby{margin:0}
 .os{color:var(--ink);font-weight:600}.os:empty{display:none}
 </style></head><body>
-<div id="view"><div class="wrap" style="padding-block:40px"><h1>Gold trip log</h1><p>Opening your logbook…</p></div></div>
+<div id="view"><div class="wrap" style="padding-block:40px"><h1>The Prospector's Journal</h1><p>Opening your logbook…</p></div></div>
 <button id="mnu" data-a="menu" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 <dialog id="pk" aria-labelledby="pkt"></dialog><dialog id="menu" aria-label="Menu"><button data-a="spot" disabled>Save this spot</button><button data-a="newtrip" disabled>Start a trip</button><button data-a="back" data-h="#back">Find my way back</button><button data-a="cal" data-h="#calendar">Calendar</button><button data-a="map" data-h="#map">Gold map</button><button data-a="home">All trips</button><button class="shut" data-a="unmenu">Close menu</button></dialog>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
@@ -376,7 +376,7 @@ function render(){
   if(location.hash==='#back')return backView();
   if(t)trip(t);else{
     const g=sum(finds),best=Math.max(0,...finds.map(f=>num(f.grams)||0));
-    view.innerHTML=`<header class="hero"><div class="wrap top"><div><h1>Gold trip log</h1><div class="total"><span><span class="num">${wt(g)}</span> found so far</span>${best?`<span><span class="num">${wt(best)}</span> best find</span>`:''}</div></div><div class="row"><button class="main" data-a="spot" ${ready?'':'disabled'}>Save this spot</button></div></div><svg id="ground" role="img" aria-label="A prospector panning beside a river, with your finds shown in the ground below at the depth they were dug"></svg></header>
+    view.innerHTML=`<header class="hero"><div class="wrap top"><div><h1>The Prospector's Journal</h1><div class="total"><span><span class="num">${wt(g)}</span> found so far</span>${best?`<span><span class="num">${wt(best)}</span> best find</span>`:''}</div></div><div class="row"><button class="main" data-a="spot" ${ready?'':'disabled'}>Save this spot</button></div></div><svg id="ground" role="img" aria-label="A prospector panning beside a river, with your finds shown in the ground below at the depth they were dug"></svg></header>
     <main class="wrap"><p id="msg" role="status">${esc(note)}</p>${install()}${trips.length?`<div class="row bar"><h2>Your trips</h2><div class="row"><input id="q" type="search" placeholder="Search trips and notes" aria-label="Search trips and notes" value="${esc(query)}">${unitBtn()}${downloads?'<button data-a="csv">Export spreadsheet</button>':''}</div></div><ul class="trips" id="list">${list()}</ul>`
     :ready?`<div class="empty"><h2>Log your first trip</h2><p>Tap Save this spot whenever you want to remember where you're standing, or open the menu at the top right to start a trip, then add finds and photos as you go. It all works without signal.</p></div>`:''}${keepSafe()}</main>`;
     if(keep&&$('q')){$('q').focus();$('q').setSelectionRange(query.length,query.length)}
