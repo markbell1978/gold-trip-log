@@ -95,6 +95,7 @@ label{display:grid;gap:5px;font-weight:500;font-size:15px}label small,.hint{font
 .pkwrap{position:relative;min-height:0;border-radius:10px;overflow:hidden}#pkm{height:100%;background:var(--sea);z-index:0;font:inherit}.pkwrap>svg{position:absolute;left:50%;top:50%;width:44px;height:52px;margin:-50px 0 0 -22px;pointer-events:none;z-index:1}
 #pkm .leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;background:var(--bg);color:var(--ink)}#pkm .leaflet-control-scale-line{background:var(--bg);color:var(--ink);border-color:var(--ink);font-size:13px;line-height:1.4}.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .spotby{margin-bottom:6px}.spotby button,.slot .spotby button{justify-self:stretch;width:100%;padding-inline:8px;line-height:1.25}.slot .spotby{margin:0}
+.os{color:var(--ink);font-weight:600}.os:empty{display:none}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>Gold trip log</h1><p>Opening your logbook…</p></div></div>
 <button id="mnu" data-a="menu" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -123,8 +124,33 @@ const go=h=>{location.hash=h;render();scrollTo(0,0)};
 const KINDS=['Nugget','Flakes','Fine gold','Specimen in quartz','Sample','No gold','Just a spot'];
 const WAYS=['Metal detecting','Panning','Sluicing','Dry blowing','Rock sampling','Soil sampling','Scouting'];
 
+// ---- Ordnance Survey grid references (Great Britain) ----
+// The phone's GPS and the OS grid use slightly different models of the Earth, so shift between them first
+function toGrid(lat,lng){
+  const D=Math.PI/180,p=lat*D,l=lng*D,a1=6378137,e1=.00669437999014,n1=a1/Math.sqrt(1-e1*Math.sin(p)**2),X=n1*Math.cos(p)*Math.cos(l),Y=n1*Math.cos(p)*Math.sin(l),Z=n1*(1-e1)*Math.sin(p);
+  const k=1+20.4894e-6,S=D/3600,rx=-.1502*S,ry=-.247*S,rz=-.8421*S,x=-446.448+X*k-Y*rz+Z*ry,y=125.157+X*rz+Y*k-Z*rx,z=-542.06-X*ry+Y*rx+Z*k;
+  const a=6377563.396,b=6356256.909,e=1-b*b/(a*a),h=Math.hypot(x,y),F=.9996012717;let f=Math.atan2(z,h*(1-e));for(let i=0;i<6;i++)f=Math.atan2(z+e*a/Math.sqrt(1-e*Math.sin(f)**2)*Math.sin(f),h);
+  const g=Math.atan2(y,x)+2*D,f0=49*D,n=(a-b)/(a+b),s=Math.sin(f),c=Math.cos(f),t2=Math.tan(f)**2,v=a*F/Math.sqrt(1-e*s*s),r=a*F*(1-e)/(1-e*s*s)**1.5,q=v/r-1,d=f-f0,m=f+f0;
+  const M=b*F*((1+n+1.25*n*n+1.25*n**3)*d-(3*n+3*n*n+2.625*n**3)*Math.sin(d)*Math.cos(m)+(1.875*n*n+1.875*n**3)*Math.sin(2*d)*Math.cos(2*m)-35/24*n**3*Math.sin(3*d)*Math.cos(3*m));
+  return[4e5+v*c*g+v/6*c**3*(v/r-t2)*g**3+v/120*c**5*(5-18*t2+t2*t2+14*q-58*t2*q)*g**5,-1e5+M+v/2*s*c*g*g+v/24*s*c**3*(5-t2+9*q)*g**4+v/720*s*c**5*(61-58*t2+t2*t2)*g**6];
+}
+function fromGrid(E,N){let lat=54.5,lng=-2;for(let i=0;i<25;i++){const [e,n]=toGrid(lat,lng);lat+=(N-n)/111200;lng+=(E-e)/(111320*Math.cos(lat*Math.PI/180))}return{lat:+lat.toFixed(6),lng:+lng.toFixed(6)}}
+// The grid covers Great Britain and the Isle of Man, not Ireland or France
+const inGB=(a,b)=>a>49.85&&a<60.9&&b>-8.7&&b<1.8&&!(a>51.2&&a<55.28&&b<-5.42)&&!(a<55.5&&a>51.2&&b<-6.6)&&!(a<51.05&&b>1.45)&&!(a<50.5&&b>.4);
+const GRID='ABCDEFGHJKLMNOPQRSTUVWXYZ';
+function osRef(lat,lng){
+  if(!inGB(lat,lng))return'';const [E,N]=toGrid(lat,lng);if(!(E>=0&&E<7e5&&N>=0&&N<13e5))return'';
+  const e=Math.floor(E/1e5),n=Math.floor(N/1e5),w=v=>String(Math.floor(v%1e5/10)).padStart(4,'0');
+  return GRID[19-n-(19-n)%5+Math.floor((e+10)/5)]+GRID[(19-n)*5%25+e%5]+' '+w(E)+' '+w(N);
+}
+function osRead(s){
+  const m=/^\s*([HJNOST])([A-HJ-Z])[\s,]*(\d[\d\s,]*)$/i.exec(s);if(!m)return null;const d=m[3].replace(/\D/g,''),h=d.length/2;if(h<3||h>5||h%1)return null;
+  const a=GRID.indexOf(m[1].toUpperCase()),b=GRID.indexOf(m[2].toUpperCase()),u=10**(5-h),E=((a-2+25)%5*5+b%5)*1e5+d.slice(0,h)*u+u/2,N=(19-Math.floor(a/5)*5-Math.floor(b/5))*1e5+d.slice(h)*u+u/2;
+  if(E>=7e5||N<0||N>=13e5)return null;const p=fromGrid(E,N);return inGB(p.lat,p.lng)?p:null;
+}
+const spotText=(a,b)=>{const o=osRef(a,b);return o?`OS ${o} (${a}, ${b})`:a+', '+b};
 function coords(s){
-  s=String(s||'').trim();if(!s)return null;
+  s=String(s||'').trim();if(!s)return null;const g=osRead(s);if(g)return g;
   let a,b;const m=[...s.matchAll(/(\d+(?:\.\d+)?)\s*°?\s*(?:(\d+(?:\.\d+)?)\s*['′’]\s*)?(?:(\d+(?:\.\d+)?)\s*["″”]\s*)?([NSEW])\b/gi)];
   if(m.length===2){for(const x of m){const h=x[4].toUpperCase(),v=(+x[1]+(+x[2]||0)/60+(+x[3]||0)/3600)*(/[SW]/.test(h)?-1:1);/[NS]/.test(h)?a=v:b=v}}
   else{const p=/(-?\d{1,3}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/.exec(s);if(p){a=+p[1];b=+p[2]}}
@@ -310,7 +336,7 @@ async function mapView(){
   $('mt').dataset.o=o;$('mt').value=mt;const box=$('gmap');
   try{await loadLibs()}catch{if($('mn'))$('mn').textContent="The map didn't load. Go back and open it again.";return}
   if($('gmap')!==box||map)return;
-  map=L.map(box,{minZoom:2,maxZoom:20,maxBounds:[[-85,-200],[85,200]],attributionControl:true}).setView([10,20],2);
+  map=L.map(box,{minZoom:2,maxZoom:20,maxBounds:[[-85,-200],[85,200]],attributionControl:true}).setView([54.5,-3.4],5);
   const ground0=canvasBase();base=ground0.layer.addTo(map);map.recolor=ground0.recolor;
   map.attributionControl.setPrefix(false);$('mb').value=store.get('base')||'';backdrop();
   L.control.scale({maxWidth:130}).addTo(map);towns=L.layerGroup().addTo(map);
@@ -329,9 +355,9 @@ async function findOnMap(id){
   try{await loadLibs()}catch{if(el.isConnected)$('pks').textContent="The map didn't load. Check your signal and try again.";return}
   if(!el.isConnected||!box.open||form!==F)return;
   const near=[coords(inp.value),...(F.slots?['park','camp'].map(k=>coords($('l-'+k)?.value)):[])].find(Boolean),same=[...finds,...bases(),...snaps].filter(hasPos),last=same.filter(x=>x.trip===F.trip).pop()||(fix&&Date.now()-fix.at<36e5?fix:null)||same.sort((a,b)=>(a.made||0)-(b.made||0)).pop();
-  const from=near||last,m=L.map(el,{minZoom:2,maxZoom:20,maxBounds:[[-85,-200],[85,200]],attributionControl:true}).setView(from?[from.lat,from.lng]:[-26,134],from?(near?16:14):3),g=canvasBase(),names=L.layerGroup();
+  const from=near||last,m=L.map(el,{minZoom:2,maxZoom:20,maxBounds:[[-85,-200],[85,200]],attributionControl:true}).setView(from?[from.lat,from.lng]:[54.5,-3.4],from?(near?16:14):5),g=canvasBase(),names=L.layerGroup();
   g.layer.addTo(m);names.addTo(m);L.control.scale({maxWidth:130}).addTo(m);let moved=!!from,off;const fitBox=new ResizeObserver(()=>m.invalidateSize({animate:false}));fitBox.observe(el);
-  const show=()=>{const c=m.getCenter(),ok=m.getZoom()>=12;box.querySelector('[data-a=usepick]').disabled=!ok;$('pks').textContent=ok?`Move the map until the pin is on your spot. ${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}`:'Zoom in closer to your spot.'};
+  const show=()=>{const c=m.getCenter(),ok=m.getZoom()>=12;box.querySelector('[data-a=usepick]').disabled=!ok;$('pks').textContent=ok?`Move the map until the pin is on your spot. ${spotText(c.lat.toFixed(6),c.lng.toFixed(6))}`:'Zoom in closer to your spot.'};
   m.on('moveend',()=>{show();label(m,names)});m.on('dragstart zoomstart',()=>moved=true);
   picker={m,g,use(){const c=m.getCenter().wrap(),o=id?(F.slots?.[id]||F.items?.find(x=>x.id===id)):F;inp.value=c.lat.toFixed(6)+', '+c.lng.toFixed(6);if(o){o.acc=null;o.gpsText=''}if(out)out.textContent='Location set from the map.';grab();box.close()},end(){off?.();fitBox.disconnect();m.remove();picker=null}};
   m.attributionControl.setPrefix(false);const sel=$('pkb');let top=null;const lay=()=>{top?.remove();top=sheet(sel.value)?.addTo(m)||null};sel.value=store.get('pbase')??store.get('base')??(navigator.onLine?'osm':'');sel.onchange=()=>{store.set('pbase',sel.value);lay()};lay();
@@ -373,8 +399,8 @@ function trip(t){
 const okId=i=>typeof i==='string'&&/^[\w.-]+$/.test(i);
 const pics=(p,ed)=>Array.isArray(p)&&p.length?`<div class="pics">${p.filter(okId).map(i=>`<div><a href="_blob/${i}" data-a="view" data-id="${i}"><img loading="lazy" src="_blob/${i}" alt="Photo of the find"></a>${ed?`<button type="button" data-a="unpic" data-id="${i}">Remove</button>`:''}</div>`).join('')}</div>`:'';
 
-const HOW='Use your location if you are at the spot now, find it on the map, or type the two numbers.';
-const link=x=>hasPos(x)?`<div class="row go"><button class="main" data-a="guide" data-ll="${x.lat},${x.lng}" data-n="${esc((num(x.grams)>0?wt(num(x.grams))+' ':'')+(x.kind?nm(x):'Photo spot'))}" data-note="${esc(String(x.note||'').slice(0,160))}">Guide me back</button><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}">Google Maps</a></div><p class="soft">${x.lat}, ${x.lng}${num(x.acc)?`, within about ${Math.round(num(x.acc))} m`:''}</p>`:'<p class="soft">No location saved. Tap Edit to add one.</p>';
+const HOW='Use your location if you are at the spot now, find it on the map, or type an OS grid reference or latitude and longitude.';
+const link=x=>hasPos(x)?`<div class="row go"><button class="main" data-a="guide" data-ll="${x.lat},${x.lng}" data-n="${esc((num(x.grams)>0?wt(num(x.grams))+' ':'')+(x.kind?nm(x):'Photo spot'))}" data-note="${esc(String(x.note||'').slice(0,160))}">Guide me back</button><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}">Google Maps</a></div><p class="soft">${osRef(x.lat,x.lng)?`<b class="os">OS ${osRef(x.lat,x.lng)}</b><br>`:''}${x.lat}, ${x.lng}${num(x.acc)?`, within about ${Math.round(num(x.acc))} m`:''}</p>`:'<p class="soft">No location saved. Tap Edit to add one.</p>';
 function diary(id){
   const l=shotsOf(id).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.time||'').localeCompare(b.time||'')||(a.made||0)-(b.made||0));
   const says=talksOf(id).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||(a.made||0)-(b.made||0));
@@ -391,13 +417,13 @@ let undo=null;const locOf=x=>x&&hasPos(x)?{lat:x.lat,lng:x.lng,alt:x.alt??null,d
 const seen=id=>{const p=snaps.find(p=>p.photo===id);if(p)return{col:'photos',d:p,what:'photo'};const f=finds.find(f=>f.photos?.includes(id));return f&&{col:'finds',d:f,what:f.kind==='Hole'?'hole':'find'}};
 function viewer(id,said=''){
   if(!okId(id))return;const o=!form&&seen(id),d=o&&o.d,has=d&&hasPos(d),own=d&&locOf(d.own),v=$('pv');if(!v.open)undo=null;
-  v.innerHTML=`<img src="_blob/${id}" alt="${esc(d&&d.note||'Photo')}"><div class="set">${o?`<p id="pvs" role="status">${esc(said||(has?'Location of this '+o.what+': '+d.lat+', '+d.lng:'No location saved for this '+o.what+'.'))}</p>${undo?`<button data-a="undospot" data-id="${id}">Undo</button>`:own&&!sameLoc(own,d)?`<button class="gold" data-a="ownspot" data-id="${id}">Set location to where this photo was taken</button>`:own?'<p><small>This is where the photo was taken.</small></p>':`<label class="pick gold">Set location to where this photo was taken<input type="file" accept="image/*" data-spot="${id}"></label><small>Choose the same photo again so its GPS can be read. On iPhone, tap Photo Library, then Options, and switch Location on.</small>`}`:''}<button data-a="unview">Close</button></div>`;
+  v.innerHTML=`<img src="_blob/${id}" alt="${esc(d&&d.note||'Photo')}"><div class="set">${o?`<p id="pvs" role="status">${esc(said||(has?'Location of this '+o.what+': '+spotText(d.lat,d.lng):'No location saved for this '+o.what+'.'))}</p>${undo?`<button data-a="undospot" data-id="${id}">Undo</button>`:own&&!sameLoc(own,d)?`<button class="gold" data-a="ownspot" data-id="${id}">Set location to where this photo was taken</button>`:own?'<p><small>This is where the photo was taken.</small></p>':`<label class="pick gold">Set location to where this photo was taken<input type="file" accept="image/*" data-spot="${id}"></label><small>Choose the same photo again so its GPS can be read. On iPhone, tap Photo Library, then Options, and switch Location on.</small>`}`:''}<button data-a="unview">Close</button></div>`;
   if(!v.open)v.showModal();
 }
 async function setSpot(id,g,back){
   const o=seen(id);if(!o||!g||!db)return;const was=locOf(o.d)||{lat:null,lng:null,alt:null,dir:null,acc:null},{id:key,...d}=o.d;Object.assign(d,locOf(g)||{lat:null,lng:null,alt:null,dir:null,acc:null});if(o.col==='photos'&&g.own)d.own=locOf(g);
   const tell=m=>{if($('pv').open)viewer(id,m)};
-  try{await wait(db.doc(o.col+'/'+key).set(d));Object.assign(o.d,d);const now=seen(id);if(now)Object.assign(now.d,d);undo=back?null:was;tell(back?'Put back as it was.':'Done. Location set to '+d.lat+', '+d.lng);render()}catch(e){tell("That didn't save. Please try again.")}
+  try{await wait(db.doc(o.col+'/'+key).set(d));Object.assign(o.d,d);const now=seen(id);if(now)Object.assign(now.d,d);undo=back?null:was;tell(back?'Put back as it was.':'Done. Location set to '+spotText(d.lat,d.lng));render()}catch(e){tell("That didn't save. Please try again.")}
 }
 async function readSpot(inp){
   const id=inp.dataset.spot,file=inp.files[0],o=seen(id);if(!file||!o)return;$('pvs').textContent='Reading the photo…';
@@ -418,7 +444,7 @@ async function readAgain(inp){
   p.read=[...new Set(['location',...(p.read||'').split(', ').filter(Boolean),...(x.date&&!F.id?['date and time']:[])])].join(', ');
   const g=[...document.querySelectorAll('#cards figure')].find(e=>e.dataset.p===p.id);if(g)g.outerHTML=F.shots?tripCard(p):card(p);grab();
 }
-const card=p=>`<figure data-p="${esc(p.id)}"><img src="_blob/${p.photo}" alt="Photo to add"><figcaption><label>Note<textarea id="n-${esc(p.id)}" data-n maxlength="5000" placeholder="What's happening here?">${esc(p.note)}</textarea></label><label>Day<input id="d-${esc(p.id)}" data-d type="date" value="${esc(p.date)}"></label><label>Location<input id="l-${esc(p.id)}" data-l autocomplete="off" placeholder="-30.74980, 121.46600" value="${esc(p.pos??(hasPos(p)?p.lat+', '+p.lng:''))}"><small>${p.read?'Read from the photo: '+esc(p.read)+'. ':''}${hasPos(p)?(p.read?esc(extra(p).join(', ')):'Saved earlier.'):HOW}</small></label>${hasPos(p)?'':again(p)}<div class="two2 spotby"><button type="button" data-a="here" data-id="${esc(p.id)}">Use my location now</button><button type="button" data-a="findmap" data-id="${esc(p.id)}">Find on map</button></div><p class="hint" id="g-${esc(p.id)}" role="status"></p>${form.id?'':`<button type="button" data-a="uncard" data-id="${esc(p.id)}">Remove this photo</button>`}</figcaption></figure>`;
+const card=p=>`<figure data-p="${esc(p.id)}"><img src="_blob/${p.photo}" alt="Photo to add"><figcaption><label>Note<textarea id="n-${esc(p.id)}" data-n maxlength="5000" placeholder="What's happening here?">${esc(p.note)}</textarea></label><label>Day<input id="d-${esc(p.id)}" data-d type="date" value="${esc(p.date)}"></label><label>Location<input id="l-${esc(p.id)}" data-l autocomplete="off" placeholder="SN 6612 4032" value="${esc(p.pos??(hasPos(p)?p.lat+', '+p.lng:''))}"><small>${p.read?'Read from the photo: '+esc(p.read)+'. ':''}${hasPos(p)?(p.read?esc(extra(p).join(', ')):'Saved earlier.'):HOW}</small></label>${hasPos(p)?'':again(p)}<div class="two2 spotby"><button type="button" data-a="here" data-id="${esc(p.id)}">Use my location now</button><button type="button" data-a="findmap" data-id="${esc(p.id)}">Find on map</button></div><p class="hint" id="g-${esc(p.id)}" role="status"></p>${form.id?'':`<button type="button" data-a="uncard" data-id="${esc(p.id)}">Remove this photo</button>`}</figcaption></figure>`;
 // ---- Voice notes ----
 let dictation=null,rec=null;const talksOf=id=>talks.filter(n=>n.trip===id);
 const clock=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())},mins=n=>Math.floor(n/60)+':'+pad(Math.floor(n%60));
@@ -457,7 +483,7 @@ const baseOf=t=>t&&(t.park||t.camp)?{park:t.park||null,same:t.same??null,camp:t.
 const bases=()=>trips.flatMap(t=>[t.park&&{...t.park,id:'park-'+t.id,kind:t.same?'Parking and camp':'Parking spot'},!t.same&&t.camp&&{...t.camp,id:'camp-'+t.id,kind:'Camping spot'}].filter(Boolean).map(x=>({...x,trip:t.id,date:t.start,photos:okId(x.photo)?[x.photo]:[]})));
 const baseUI=t=>{const l=bases().filter(x=>x.trip===t.id);return`<section style="padding-top:26px"><div class="row" style="justify-content:space-between"><h2>Parking and camp</h2><button data-a="base">${l.length?'Edit parking and camp':'Add parking spot'}</button></div>${l.length?`<div class="bases">${l.map(x=>`<figure>${x.photos.length?`<a href="_blob/${x.photo}" data-a="view" data-id="${x.photo}"><img loading="lazy" src="_blob/${x.photo}" alt="${esc(x.kind)}"></a>`:''}<h3>${esc(x.kind)}</h3>${x.note?`<p class="note">${esc(x.note)}</p>`:''}${link(x)}</figure>`).join('')}</div>${t.same===false&&!t.camp?'<p class="soft">Camping somewhere else. No camping spot saved yet.</p>':''}`:'<p class="soft" style="margin-top:8px">Save where you parked and where you camped, so you can find your way back to them.</p>'}</section>`};
 const slotPic=(k,x)=>x.photo?`<img src="_blob/${x.photo}" alt="Photo of this spot"><button type="button" data-a="unslot" data-id="${k}" style="margin-bottom:14px">Remove photo</button>`:'';
-const slotUI=(k,title,x)=>`<h3>${title}</h3><div class="two2 spotby"><button type="button" data-a="here" data-id="${k}">Use my location now</button><button type="button" data-a="findmap" data-id="${k}">Find on map</button></div><p class="hint" id="g-${k}" role="status"></p><label>Location<input id="l-${k}" data-l autocomplete="off" placeholder="-30.74980, 121.46600"><small>${HOW}</small></label>`
+const slotUI=(k,title,x)=>`<h3>${title}</h3><div class="two2 spotby"><button type="button" data-a="here" data-id="${k}">Use my location now</button><button type="button" data-a="findmap" data-id="${k}">Find on map</button></div><p class="hint" id="g-${k}" role="status"></p><label>Location<input id="l-${k}" data-l autocomplete="off" placeholder="SN 6612 4032"><small>${HOW}</small></label>`
   +(assets?`<div id="p-${k}">${slotPic(k,x)}</div><label>Photo<input type="file" accept="image/*" data-slot="${k}"><small>If the photo has its location saved, that fills in above. On iPhone, tap Photo Library, then Options, and switch Location on.</small></label><p class="hint" id="s-${k}" role="status"></p>`:'')
   +`<label>Notes<textarea id="n-${k}" data-n maxlength="1000" placeholder="${k==='park'?'Gate, track, where the car is hidden from the road':'Shade, water, flat ground, phone signal'}"></textarea></label>`;
 const baseForm=f=>`<div class="slot">${slotUI('park','Parking spot',f.slots.park)}</div><fieldset class="yn"><legend>Camping at the same spot?</legend><div><label><input type="radio" name="same" id="f-same" ${f.same===true?'checked':''}>Yes</label><label><input type="radio" name="same" id="f-same-no" ${f.same===false?'checked':''}>No</label></div></fieldset><div class="slot" id="campbox" ${f.same===false?'':'hidden'}>${slotUI('camp','Nearest camping spot',f.slots.camp)}</div>`;
@@ -483,7 +509,7 @@ async function slotPhoto(inp){
 async function saveBase(F){
   const out={};for(const k of ['park','camp']){
     const x=F.slots[k];out[k]=null;if(k==='camp'&&F.same!==false)continue;const c=coords(x.pos);
-    if(x.pos.trim()&&!c){$('l-'+k).focus();return err("The "+(k==='park'?'parking':'camping')+" location doesn't look right. Use two numbers, such as -30.74980, 121.46600.")}
+    if(x.pos.trim()&&!c){$('l-'+k).focus();return err("The "+(k==='park'?'parking':'camping')+" location doesn't look right. Use an OS grid reference such as SN 6612 4032, or two numbers such as 52.04510, -3.95350.")}
     if(c||x.photo||x.note.trim())out[k]={lat:c?c.lat:null,lng:c?c.lng:null,acc:c&&x.gpsText===x.pos?x.acc:null,photo:x.photo||null,note:x.note.trim()};
   }
   if(!out.park&&!out.camp)return err('Add a location, photo or note first.');
@@ -549,15 +575,16 @@ function open(f){
    +(O?`<div class="two">${fld('hole','Hole number','maxlength="20"')}${fld('dug','How deep you dug, cm','inputmode="decimal"')}</div><h3>What came out</h3><div id="rows">${f.rows.map(rowUI).join('')}</div><button type="button" data-a="addrow">Add another thing from this hole</button>`+pick('wu','Weights are in',[['g','Grams'],['oz','Troy ounces'],['dwt','Pennyweight'],['gr','Grains']])+fld('ground','Ground','maxlength="200" placeholder="Red clay over gravel, wash, bedrock at 40"')+fld('date','Date','type="date"','Blank means today'):
    pick('kind','What was it',f.id&&f.v.kind&&!KINDS.includes(f.v.kind)?[...KINDS,f.v.kind]:KINDS)+yesNo(f.again)+`<div class="two">${fld('weight','Weight','inputmode="decimal"')}${pick('wu','Unit',[['g','Grams'],['oz','Troy ounces'],['dwt','Pennyweight'],['gr','Grains']])}</div>`
    +`<div class="two">${fld('depth','Depth in cm','inputmode="decimal"')}${fld('date','Date','type="date"','Blank means today')}</div>`)
-   +fld('pos','Location','autocomplete="off" placeholder="-30.74980, 121.46600"',HOW)+`<div class="two2 spotby"><button type="button" data-a="here">Use my location now</button><button type="button" data-a="findmap">Find on map</button></div><p class="hint" id="gs" role="status"></p>`
+   +fld('pos','Location','autocomplete="off" placeholder="SN 6612 4032"',HOW)+`<div class="two2 spotby"><button type="button" data-a="here">Use my location now</button><button type="button" data-a="findmap">Find on map</button></div><p class="hint" id="gs" role="status"></p>`
    +`<label>Notes<textarea id="f-note" data-k="note" maxlength="5000" placeholder="Ground type, detector settings, signal"></textarea></label>`+(O?yesNo(f.again):''))
    +`<p class="err" id="err" role="alert"></p><div class="row"><button class="main" id="save">Save</button>${O&&!f.id?'<button type="button" data-a="savenext">Save and add next hole</button>':''}<button type="button" data-a="close">Cancel</button>${f.id?`<button type="button" class="danger" data-a="del">Delete</button>`:''}</div></form>`;
   dlg.querySelectorAll('[data-k]').forEach(e=>{if(f.v[e.dataset.k]!=null)e.value=f.v[e.dataset.k]});
-  if(B)for(const k of ['park','camp']){$('l-'+k).value=f.slots[k].pos;$('n-'+k).value=f.slots[k].note}if(!P&&!T&&!B)shots();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+  if(B)for(const k of ['park','camp']){$('l-'+k).value=f.slots[k].pos;$('n-'+k).value=f.slots[k].note}if(!P&&!T&&!B)shots();osHints();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
 }
 const NOLOC="No location in this photo. On iPhone, tap Options in the photo picker and turn on Location, then choose it again.";
 const shots=()=>{const e=$('ph');if(!e)return;const q=e.dataset.said;e.innerHTML=pics(form.photos,true)+(q?`<p class="hint">${q==='-'?'This photo had no details saved in it.':'Read from the photo: '+esc(q)+'.'}${q.includes('location')?'':' '+NOLOC}</p>`:'')};
-const grab=()=>{if(form){bag(form)?.forEach(p=>{const n=$('n-'+p.id),d=$('d-'+p.id),q=$('l-'+p.id);if(q)p.pos=q.value;if(n)p.note=n.value;if(d&&d.value)p.date=d.value});dlg.querySelectorAll('[data-k]').forEach(e=>form.v[e.dataset.k]=e.value);if(form.slots){for(const k of ['park','camp']){form.slots[k].pos=$('l-'+k).value;form.slots[k].note=$('n-'+k).value}form.same=$('f-same').checked?true:$('f-same-no').checked?false:null;$('campbox').hidden=form.same!==false}if($('f-again'))form.again=$('f-again').checked;if(form.rows){dlg.querySelectorAll('[data-r]').forEach(e=>{const w=form.rows[e.dataset.r];if(w)w[e.dataset.f]=e.value})}const k=dkey();if(k)store.set(k,form.items?(form.items.length?{items:form.items}:null):{v:form.v,photos:form.photos,meta:form.meta,time:form.time,rows:form.rows,again:form.again,audio:form.audio,secs:form.secs,shots:form.shots,slots:form.slots,same:form.same})}};
+const osHints=()=>dlg.querySelectorAll('#f-pos,[data-l]').forEach(i=>{let o=i.nextElementSibling;if(!o?.matches('.os')){o=document.createElement('span');o.className='os';i.after(o)}const c=coords(i.value),g=c&&osRef(c.lat,c.lng);o.textContent=!c?'':osRead(i.value)?c.lat+', '+c.lng:g?'OS '+g:''});
+const grab=()=>{osHints();if(form){bag(form)?.forEach(p=>{const n=$('n-'+p.id),d=$('d-'+p.id),q=$('l-'+p.id);if(q)p.pos=q.value;if(n)p.note=n.value;if(d&&d.value)p.date=d.value});dlg.querySelectorAll('[data-k]').forEach(e=>form.v[e.dataset.k]=e.value);if(form.slots){for(const k of ['park','camp']){form.slots[k].pos=$('l-'+k).value;form.slots[k].note=$('n-'+k).value}form.same=$('f-same').checked?true:$('f-same-no').checked?false:null;$('campbox').hidden=form.same!==false}if($('f-again'))form.again=$('f-again').checked;if(form.rows){dlg.querySelectorAll('[data-r]').forEach(e=>{const w=form.rows[e.dataset.r];if(w)w[e.dataset.f]=e.value})}const k=dkey();if(k)store.set(k,form.items?(form.items.length?{items:form.items}:null):{v:form.v,photos:form.photos,meta:form.meta,time:form.time,rows:form.rows,again:form.again,audio:form.audio,secs:form.secs,shots:form.shots,slots:form.slots,same:form.same})}};
 const shut=()=>{quiet();stopHere?.();form=null;dlg.close()};
 const err=m=>{if($('err')){$('err').textContent=m;if(m)$('err').scrollIntoView({block:'nearest'})}};
 const wait=p=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'slow'}),15000))]);
@@ -572,7 +599,7 @@ async function save(){
     const start=v.start||today();if(v.end&&v.end<start)return err('The last day is before the first day.');
     col='trips';d={name:v.name.trim(),area:v.area.trim(),start,end:v.end||'',way:v.way,hours:num(v.hours),cost:num(v.cost),people:v.people.trim(),notes:v.notes.trim(),...baseOf(trips.find(t=>t.id===F.id))};
   }else{
-    const pos=coords(v.pos);if(F.spot&&!v.pos.trim())return err('Still finding where you are. Wait a moment, or type the location.');if(v.pos.trim()&&!pos)return err('That location doesn\'t look right. Use two numbers, such as -30.74980, 121.46600.');
+    const pos=coords(v.pos);if(F.spot&&!v.pos.trim())return err('Still finding where you are. Wait a moment, or type the location.');if(v.pos.trim()&&!pos)return err('That location doesn\'t look right. Use an OS grid reference such as SN 6612 4032, or two numbers such as 52.04510, -3.95350.');
     if(F.rows){
       if(!v.hole.trim())return err('Give the hole a number.');
       if(finds.some(x=>x.kind==='Hole'&&x.trip===F.trip&&x.id!==F.id&&x.id!==F.newId&&String(x.hole)===v.hole.trim()))return err('This trip already has a hole '+v.hole.trim()+'. Use another number.');
@@ -600,7 +627,7 @@ async function save(){
 const putShot=(p,trip)=>wait(db.doc('photos/'+p.id).set({trip,own:locOf(p.own),photo:p.photo,date:p.date,time:p.time||'',lat:p.lat??null,lng:p.lng??null,acc:p.gpsText&&p.gpsText===p.pos?p.acc:null,alt:p.alt??null,dir:p.dir??null,note:(p.note||'').trim(),made:p.made}));
 async function saveShots(F){
   if(!F.items.length)return err('Choose at least one photo first.');
-  for(const p of F.items){const c=coords(p.pos);if(p.pos?.trim()&&!c){$('l-'+p.id)?.focus();return err("One location doesn't look right. Use two numbers, such as -30.74980, 121.46600.")}if(!c||c.lat!==p.lat||c.lng!==p.lng)p.alt=p.dir=null;p.lat=c?c.lat:null;p.lng=c?c.lng:null}
+  for(const p of F.items){const c=coords(p.pos);if(p.pos?.trim()&&!c){$('l-'+p.id)?.focus();return err("One location doesn't look right. Use an OS grid reference such as SN 6612 4032, or two numbers such as 52.04510, -3.95350.")}if(!c||c.lat!==p.lat||c.lng!==p.lng)p.alt=p.dir=null;p.lat=c?c.lat:null;p.lng=c?c.lng:null}
   F.busy=true;$('save').disabled=true;$('save').textContent='Saving…';
   try{
     await Promise.all(F.items.map(p=>putShot(p,F.trip)));
@@ -650,7 +677,7 @@ async function csv(){
   const q=v=>{v=String(v??'');if(/^[=+@\t\r-]/.test(v)&&!/^-?[\d.]+$/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
   const rows=[['Trip','Area','Trip start','Trip end','Method','Hours','Spent','Trip notes','Hole','Hole depth cm','Ground','Find','Grams','Depth cm','Date','Time','Latitude','Longitude','Elevation m','Facing degrees','Accuracy m','Notes','Place to revisit']];
   for(const t of trips){const a=[t.name,t.area,t.start,t.end,t.way,t.hours,t.cost,t.notes],l=of(t.id);for(const h of l.length?l:[{}])for(const f of things(h).length?things(h).map(i=>({...h,kind:i.what,grams:i.grams,depth:i.depth,note:[i.note,h.note].filter(Boolean).join('. ')})):[h])rows.push([...a,h.hole,h.dug,h.ground,f.kind,f.grams,f.depth,f.date,f.time,f.lat,f.lng,f.alt,f.dir,f.acc,f.note,f.kind?(f.again?'Yes':'No'):'']);for(const n of talksOf(t.id))rows.push([...a,'','','','Diary note','','',n.date,n.time,'','','','','',n.text]);for(const x of bases().filter(x=>x.trip===t.id))rows.push([...a,'','','',x.kind,'','','','',x.lat,x.lng,'','',x.acc,x.note]);for(const p of shotsOf(t.id))rows.push([...a,'','','','Photo','','',p.date,p.time,p.lat,p.lng,p.alt,p.dir,p.acc,p.note])}
-  try{await downloads.save({filename:'gold-trips.csv',data:'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')})}catch{}
+  try{await downloads.save({filename:'gold-trips.csv',data:'\ufeff'+rows.map((r,i)=>{const k=rows[0].indexOf('Longitude'),la=r[k-1],lo=r[k],g=i?(typeof la==='number'&&typeof lo==='number'?osRef(la,lo):''):'OS grid reference';return[...r.slice(0,k+1),g,...r.slice(k+1)]}).map(r=>r.map(q).join(',')).join('\r\n')})}catch{}
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;if(b.tagName==='A')e.preventDefault();const id=b.dataset.id,t=cur();if(b.closest('#menu'))$('menu').close();
