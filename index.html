@@ -339,6 +339,8 @@ function diary(id){
   if(!l.length&&!says.length)return'<p class="soft" style="margin-top:8px">Talk through your day with voice notes, and add photos with a note under each one. They sort themselves by day.</p>';
   return[...new Set([...l,...says].map(p=>p.date))].sort().map(d=>`<h3>${esc(day(d)||'No date')}</h3>${says.filter(n=>n.date===d).map(sayUI).join('')}<div class="day">${l.filter(p=>p.date===d).map(p=>`<figure><a href="_blob/${p.photo}" data-a="view" data-id="${p.photo}"><img loading="lazy" src="_blob/${p.photo}" alt="${esc(p.note||'Trip photo')}"></a><figcaption>${p.note?`<p class="note">${esc(p.note)}</p>`:''}<div class="row"><span class="soft">${esc(extra(p).join(', '))}</span><button data-a="editphoto" data-id="${esc(p.id)}">Edit</button></div>${link(p)}</figcaption></figure>`).join('')}</div>`).join('');
 }
+const bag=F=>F.items||F.shots;
+const tripCard=p=>`<figure data-p="${esc(p.id)}"><img src="_blob/${p.photo}" alt="Photo to add"><figcaption><label>Note<textarea id="n-${esc(p.id)}" data-n maxlength="5000" placeholder="What's happening here?">${esc(p.note)}</textarea></label><p class="hint">${esc([day(p.date),...extra(p),hasPos(p)?'location saved':'no location in this photo'].filter(Boolean).join(', '))}</p><button type="button" data-a="uncard" data-id="${esc(p.id)}">Remove this photo</button></figcaption></figure>`;
 const card=p=>`<figure data-p="${esc(p.id)}"><img src="_blob/${p.photo}" alt="Photo to add"><figcaption><label>Note<textarea id="n-${esc(p.id)}" data-n maxlength="5000" placeholder="What's happening here?">${esc(p.note)}</textarea></label><label>Day<input id="d-${esc(p.id)}" data-d type="date" value="${esc(p.date)}"></label><label>Location<input id="l-${esc(p.id)}" data-l autocomplete="off" placeholder="-30.74980, 121.46600" value="${esc(p.pos??(hasPos(p)?p.lat+', '+p.lng:''))}"><small>${p.read?'Read from the photo: '+esc(p.read)+'. ':''}${hasPos(p)?(p.read?esc(extra(p).join(', ')):'Saved earlier.'):form.id?HOW:NOLOC+' '+HOW}</small></label><button type="button" data-a="here" data-id="${esc(p.id)}">Use my location now</button><p class="hint" id="g-${esc(p.id)}" role="status"></p>${form.id?'':`<button type="button" data-a="uncard" data-id="${esc(p.id)}">Remove this photo</button>`}</figcaption></figure>`;
 // ---- Voice notes ----
 let dictation=null,rec=null;const talksOf=id=>talks.filter(n=>n.trip===id);
@@ -412,10 +414,11 @@ const fld=(k,l,at='',hint='')=>`<label>${l}<input id="f-${k}" data-k="${k}" ${at
 const pick=(k,l,o)=>`<label>${l}<select id="f-${k}" data-k="${k}">${o.map(x=>Array.isArray(x)?`<option value="${x[0]}">${x[1]}</option>`:`<option>${x}</option>`).join('')}</select></label>`;
 const dkey=()=>form&&!form.id&&!form.spot?'draft-'+form.kind+'-'+(form.trip||''):null;
 function open(f){
-  form=f;f.v??={};f.photos??=[];if(f.kind==='photos'){f.items=(f.items||[]).filter(p=>okId(p.photo)&&okId(p.id))}if(f.kind==='hole')f.rows=f.rows?.length?f.rows:[{what:'Nugget'}];const O=f.kind==='hole',N=f.kind==='note',T=f.kind==='trip',P=f.kind==='photos';
+  form=f;f.v??={};f.photos??=[];if(f.kind==='photos'){f.items=(f.items||[]).filter(p=>okId(p.photo)&&okId(p.id))}if(f.kind==='trip')f.shots=(f.shots||[]).filter(p=>okId(p.photo)&&okId(p.id));if(f.kind==='hole')f.rows=f.rows?.length?f.rows:[{what:'Nugget'}];const O=f.kind==='hole',N=f.kind==='note',T=f.kind==='trip',P=f.kind==='photos';
   dlg.innerHTML=`<h2 id="dt">${N?(f.id?'Edit diary note':'Voice note'):P?(f.id?'Edit photo':'Add photos'):O?(f.id?'Edit hole':'Add a hole'):T?(f.id?'Edit trip':'Start a trip'):(f.id?'Edit find':f.spot?'Save this spot':'Add a find')}</h2>${f.spot?`<p class="soft">Saving to ${esc(trips.find(t=>t.id===f.trip)?.name||'a new trip for today')}</p>`:''}<form id="fm" novalidate>`+(N?noteForm(f):P?
    (f.id?'':assets?`<label>Take or choose photos<input id="f-file" type="file" accept="image/*" multiple><small>You can pick several at once. Location, date, time, elevation and direction are read from each photo.</small></label><div id="ph"></div>`:'<p>Photos can\'t be added in this view. Open the app from its own link.</p>')+`<div id="cards">${f.items.map(card).join('')}</div>`:T?
    fld('name','Trip name','required maxlength="80" placeholder="Creek bend weekend"')+fld('area','Area or nearest town','maxlength="100"')
+   +(assets?`<label>Photos of this trip<input id="f-file" type="file" accept="image/*" multiple><small>Take or choose as many as you like. ${f.id?'They are added to the trip diary.':'They go in the trip diary, and the trip dates fill in from the photos.'}</small></label><div id="ph"></div><div id="cards">${f.shots.map(tripCard).join('')}</div>`:'')
    +`<div class="two">${fld('start','First day','type="date"','Blank means today')}${fld('end','Last day','type="date"')}</div>`+pick('way','Main method',WAYS)
    +`<div class="two">${fld('hours','Hours worked','inputmode="decimal"')}${fld('cost','Money spent','inputmode="decimal"')}</div>`+fld('people','Who came','maxlength="200"')
    +(f.id?'':'<p class="hint">After you save, add each hole one by one from the trip page.</p>')+`<label>Notes<textarea id="f-notes" data-k="notes" maxlength="5000" placeholder="Ground, weather, access tracks, what to try next"></textarea></label>`
@@ -427,11 +430,11 @@ function open(f){
    +`<label>Notes<textarea id="f-note" data-k="note" maxlength="5000" placeholder="Ground type, detector settings, signal"></textarea></label>`+(O?`<label class="check"><input id="f-again" type="checkbox" ${f.again?'checked':''}>Come back to this hole</label>`:''))
    +`<p class="err" id="err" role="alert"></p><div class="row"><button class="main" id="save">Save</button>${O&&!f.id?'<button type="button" data-a="savenext">Save and add next hole</button>':''}<button type="button" data-a="close">Cancel</button>${f.id?`<button type="button" class="danger" data-a="del">Delete</button>`:''}</div></form>`;
   dlg.querySelectorAll('[data-k]').forEach(e=>{if(f.v[e.dataset.k]!=null)e.value=f.v[e.dataset.k]});
-  if(!P)shots();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+  if(!P&&!T)shots();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
 }
 const NOLOC="No location in this photo. On iPhone, tap Options in the photo picker and turn on Location, then choose it again.";
 const shots=()=>{const e=$('ph');if(!e)return;const q=e.dataset.said;e.innerHTML=pics(form.photos,true)+(q?`<p class="hint">${q==='-'?'This photo had no details saved in it.':'Read from the photo: '+esc(q)+'.'}${q.includes('location')?'':' '+NOLOC}</p>`:'')};
-const grab=()=>{if(form){form.items?.forEach(p=>{const n=$('n-'+p.id),d=$('d-'+p.id),q=$('l-'+p.id);if(q)p.pos=q.value;if(n)p.note=n.value;if(d&&d.value)p.date=d.value});dlg.querySelectorAll('[data-k]').forEach(e=>form.v[e.dataset.k]=e.value);if(form.rows){form.again=!!$('f-again')?.checked;dlg.querySelectorAll('[data-r]').forEach(e=>{const w=form.rows[e.dataset.r];if(w)w[e.dataset.f]=e.value})}const k=dkey();if(k)store.set(k,form.items?(form.items.length?{items:form.items}:null):{v:form.v,photos:form.photos,meta:form.meta,time:form.time,rows:form.rows,again:form.again,audio:form.audio,secs:form.secs})}};
+const grab=()=>{if(form){bag(form)?.forEach(p=>{const n=$('n-'+p.id),d=$('d-'+p.id),q=$('l-'+p.id);if(q)p.pos=q.value;if(n)p.note=n.value;if(d&&d.value)p.date=d.value});dlg.querySelectorAll('[data-k]').forEach(e=>form.v[e.dataset.k]=e.value);if(form.rows){form.again=!!$('f-again')?.checked;dlg.querySelectorAll('[data-r]').forEach(e=>{const w=form.rows[e.dataset.r];if(w)w[e.dataset.f]=e.value})}const k=dkey();if(k)store.set(k,form.items?(form.items.length?{items:form.items}:null):{v:form.v,photos:form.photos,meta:form.meta,time:form.time,rows:form.rows,again:form.again,audio:form.audio,secs:form.secs,shots:form.shots})}};
 const shut=()=>{quiet();stopHere?.();form=null;dlg.close()};
 const err=m=>{if($('err')){$('err').textContent=m;if(m)$('err').scrollIntoView({block:'nearest'})}};
 const wait=p=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'slow'}),15000))]);
@@ -464,18 +467,20 @@ async function save(){
   try{
     if(d.trip==='new'){const id=F.tripId??=newId();await wait(db.doc('trips/'+id).set({name:'Trip on '+day(today()),area:'',start:today(),end:'',way:'Scouting',hours:null,cost:null,people:'',notes:'',made:Date.now()}));d.trip=F.trip=id}
     await wait(db.doc(col+'/'+F.newId).set(d));
+    if(F.shots?.length)await Promise.all(F.shots.map(p=>putShot(p,F.newId)));
     const k=dkey();if(k)store.set(k,null);
     for(const p of F.gone||[])assets?.delete(p).catch(()=>{});
     if(form===F){shut();if(col==='trips'&&!F.id){if(!trips.some(t=>t.id===F.newId))trips.push({id:F.newId,...d});go('t-'+F.newId)}else if(F.next)newHole(F.trip,parseInt(d.hole)||0)}
   }catch(e){if(form===F)err(why(e))}
   F.busy=false;if(form===F&&$('save')){$('save').disabled=false;$('save').textContent='Save'}
 }
+const putShot=(p,trip)=>wait(db.doc('photos/'+p.id).set({trip,photo:p.photo,date:p.date,time:p.time||'',lat:p.lat??null,lng:p.lng??null,acc:p.gpsText&&p.gpsText===p.pos?p.acc:null,alt:p.alt??null,dir:p.dir??null,note:(p.note||'').trim(),made:p.made}));
 async function saveShots(F){
   if(!F.items.length)return err('Choose at least one photo first.');
   for(const p of F.items){const c=coords(p.pos);if(p.pos?.trim()&&!c){$('l-'+p.id)?.focus();return err("One location doesn't look right. Use two numbers, such as -30.74980, 121.46600.")}if(!c||c.lat!==p.lat||c.lng!==p.lng)p.alt=p.dir=null;p.lat=c?c.lat:null;p.lng=c?c.lng:null}
   F.busy=true;$('save').disabled=true;$('save').textContent='Saving…';
   try{
-    await Promise.all(F.items.map(p=>wait(db.doc('photos/'+p.id).set({trip:F.trip,photo:p.photo,date:p.date,time:p.time||'',lat:p.lat??null,lng:p.lng??null,acc:p.gpsText&&p.gpsText===p.pos?p.acc:null,alt:p.alt??null,dir:p.dir??null,note:(p.note||'').trim(),made:p.made}))));
+    await Promise.all(F.items.map(p=>putShot(p,F.trip)));
     const k=!F.id&&'draft-photos-'+F.trip;if(k)store.set(k,null);if(form===F)shut();render();
   }catch(e){if(form===F)err(why(e))}
   F.busy=false;if(form===F&&$('save')){$('save').disabled=false;$('save').textContent='Save'}
@@ -495,19 +500,24 @@ async function shrink(file){
   try{const b=await createImageBitmap(file),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
   const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(o)return o}catch{}return file;
 }
+// A new trip takes its dates from its photos until the person sets their own
+function tripDates(F,d){
+  const a=$('f-start'),b=$('f-end');if(F.id||(a.value||b.value)&&F.auto!==a.value+'|'+b.value)return;
+  const from=a.value&&a.value<d?a.value:d,last=[a.value,b.value,d].sort().pop();a.value=from;b.value=last>from?last:'';F.auto=a.value+'|'+b.value;
+}
 async function addPhotos(inp){
   const F=form,files=[...inp.files];inp.disabled=true;$('save').disabled=true;err('');
   for(const file of files){
     try{
       $('ph').insertAdjacentHTML('beforeend','<p class="hint">Adding photo…</p>');
       const x=exif(await file.arrayBuffer());if(form!==F)return;
-      if(F.items){const r=await assets.upload(await shrink(file));if(form!==F){assets.delete(r.id).catch(()=>{});return}const p={id:newId(),photo:r.id,date:x.date||today(),time:x.time||'',lat:x.lat??null,lng:x.lng??null,alt:x.alt??null,dir:x.dir??null,acc:x.acc??null,read:[x.lat!=null?'location':'',x.date?'date and time':'',x.alt!=null?'elevation':'',x.dir!=null?'direction':''].filter(Boolean).join(', '),gpsText:x.lat!=null?x.lat+', '+x.lng:'',pos:x.lat!=null?x.lat+', '+x.lng:'',note:'',made:Date.now()};if(p.lat==null&&Date.now()-file.lastModified<3e5){$('ph').innerHTML='<p class="hint">Finding where you are…</p>';const q=await quickFix();if(form!==F){assets.delete(r.id).catch(()=>{});return}if(q){p.lat=q.lat;p.lng=q.lng;p.acc=q.acc;p.gpsText=p.pos=q.lat+', '+q.lng}}F.items.push(p);$('cards').insertAdjacentHTML('beforeend',card(p));grab();$('ph').innerHTML='';continue}
+      if(bag(F)){const r=await assets.upload(await shrink(file));if(form!==F){assets.delete(r.id).catch(()=>{});return}const p={id:newId(),photo:r.id,date:x.date||today(),time:x.time||'',lat:x.lat??null,lng:x.lng??null,alt:x.alt??null,dir:x.dir??null,acc:x.acc??null,read:[x.lat!=null?'location':'',x.date?'date and time':'',x.alt!=null?'elevation':'',x.dir!=null?'direction':''].filter(Boolean).join(', '),gpsText:x.lat!=null?x.lat+', '+x.lng:'',pos:x.lat!=null?x.lat+', '+x.lng:'',note:'',made:Date.now()};if(p.lat==null&&Date.now()-file.lastModified<3e5){$('ph').innerHTML='<p class="hint">Finding where you are…</p>';const q=await quickFix();if(form!==F){assets.delete(r.id).catch(()=>{});return}if(q){p.lat=q.lat;p.lng=q.lng;p.acc=q.acc;p.gpsText=p.pos=q.lat+', '+q.lng}}bag(F).push(p);$('cards').insertAdjacentHTML('beforeend',F.shots?tripCard(p):card(p));if(F.shots&&x.date)tripDates(F,x.date);grab();$('ph').innerHTML='';continue}
       if(x.lat!=null&&!$('f-pos').value){$('f-pos').value=x.lat+', '+x.lng;F.meta={lat:x.lat,lng:x.lng,alt:x.alt??null,dir:x.dir??null,acc:x.acc??null};F.acc=x.acc??null;F.gpsText=$('f-pos').value}
       if(x.date&&!$('f-date').value){$('f-date').value=x.date;F.time={date:x.date,time:x.time}}
       $('ph').dataset.said=[x.lat!=null?'location':'',x.date?'date and time':'',x.alt!=null?'elevation':''].filter(Boolean).join(', ')||'-';
       const r=await assets.upload(await shrink(file));if(form!==F){assets.delete(r.id).catch(()=>{});return}F.photos.push(r.id);grab();
     }catch(e){if(form===F)err(e?.code==='unsupported_type'&&e.message?e.message:"That photo couldn't be added. Your phone may be short of space.")}
-    if(form!==F)return;F.items?$('ph').innerHTML='':shots();
+    if(form!==F)return;bag(F)?$('ph').innerHTML='':shots();
   }
   inp.value='';inp.disabled=false;$('save').disabled=false;
 }
@@ -530,7 +540,7 @@ document.addEventListener('click',e=>{
     backup:()=>backup(b),handover:()=>vault.handOver('gold-trips-backup-'+today()+'.json',ready2).then(()=>{store.set('backed',Date.now());ready2=null;render()}).catch(()=>{}),
     newphotos(){open({kind:'photos',trip:t.id,items:store.get('draft-photos-'+t.id)?.items||[]})},
     editphoto(){const p=snaps.find(x=>x.id===id);if(p)open({kind:'photos',id,trip:p.trip,items:[{...p,gpsText:hasPos(p)?p.lat+', '+p.lng:'',pos:hasPos(p)?p.lat+', '+p.lng:''}]})},
-    uncard(){const p=form.items.find(x=>x.id===id);form.items=form.items.filter(x=>x!==p);b.closest('figure').remove();grab();assets?.delete(p.photo).catch(()=>{})},
+    uncard(){const l=bag(form),p=l.find(x=>x.id===id);l.splice(l.indexOf(p),1);b.closest('figure').remove();grab();assets?.delete(p.photo).catch(()=>{})},
     newhole(){newHole(t.id)},addrow(){grab();form.rows.push({what:'Nugget'});drawRows();$('r-'+(form.rows.length-1)+'-what').focus()},unrow(){grab();form.rows.splice(+id,1);drawRows()},savenext(){if(form.busy)return;form.next=true;const F=form;save().then(()=>F.next=false)},
     newnote(){open({kind:'note',trip:t.id,...store.get('draft-note-'+t.id)});if(!dictation)$('f-text').focus()},editnote(){const n=talks.find(n=>n.id===id);if(n)open({kind:'note',id,trip:n.trip,made:n.made,audio:n.audio,secs:n.secs,v:{text:n.text,date:n.date,time:n.time}})},talk,rec:record,
     edittrip(){open({kind:'trip',id:t.id,made:t.made,v:{...t}})},
@@ -631,7 +641,7 @@ async function backup(b){b.disabled=true;b.textContent='Gathering your photos…
 async function restoreFrom(f){$('bk').textContent='Restoring…';try{const n=await vault.restore(f);render();$('bk').textContent=`Restored ${n} entries.`}catch{if($('bk'))$('bk').textContent="That file couldn't be restored. Choose a backup file made by this app."}}
 document.addEventListener('change',e=>{if(e.target.id==='rs'&&e.target.files[0])restoreFrom(e.target.files[0]);if(e.target.id==='mb'){store.set('base',e.target.value);backdrop()}});
 navigator.storage?.persist?.().catch(()=>{});
-if('serviceWorker'in navigator){const had=navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had&&ready&&!map)render()})}
+if('serviceWorker'in navigator){const had=navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(g=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')g.update().catch(()=>{})})).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){if(!form&&!rec&&!$('gd').open)location.reload()}else if(ready&&!map)render()})}
 
 const say=m=>{note=m;if($('msg'))$('msg').textContent=m};
 async function start(d){
@@ -648,6 +658,6 @@ async function start(d){
   sub('trips',l=>trips=l);sub('finds',l=>finds=l);sub('photos',l=>snaps=l);sub('notes',l=>talks=l);
 }
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>{grab();return{query,form:form?{kind:form.kind,id:form.id,trip:form.trip,made:form.made,newId:form.newId,v:form.v,photos:form.photos,gone:form.gone,items:form.items,meta:form.meta,time:form.time,rows:form.rows,again:form.again,audio:form.audio,secs:form.secs}:null}});
+hot?.snapshot?.(()=>{grab();return{query,form:form?{kind:form.kind,id:form.id,trip:form.trip,made:form.made,newId:form.newId,v:form.v,photos:form.photos,gone:form.gone,items:form.items,meta:form.meta,time:form.time,rows:form.rows,again:form.again,audio:form.audio,secs:form.secs,shots:form.shots}:null}});
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }</script></body></html>
