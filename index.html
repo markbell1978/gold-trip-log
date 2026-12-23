@@ -89,6 +89,8 @@ label{display:grid;gap:5px;font-weight:500;font-size:15px}label small,.hint{font
 #mnu{position:absolute;z-index:5;top:max(14px,env(safe-area-inset-top));right:max(16px,3vw,50vw - 550px + 3vw);width:48px;height:48px;padding:0;display:grid;place-items:center}#mnu svg{width:24px;height:24px}.hero h1{padding-right:64px}@media(max-width:360px){.band h1{padding-right:52px}}
 #menu{width:min(300px,100vw - 32px);margin:max(14px,env(safe-area-inset-top)) max(16px,3vw,50vw - 550px + 3vw) auto auto;padding:8px}#menu button{display:block;width:100%;min-height:50px;border:0;text-align:left;font-size:17px}#menu [aria-current]{background:var(--field)}#menu .shut{color:var(--soft);border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:6px}
 .yn{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:0 0 16px;min-width:0}.yn legend{font-weight:600;padding:0 6px;margin-left:-6px}.yn div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.yn label{position:relative;display:grid;place-items:center;min-height:48px;margin:0;border:1px solid var(--line);border-radius:8px;font-weight:600;cursor:pointer}.yn input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}.yn label:has(:checked){background:var(--gold);border-color:var(--gold);color:#2a130c}.yn label:has(:focus-visible){outline:3px solid var(--link);outline-offset:2px}
+.slot{border:1px solid var(--line);border-radius:10px;padding:16px 14px;margin:0 0 16px;display:grid;gap:14px}.slot[hidden],.slot .hint:empty,.slot div:empty{display:none}.slot h3{margin:0}.slot .hint{margin:0}.slot [data-a]{justify-self:start;margin:0!important}.slot img{width:100%;max-height:200px;object-fit:cover;border-radius:8px;display:block;margin-bottom:10px}
+.bases{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;margin-top:14px}.bases h3{margin-bottom:6px}.bases figure img{margin-bottom:10px}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>Gold trip log</h1><p>Opening your logbook…</p></div></div>
 <button id="mnu" data-a="menu" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -114,7 +116,7 @@ const sum=l=>l.reduce((a,f)=>a+(num(f.grams)||0),0);
 const hasPos=f=>typeof f.lat==='number'&&typeof f.lng==='number';
 const cur=()=>{const m=/^#t-([a-z0-9]+)$/.exec(location.hash);return m&&trips.find(t=>t.id===m[1])};
 const go=h=>{location.hash=h;render();scrollTo(0,0)};
-const KINDS=['Nugget','Flakes','Fine gold','Specimen in quartz','Sample','No gold','Just a spot','Vehicle or camp'];
+const KINDS=['Nugget','Flakes','Fine gold','Specimen in quartz','Sample','No gold','Just a spot'];
 const WAYS=['Metal detecting','Panning','Sluicing','Dry blowing','Rock sampling','Soil sampling','Scouting'];
 
 function coords(s){
@@ -258,7 +260,7 @@ function label(){
     L.marker([la,lo],{icon:L.divIcon({className:'',html:e,iconSize:[w,14],iconAnchor:[3,7]}),interactive:false,keyboard:false,zIndexOffset:-1000}).addTo(towns);
   }
 }
-const spots=()=>[...finds.filter(f=>isGold(f)||mh).map(f=>({...f,t:isGold(f)?'gold':'hole'})),...(mp?snaps.map(p=>({...p,t:'photo',photos:[p.photo]})):[])].filter(x=>(!mt||x.trip===mt)&&trips.some(t=>t.id===x.trip));
+const spots=()=>[...finds.filter(f=>isGold(f)||mh).map(f=>({...f,t:isGold(f)?'gold':'hole'})),...(mp?snaps.map(p=>({...p,t:'photo',photos:[p.photo]})):[]),...bases().filter(hasPos).map(x=>({...x,t:'base'}))].filter(x=>(!mt||x.trip===mt)&&trips.some(t=>t.id===x.trip));
 function pop(x){
   const t=trips.find(t=>t.id===x.trip),g=num(x.grams),pic=(x.photos||[]).find(okId);
   return`<h3>${x.t==='photo'?'Photo':x.kind==='Hole'?esc(nm(x)):g>0?wt(g):esc(x.kind)}</h3><p>${esc([x.kind==='Hole'?(g>0?wt(g):''):g>0?x.kind:'',day(x.date),...extra(x),(x.kind==='Hole'?x.dug:x.depth)!=null?(x.kind==='Hole'?x.dug:x.depth)+' cm deep':''].filter(Boolean).join(', '))}</p>${pic?`<img src="_blob/${pic}" alt="">`:''}${things(x).length?`<ul class="got">${things(x).slice(0,6).map(i=>`<li>${esc(oneThing(i))}</li>`).join('')}</ul>`:''}${x.again?'<p class="flag">Place to revisit</p>':''}${x.note?`<p class="note">${esc(String(x.note).slice(0,240))}</p>`:''}${link(x)}<p><button data-a="open" data-id="${esc(x.trip)}">Open ${esc(t?.name||'trip')}</button></p>`;
@@ -268,7 +270,7 @@ function pins(){
   const sig=JSON.stringify([l,unit]);
   if(sig!==map.sig){map.sig=sig;clus.clearLayers();
     clus.addLayers(l.map(x=>{const g=num(x.grams)||0,r=x.t==='gold'?Math.min(22,9+Math.cbrt(g)*4):9;
-      const art=x.t==='gold'?lump(0,0,r):x.t==='photo'?'<rect x="-10" y="-8" width="20" height="16" rx="3" fill="#33415c" stroke="#fff" stroke-width="2"/><circle r="4" fill="#fff"/>':'<circle r="8" fill="#fff" stroke="#5a1d10" stroke-width="3"/>';
+      const art=x.t==='base'?`<rect x="-13" y="-13" width="26" height="26" rx="6" fill="${x.kind==='Camping spot'?'#2f5a24':'#1f4f8a'}" stroke="#fff" stroke-width="2"/>${x.kind==='Camping spot'?'<path d="M0-7L8 7H-8Z" fill="#fff"/>':'<text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">P</text>'}`:x.t==='gold'?lump(0,0,r):x.t==='photo'?'<rect x="-10" y="-8" width="20" height="16" rx="3" fill="#33415c" stroke="#fff" stroke-width="2"/><circle r="4" fill="#fff"/>':'<circle r="8" fill="#fff" stroke="#5a1d10" stroke-width="3"/>';
       const m=L.marker([x.lat,x.lng],{icon:L.divIcon({className:'pin',iconSize:[44,44],html:`<svg width="1" height="1" aria-hidden="true">${art}</svg>`}),title:x.t==='photo'?'Photo':g?wt(g):nm(x),alt:x.t==='photo'?'Photo':g?wt(g):nm(x)});m.grams=g;m.bindPopup(()=>pop(x),{maxWidth:270,minWidth:230});return m}))}
   $('mn').textContent=!ready?'Opening your logbook…':(gold.length?`${gold.length} gold ${gold.length===1?'spot':'spots'}, ${wt(sum(gold))}. Tap one for details.`:l.length?`${l.length} saved ${l.length===1?'spot':'spots'}, no gold yet. Tap one for details.`:'Nothing on the map yet. Tap Save this spot when you are somewhere worth remembering.')+(miss?` ${miss} without a location ${miss===1?"isn't":"aren't"} shown.`:'');
   if(!fitted&&l.length)fit();
@@ -331,6 +333,7 @@ function trip(t){
   const st=[[wt(g),'gold found'],[f.filter(x=>num(x.grams)>0).length,'finds with gold'],holesOf(t.id).length?[holesOf(t.id).length,'holes dug']:0,h?[h,'hours worked']:0,h&&g?[wt(g/h),'per hour']:0,c!=null?[c.toLocaleString(),'spent']:0].filter(Boolean);
   view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home">All trips</button><h1>${esc(t.name)}</h1><p>${esc([t.area,when(t),t.way].filter(Boolean).join(', '))}</p><div class="row"><button class="main" data-a="newhole">Add a hole</button><button data-a="spot" data-id="${esc(t.id)}">Save this spot</button><button data-a="newfind">Add a find</button><button data-a="newnote">${store.get('draft-note-'+t.id)?.audio||store.get('draft-note-'+t.id)?.v?.text?'Finish voice note':'Voice note'}</button><button data-a="newphotos">${store.get('draft-photos-'+t.id)?.items?.length?'Finish adding photos':'Add photos'}</button><button data-a="edittrip">Edit trip</button>${unitBtn()}</div></div></header>
   <main class="wrap"><p id="msg" role="status">${esc(note)}</p><section class="stats">${st.map(s=>`<div><div class="num">${esc(s[0])}</div><div class="soft">${s[1]}</div></div>`).join('')}</section>
+  ${baseUI(t)}
   <section style="padding-top:26px">${holes(t.id)}</section>
   ${t.people||t.notes?`<section style="padding-top:22px">${t.people?`<p><b>With</b> ${esc(t.people)}</p>`:''}${t.notes?`<p class="note">${esc(t.notes)}</p>`:''}</section>`:''}
   ${f.filter(hasPos).length>1?`<section style="padding-top:26px"><div class="row" style="justify-content:space-between"><h2>Where they were</h2><button data-a="map" data-id="${esc(t.id)}">Open on gold map</button></div><svg id="plot" role="img" aria-label="Plot of find locations, north up"></svg></section>`:''}
@@ -420,6 +423,49 @@ async function record(){
   if(form===F){b.textContent=F.audio?'Record again':'Record the sound instead';b.classList.remove('live');$('save').disabled=false}
 }
 const quiet=()=>{if(dictation?.active())dictation.stop().catch(()=>{});rec?.stop()};
+// ---- Parking and camp ----
+const baseOf=t=>t&&(t.park||t.camp)?{park:t.park||null,same:t.same??null,camp:t.camp||null}:{};
+const bases=()=>trips.flatMap(t=>[t.park&&{...t.park,id:'park-'+t.id,kind:t.same?'Parking and camp':'Parking spot'},!t.same&&t.camp&&{...t.camp,id:'camp-'+t.id,kind:'Camping spot'}].filter(Boolean).map(x=>({...x,trip:t.id,date:t.start,photos:okId(x.photo)?[x.photo]:[]})));
+const baseUI=t=>{const l=bases().filter(x=>x.trip===t.id);return`<section style="padding-top:26px"><div class="row" style="justify-content:space-between"><h2>Parking and camp</h2><button data-a="base">${l.length?'Edit parking and camp':'Add parking spot'}</button></div>${l.length?`<div class="bases">${l.map(x=>`<figure>${x.photos.length?`<a href="_blob/${x.photo}" data-a="view" data-id="${x.photo}"><img loading="lazy" src="_blob/${x.photo}" alt="${esc(x.kind)}"></a>`:''}<h3>${esc(x.kind)}</h3>${x.note?`<p class="note">${esc(x.note)}</p>`:''}${link(x)}</figure>`).join('')}</div>${t.same===false&&!t.camp?'<p class="soft">Camping somewhere else. No camping spot saved yet.</p>':''}`:'<p class="soft" style="margin-top:8px">Save where you parked and where you camped, so you can find your way back to them.</p>'}</section>`};
+const slotPic=(k,x)=>x.photo?`<img src="_blob/${x.photo}" alt="Photo of this spot"><button type="button" data-a="unslot" data-id="${k}" style="margin-bottom:14px">Remove photo</button>`:'';
+const slotUI=(k,title,x)=>`<h3>${title}</h3><button type="button" data-a="here" data-id="${k}">Use my location now</button><p class="hint" id="g-${k}" role="status"></p><label>Location<input id="l-${k}" data-l autocomplete="off" placeholder="-30.74980, 121.46600"><small>${HOW}</small></label>`
+  +(assets?`<div id="p-${k}">${slotPic(k,x)}</div><label>Photo<input type="file" accept="image/*" data-slot="${k}"><small>If the photo has its location saved, that fills in above. On iPhone, tap Photo Library, then Options, and switch Location on.</small></label><p class="hint" id="s-${k}" role="status"></p>`:'')
+  +`<label>Notes<textarea id="n-${k}" data-n maxlength="1000" placeholder="${k==='park'?'Gate, track, where the car is hidden from the road':'Shade, water, flat ground, phone signal'}"></textarea></label>`;
+const baseForm=f=>`<div class="slot">${slotUI('park','Parking spot',f.slots.park)}</div><fieldset class="yn"><legend>Camping at the same spot?</legend><div><label><input type="radio" name="same" id="f-same" ${f.same===true?'checked':''}>Yes</label><label><input type="radio" name="same" id="f-same-no" ${f.same===false?'checked':''}>No</label></div></fieldset><div class="slot" id="campbox" ${f.same===false?'':'hidden'}>${slotUI('camp','Nearest camping spot',f.slots.camp)}</div>`;
+function openBase(t){
+  const slot=x=>({pos:x&&hasPos(x)?x.lat+', '+x.lng:'',gpsText:x&&hasPos(x)?x.lat+', '+x.lng:'',acc:x?.acc??null,photo:okId(x?.photo)?x.photo:null,note:x?.note||''}),had=t.park||t.camp,d=!had&&store.get('draft-base-'+t.id)||{};
+  open({kind:'base',id:had?t.id:undefined,trip:t.id,same:d.same??t.same??null,slots:d.slots||{park:slot(t.park),camp:slot(t.camp)}});
+}
+async function slotPhoto(inp){
+  const F=form,k=inp.dataset.slot,file=inp.files[0],tell=m=>{if($('s-'+k))$('s-'+k).textContent=m};if(!file||!F?.slots)return;const x0=F.slots[k];let id=null;const drop=()=>{if(id)assets.delete(id).catch(()=>{})};
+  inp.disabled=true;$('save').disabled=true;tell('Adding photo…');
+  try{
+    let x={};try{x=exif(await file.arrayBuffer())}catch{}
+    id=(await assets.upload(await shrink(file))).id;if(form!==F)return drop();
+    if(x0.photo)(F.gone??=[]).push(x0.photo);x0.photo=id;$('p-'+k).innerHTML=slotPic(k,x0);
+    if(x.lat==null&&Math.abs(Date.now()-(x.date&&x.time?+new Date(x.date+'T'+x.time):file.lastModified))<6e5){tell('Finding where you are…');const q=await quickFix();if(form!==F)return drop();if(q){x={...q,here:true}}}
+    const box=$('l-'+k);if(x.lat==null)tell("No location in this photo, so use one of the other ways to set it.");
+    else if(box.value.trim())tell('Photo added. The location you already had was kept.');
+    else{box.value=x.lat+', '+x.lng;x0.acc=x.acc??null;x0.gpsText=box.value;tell(x.here?'Location set to where you are now.':'Location read from the photo.')}
+    grab();
+  }catch{if(form===F)tell("That photo couldn't be added. Please try again.")}
+  if(form===F){inp.value='';inp.disabled=false;$('save').disabled=false}
+}
+async function saveBase(F){
+  const out={};for(const k of ['park','camp']){
+    const x=F.slots[k];out[k]=null;if(k==='camp'&&F.same!==false)continue;const c=coords(x.pos);
+    if(x.pos.trim()&&!c){$('l-'+k).focus();return err("The "+(k==='park'?'parking':'camping')+" location doesn't look right. Use two numbers, such as -30.74980, 121.46600.")}
+    if(c||x.photo||x.note.trim())out[k]={lat:c?c.lat:null,lng:c?c.lng:null,acc:c&&x.gpsText===x.pos?x.acc:null,photo:x.photo||null,note:x.note.trim()};
+  }
+  if(!out.park&&!out.camp)return err('Add a location, photo or note first.');
+  const t=trips.find(t=>t.id===F.trip);if(!t)return err('This trip is no longer here.');
+  const gone=[...F.gone||[]];if(!out.camp&&F.slots.camp.photo)gone.push(F.slots.camp.photo);
+  F.busy=true;$('save').disabled=true;$('save').textContent='Saving…';
+  try{const {id,...d}=t;await wait(db.doc('trips/'+id).set({...d,park:out.park,same:F.same??null,camp:out.camp}));
+    store.set('draft-base-'+id,null);gone.forEach(p=>assets?.delete(p).catch(()=>{}));if(form===F)shut();render()}
+  catch(e){if(form===F)err(why(e))}
+  F.busy=false;if(form===F&&$('save')){$('save').disabled=false;$('save').textContent='Save'}
+}
 async function saveNote(F){
   if(dictation?.active()){try{await dictation.stop()}catch{}if(form!==F)return;grab()}
   const v=F.v,text=(v.text||'').trim();if(!text&&!F.audio)return err('Say or type something first.');
@@ -462,40 +508,40 @@ const pick=(k,l,o)=>`<label>${l}<select id="f-${k}" data-k="${k}">${o.map(x=>Arr
 const yesNo=on=>`<fieldset class="yn"><legend>Place to revisit?</legend><div><label><input type="radio" name="again" id="f-again" ${on?'checked':''}>Yes</label><label><input type="radio" name="again" id="f-again-no" ${on?'':'checked'}>No</label></div></fieldset>`;
 const dkey=()=>form&&!form.id&&!form.spot?'draft-'+form.kind+'-'+(form.trip||''):null;
 function open(f){
-  form=f;f.v??={};if(f.v.kind==='Place to revisit'){f.v.kind='Just a spot';f.again=true}f.photos??=[];if(f.kind==='photos'){f.items=(f.items||[]).filter(p=>okId(p.photo)&&okId(p.id))}if(f.kind==='trip')f.shots=(f.shots||[]).filter(p=>okId(p.photo)&&okId(p.id));if(f.kind==='hole')f.rows=f.rows?.length?f.rows:[{what:'Nugget'}];const O=f.kind==='hole',N=f.kind==='note',T=f.kind==='trip',P=f.kind==='photos';
-  dlg.innerHTML=`<h2 id="dt">${N?(f.id?'Edit diary note':'Voice note'):P?(f.id?'Edit photo':'Add photos'):O?(f.id?'Edit hole':'Add a hole'):T?(f.id?'Edit trip':'Start a trip'):(f.id?'Edit find':f.spot?'Save this spot':'Add a find')}</h2>${f.spot?`<p class="soft">Saving to ${esc(trips.find(t=>t.id===f.trip)?.name||'a new trip for today')}</p>`:''}<form id="fm" novalidate>`+(N?noteForm(f):P?
+  form=f;f.v??={};if(f.v.kind==='Place to revisit'){f.v.kind='Just a spot';f.again=true}f.photos??=[];if(f.kind==='photos'){f.items=(f.items||[]).filter(p=>okId(p.photo)&&okId(p.id))}if(f.kind==='trip')f.shots=(f.shots||[]).filter(p=>okId(p.photo)&&okId(p.id));if(f.kind==='hole')f.rows=f.rows?.length?f.rows:[{what:'Nugget'}];const O=f.kind==='hole',N=f.kind==='note',T=f.kind==='trip',P=f.kind==='photos',B=f.kind==='base';
+  dlg.innerHTML=`<h2 id="dt">${B?'Parking and camp':N?(f.id?'Edit diary note':'Voice note'):P?(f.id?'Edit photo':'Add photos'):O?(f.id?'Edit hole':'Add a hole'):T?(f.id?'Edit trip':'Start a trip'):(f.id?'Edit find':f.spot?'Save this spot':'Add a find')}</h2>${f.spot?`<p class="soft">Saving to ${esc(trips.find(t=>t.id===f.trip)?.name||'a new trip for today')}</p>`:''}<form id="fm" novalidate>`+(N?noteForm(f):B?baseForm(f):P?
    (f.id?'':assets?`<label>Take or choose photos<input id="f-file" type="file" accept="image/*" multiple><small>You can pick several at once. Location, date, time, elevation and direction are read from each photo.</small></label>${TIP}<div id="ph"></div>`:'<p>Photos can\'t be added in this view. Open the app from its own link.</p>')+`<div id="cards">${f.items.map(card).join('')}</div>`:T?
    fld('name','Trip name','required maxlength="80" placeholder="Creek bend weekend"')+fld('area','Area or nearest town','maxlength="100"')
    +(assets?`<label>Photos of this trip<input id="f-file" type="file" accept="image/*" multiple><small>Take or choose as many as you like. ${f.id?'They are added to the trip diary.':'They go in the trip diary, and the trip dates fill in from the photos.'}</small></label>${TIP}<div id="ph"></div><div id="cards">${f.shots.map(tripCard).join('')}</div>`:'')
    +`<div class="two">${fld('start','First day','type="date"','Blank means today')}${fld('end','Last day','type="date"')}</div>`+pick('way','Main method',WAYS)
    +`<div class="two">${fld('hours','Hours worked','inputmode="decimal"')}${fld('cost','Money spent','inputmode="decimal"')}</div>`+fld('people','Who came','maxlength="200"')
-   +(f.id?'':'<p class="hint">After you save, add each hole one by one from the trip page.</p>')+`<label>Notes<textarea id="f-notes" data-k="notes" maxlength="5000" placeholder="Ground, weather, access tracks, what to try next"></textarea></label>`
+   +(f.id?'':'<p class="hint">After you save, add your parking spot, camp and each hole from the trip page.</p>')+`<label>Notes<textarea id="f-notes" data-k="notes" maxlength="5000" placeholder="Ground, weather, access tracks, what to try next"></textarea></label>`
   :`${assets?`<label>Photo<input id="f-file" type="file" accept="image/*" multiple><small>The spot, date, time and elevation fill in from the photo if they're saved in it.</small></label>${TIP}<div id="ph"></div>`:''}`
    +(O?`<div class="two">${fld('hole','Hole number','maxlength="20"')}${fld('dug','How deep you dug, cm','inputmode="decimal"')}</div><h3>What came out</h3><div id="rows">${f.rows.map(rowUI).join('')}</div><button type="button" data-a="addrow">Add another thing from this hole</button>`+pick('wu','Weights are in',[['g','Grams'],['oz','Troy ounces'],['dwt','Pennyweight'],['gr','Grains']])+fld('ground','Ground','maxlength="200" placeholder="Red clay over gravel, wash, bedrock at 40"')+fld('date','Date','type="date"','Blank means today'):
-   pick('kind','What was it',KINDS)+yesNo(f.again)+`<div class="two">${fld('weight','Weight','inputmode="decimal"')}${pick('wu','Unit',[['g','Grams'],['oz','Troy ounces'],['dwt','Pennyweight'],['gr','Grains']])}</div>`
+   pick('kind','What was it',f.id&&f.v.kind&&!KINDS.includes(f.v.kind)?[...KINDS,f.v.kind]:KINDS)+yesNo(f.again)+`<div class="two">${fld('weight','Weight','inputmode="decimal"')}${pick('wu','Unit',[['g','Grams'],['oz','Troy ounces'],['dwt','Pennyweight'],['gr','Grains']])}</div>`
    +`<div class="two">${fld('depth','Depth in cm','inputmode="decimal"')}${fld('date','Date','type="date"','Blank means today')}</div>`)
    +fld('pos','Location','autocomplete="off" placeholder="-30.74980, 121.46600"',HOW)+`<button type="button" data-a="here">Use my location now</button><p class="hint" id="gs" role="status"></p>`
    +`<label>Notes<textarea id="f-note" data-k="note" maxlength="5000" placeholder="Ground type, detector settings, signal"></textarea></label>`+(O?yesNo(f.again):''))
    +`<p class="err" id="err" role="alert"></p><div class="row"><button class="main" id="save">Save</button>${O&&!f.id?'<button type="button" data-a="savenext">Save and add next hole</button>':''}<button type="button" data-a="close">Cancel</button>${f.id?`<button type="button" class="danger" data-a="del">Delete</button>`:''}</div></form>`;
   dlg.querySelectorAll('[data-k]').forEach(e=>{if(f.v[e.dataset.k]!=null)e.value=f.v[e.dataset.k]});
-  if(!P&&!T)shots();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+  if(B)for(const k of ['park','camp']){$('l-'+k).value=f.slots[k].pos;$('n-'+k).value=f.slots[k].note}if(!P&&!T&&!B)shots();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
 }
 const NOLOC="No location in this photo. On iPhone, tap Options in the photo picker and turn on Location, then choose it again.";
 const shots=()=>{const e=$('ph');if(!e)return;const q=e.dataset.said;e.innerHTML=pics(form.photos,true)+(q?`<p class="hint">${q==='-'?'This photo had no details saved in it.':'Read from the photo: '+esc(q)+'.'}${q.includes('location')?'':' '+NOLOC}</p>`:'')};
-const grab=()=>{if(form){bag(form)?.forEach(p=>{const n=$('n-'+p.id),d=$('d-'+p.id),q=$('l-'+p.id);if(q)p.pos=q.value;if(n)p.note=n.value;if(d&&d.value)p.date=d.value});dlg.querySelectorAll('[data-k]').forEach(e=>form.v[e.dataset.k]=e.value);if($('f-again'))form.again=$('f-again').checked;if(form.rows){dlg.querySelectorAll('[data-r]').forEach(e=>{const w=form.rows[e.dataset.r];if(w)w[e.dataset.f]=e.value})}const k=dkey();if(k)store.set(k,form.items?(form.items.length?{items:form.items}:null):{v:form.v,photos:form.photos,meta:form.meta,time:form.time,rows:form.rows,again:form.again,audio:form.audio,secs:form.secs,shots:form.shots})}};
+const grab=()=>{if(form){bag(form)?.forEach(p=>{const n=$('n-'+p.id),d=$('d-'+p.id),q=$('l-'+p.id);if(q)p.pos=q.value;if(n)p.note=n.value;if(d&&d.value)p.date=d.value});dlg.querySelectorAll('[data-k]').forEach(e=>form.v[e.dataset.k]=e.value);if(form.slots){for(const k of ['park','camp']){form.slots[k].pos=$('l-'+k).value;form.slots[k].note=$('n-'+k).value}form.same=$('f-same').checked?true:$('f-same-no').checked?false:null;$('campbox').hidden=form.same!==false}if($('f-again'))form.again=$('f-again').checked;if(form.rows){dlg.querySelectorAll('[data-r]').forEach(e=>{const w=form.rows[e.dataset.r];if(w)w[e.dataset.f]=e.value})}const k=dkey();if(k)store.set(k,form.items?(form.items.length?{items:form.items}:null):{v:form.v,photos:form.photos,meta:form.meta,time:form.time,rows:form.rows,again:form.again,audio:form.audio,secs:form.secs,shots:form.shots,slots:form.slots,same:form.same})}};
 const shut=()=>{quiet();stopHere?.();form=null;dlg.close()};
 const err=m=>{if($('err')){$('err').textContent=m;if(m)$('err').scrollIntoView({block:'nearest'})}};
 const wait=p=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'slow'}),15000))]);
 const why=e=>e?.code==='slow'?"The phone hasn't confirmed the save. Your entry is still here: press Save again.":e?.code==='quota_exceeded'?'The logbook is full. Delete something, then try again.':e?.code==='invalid_argument'?"You don't have permission to change this logbook.":"That didn't save. Your phone may be short of space. Your entry is still here: press Save again.";
 
 async function save(){
-  if(!db||!form||form.busy)return;grab();const F=form,v=F.v;err('');if(F.kind==='note')return saveNote(F);if(F.items)return saveShots(F);let d,col;
+  if(!db||!form||form.busy)return;grab();const F=form,v=F.v;err('');if(F.kind==='note')return saveNote(F);if(F.kind==='base')return saveBase(F);if(F.items)return saveShots(F);let d,col;
   for(const [k,l] of F.kind==='trip'?[['hours','Hours'],['cost','Money spent']]:[['weight','Weight'],['depth','Depth'],['dug','Hole depth']])
     if(v[k]&&!/^\d*\.?\d+$/.test(v[k].trim()))return err(l+' needs to be a plain number, such as 2.5.');
   if(F.kind==='trip'){
     if(!v.name?.trim())return err('Give the trip a name.');
     const start=v.start||today();if(v.end&&v.end<start)return err('The last day is before the first day.');
-    col='trips';d={name:v.name.trim(),area:v.area.trim(),start,end:v.end||'',way:v.way,hours:num(v.hours),cost:num(v.cost),people:v.people.trim(),notes:v.notes.trim()};
+    col='trips';d={name:v.name.trim(),area:v.area.trim(),start,end:v.end||'',way:v.way,hours:num(v.hours),cost:num(v.cost),people:v.people.trim(),notes:v.notes.trim(),...baseOf(trips.find(t=>t.id===F.id))};
   }else{
     const pos=coords(v.pos);if(F.spot&&!v.pos.trim())return err('Still finding where you are. Wait a moment, or type the location.');if(v.pos.trim()&&!pos)return err('That location doesn\'t look right. Use two numbers, such as -30.74980, 121.46600.');
     if(F.rows){
@@ -537,6 +583,8 @@ async function remove(b){
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent=form.kind==='trip'?'Tap again to delete the trip with its holes, finds, photos and notes':'Tap again to delete';return}
   const F=form;b.disabled=true;
   try{
+    if(F.kind==='base'||F.kind==='trip'){const t=trips.find(t=>t.id===F.id);if(F.kind==='base'&&t){const {id,park,same,camp,...d}=t;await wait(db.doc('trips/'+id).set(d))}for(const x of [t?.park,t?.camp])if(okId(x?.photo))assets?.delete(x.photo).catch(()=>{})}
+    if(F.kind==='base'){shut();return render()}
     for(const n of F.kind==='trip'?talks.filter(n=>n.trip===F.id):F.kind==='note'?talks.filter(n=>n.id===F.id):[]){await wait(db.doc('notes/'+n.id).delete());if(n.audio)assets?.delete(n.audio).catch(()=>{})}
     for(const p of F.kind==='trip'?snaps.filter(p=>p.trip===F.id):F.items||[]){await wait(db.doc('photos/'+p.id).delete());assets?.delete(p.photo).catch(()=>{})}
     const l=F.kind==='trip'?of(F.id):finds.filter(f=>f.id===F.id);
@@ -572,7 +620,7 @@ async function addPhotos(inp){
 async function csv(){
   const q=v=>{v=String(v??'');if(/^[=+@\t\r-]/.test(v)&&!/^-?[\d.]+$/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
   const rows=[['Trip','Area','Trip start','Trip end','Method','Hours','Spent','Trip notes','Hole','Hole depth cm','Ground','Find','Grams','Depth cm','Date','Time','Latitude','Longitude','Elevation m','Facing degrees','Accuracy m','Notes','Place to revisit']];
-  for(const t of trips){const a=[t.name,t.area,t.start,t.end,t.way,t.hours,t.cost,t.notes],l=of(t.id);for(const h of l.length?l:[{}])for(const f of things(h).length?things(h).map(i=>({...h,kind:i.what,grams:i.grams,depth:i.depth,note:[i.note,h.note].filter(Boolean).join('. ')})):[h])rows.push([...a,h.hole,h.dug,h.ground,f.kind,f.grams,f.depth,f.date,f.time,f.lat,f.lng,f.alt,f.dir,f.acc,f.note,f.kind?(f.again?'Yes':'No'):'']);for(const n of talksOf(t.id))rows.push([...a,'','','','Diary note','','',n.date,n.time,'','','','','',n.text]);for(const p of shotsOf(t.id))rows.push([...a,'','','','Photo','','',p.date,p.time,p.lat,p.lng,p.alt,p.dir,p.acc,p.note])}
+  for(const t of trips){const a=[t.name,t.area,t.start,t.end,t.way,t.hours,t.cost,t.notes],l=of(t.id);for(const h of l.length?l:[{}])for(const f of things(h).length?things(h).map(i=>({...h,kind:i.what,grams:i.grams,depth:i.depth,note:[i.note,h.note].filter(Boolean).join('. ')})):[h])rows.push([...a,h.hole,h.dug,h.ground,f.kind,f.grams,f.depth,f.date,f.time,f.lat,f.lng,f.alt,f.dir,f.acc,f.note,f.kind?(f.again?'Yes':'No'):'']);for(const n of talksOf(t.id))rows.push([...a,'','','','Diary note','','',n.date,n.time,'','','','','',n.text]);for(const x of bases().filter(x=>x.trip===t.id))rows.push([...a,'','','',x.kind,'','','','',x.lat,x.lng,'','',x.acc,x.note]);for(const p of shotsOf(t.id))rows.push([...a,'','','','Photo','','',p.date,p.time,p.lat,p.lng,p.alt,p.dir,p.acc,p.note])}
   try{await downloads.save({filename:'gold-trips.csv',data:'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')})}catch{}
 }
 document.addEventListener('click',e=>{
@@ -587,6 +635,7 @@ document.addEventListener('click',e=>{
     hideinstall(){store.set('noinstall',1);render()},install(){ask?.prompt();ask=null},
     backup:()=>backup(b),handover:()=>vault.handOver('gold-trips-backup-'+today()+'.json',ready2).then(()=>{store.set('backed',Date.now());ready2=null;render()}).catch(()=>{}),
     newphotos(){open({kind:'photos',trip:t.id,items:store.get('draft-photos-'+t.id)?.items||[]})},
+    base(){openBase(t)},unslot(){const x=form.slots[id];(form.gone??=[]).push(x.photo);x.photo=null;$('p-'+id).innerHTML='';grab()},
     editphoto(){const p=snaps.find(x=>x.id===id);if(p)open({kind:'photos',id,trip:p.trip,items:[{...p,gpsText:hasPos(p)?p.lat+', '+p.lng:'',pos:hasPos(p)?p.lat+', '+p.lng:''}]})},
     uncard(){const l=bag(form),p=l.find(x=>x.id===id);l.splice(l.indexOf(p),1);b.closest('figure').remove();grab();assets?.delete(p.photo).catch(()=>{})},
     newhole(){newHole(t.id)},addrow(){grab();form.rows.push({what:'Nugget'});drawRows();$('r-'+(form.rows.length-1)+'-what').focus()},unrow(){grab();form.rows.splice(+id,1);drawRows()},savenext(){if(form.busy)return;form.next=true;const F=form;save().then(()=>F.next=false)},
@@ -597,10 +646,10 @@ document.addEventListener('click',e=>{
     close:()=>{grab();shut();render()},del:()=>remove(b)})[b.dataset.a]?.();
 });
 document.addEventListener('submit',e=>{e.preventDefault();save()});
-document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value;$('list').innerHTML=list()}else if(e.target.matches('#f-again,#f-again-no,[data-r],[data-k],[data-n],[data-d],[data-l]'))grab()});
+document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value;$('list').innerHTML=list()}else if(e.target.matches('#f-again,#f-again-no,#f-same,#f-same-no,[data-r],[data-k],[data-n],[data-d],[data-l]'))grab()});
 document.addEventListener('change',e=>{if(e.target.dataset.f==='what'){grab();const i=e.target.id;drawRows();$(i).focus()}
   if(e.target.id==='mt'){mt=e.target.value;fitted=false;pins()}else if(e.target.id==='mp'){mp=e.target.checked;pins()}else if(e.target.id==='me'){mh=e.target.checked;pins()}
-  if(e.target.id==='f-file'&&e.target.files.length)addPhotos(e.target);if(e.target.dataset.spot)readSpot(e.target);if(e.target.dataset.again)readAgain(e.target)});
+  if(e.target.id==='f-file'&&e.target.files.length)addPhotos(e.target);if(e.target.dataset.spot)readSpot(e.target);if(e.target.dataset.slot)slotPhoto(e.target);if(e.target.dataset.again)readAgain(e.target)});
 $('menu').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 dlg.addEventListener('cancel',()=>{quiet();stopHere?.();grab();form=null;render()});
 addEventListener('hashchange',render);
@@ -627,7 +676,7 @@ function here(id){
   off=gps((p,e)=>{
     if(form!==F||!inp.isConnected)return;
     if(e){if(!best)out.textContent=e;if(e===NOGPS)out.dataset.bad=1;return}
-    if(best&&p.acc>=best.acc)return;best=p;inp.value=p.lat+', '+p.lng;const o=id?F.items.find(x=>x.id===id):F;o.acc=p.acc;o.gpsText=inp.value;grab();
+    if(best&&p.acc>=best.acc)return;best=p;inp.value=p.lat+', '+p.lng;const o=id?F.slots?.[id]||F.items.find(x=>x.id===id):F;o.acc=p.acc;o.gpsText=inp.value;grab();
     const good=p.acc<=5;out.textContent=`Within about ${Math.max(1,Math.round(p.acc))} m.`+(good?'':' Stand still for a better reading.');if(good)setTimeout(()=>stopHere?.());
   });
 }
@@ -638,7 +687,7 @@ function way(a,b){const dl=(b[1]-a.lng)*rad,p=a.lat*rad,q=b[0]*rad,h=Math.sin((q
 let unback=null,backQ='',backAt=0;
 function backRows(){
   const here=fix&&Date.now()-fix.at<60000?fix:null,q=backQ.toLowerCase();
-  const l=[...finds,...snaps.filter(p=>okId(p.photo)).map(p=>({...p,kind:'Photo spot',photos:[p.photo]}))].filter(hasPos).map(x=>({x,t:trips.find(t=>t.id===x.trip),w:here?way(here,[x.lat,x.lng]):null})).filter(o=>!q||[nm(o.x),o.x.again?'place to revisit':'',o.x.note,o.t?.name,o.t?.area].join(' ').toLowerCase().includes(q));
+  const l=[...finds,...bases(),...snaps.filter(p=>okId(p.photo)).map(p=>({...p,kind:'Photo spot',photos:[p.photo]}))].filter(hasPos).map(x=>({x,t:trips.find(t=>t.id===x.trip),w:here?way(here,[x.lat,x.lng]):null})).filter(o=>!q||[nm(o.x),o.x.again?'place to revisit':'',o.x.note,o.t?.name,o.t?.area].join(' ').toLowerCase().includes(q));
   l.sort((a,b)=>here?a.w.d-b.w.d:(b.x.date||'').localeCompare(a.x.date||''));
   return l.slice(0,100).map(({x,t,w})=>{const g=num(x.grams),name=(g>0?wt(g)+' ':'')+nm(x),pic=(x.photos||[]).find(okId);
     return`<li><button data-a="guide" data-ll="${x.lat},${x.lng}" data-n="${esc(name)}" data-note="${esc(String(x.note||'').slice(0,160))}" data-pic="${pic||''}"><h3>${esc(name)}</h3><span class="num">${w?far(w.d):''}</span><span class="soft">${esc([x.again?'Place to revisit':'',t&&place(t),day(x.date),String(x.note||'').slice(0,80)].filter(Boolean).join(', '))}</span><span class="soft">${w?DIRS[Math.round(w.b/45)%8]:''}</span></button></li>`}).join('')||`<li class="soft" style="padding:20px 0">${q?'No spots match that search.':'No saved locations yet. Tap Save this spot when you are somewhere worth remembering.'}</li>`;
@@ -707,6 +756,6 @@ async function start(d){
   sub('trips',l=>trips=l);sub('finds',l=>finds=l.map(oldKind));sub('photos',l=>snaps=l);sub('notes',l=>talks=l);
 }
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>{grab();return{query,form:form?{kind:form.kind,id:form.id,trip:form.trip,made:form.made,newId:form.newId,v:form.v,photos:form.photos,gone:form.gone,items:form.items,meta:form.meta,time:form.time,rows:form.rows,again:form.again,audio:form.audio,secs:form.secs,shots:form.shots}:null}});
+hot?.snapshot?.(()=>{grab();return{query,form:form?{kind:form.kind,id:form.id,trip:form.trip,made:form.made,newId:form.newId,v:form.v,photos:form.photos,gone:form.gone,items:form.items,meta:form.meta,time:form.time,rows:form.rows,again:form.again,audio:form.audio,secs:form.secs,shots:form.shots,slots:form.slots,same:form.same}:null}});
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }</script></body></html>
