@@ -79,9 +79,12 @@ label{display:grid;gap:5px;font-weight:500;font-size:15px}label small,.hint{font
 #gmap .pin{display:grid;place-items:center}.pin svg{overflow:visible;filter:none}.clus{display:grid;place-content:center;text-align:center;border-radius:50%;background:var(--gold);color:#2a130c;border:3px solid #a63d1f;font:600 13px/1.15 "Work Sans",system-ui,sans-serif}.clus b{font-size:16px}
 .town{font:500 13px/1 "Work Sans",system-ui,sans-serif;color:var(--ink);white-space:nowrap;text-shadow:0 0 3px var(--land),0 0 3px var(--land)}.town::before{content:"";display:inline-block;width:6px;height:6px;border-radius:3px;background:var(--ink);margin-right:4px;vertical-align:2px}
 .card{background:var(--field);border-radius:12px;padding:16px;margin-top:20px;display:grid;gap:10px}.card ol{margin:0;padding-left:22px}
-#gd,#pv{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;padding:max(20px,env(safe-area-inset-top)) 20px 20px}
+#gd{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;padding:max(20px,env(safe-area-inset-top)) 20px 20px}
 #gd[open]{background:#a63d1f;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;text-align:center;gap:12px}#gd svg{width:min(70vw,46dvh);height:100%;margin:auto;display:block}#gd .num{font-size:clamp(56px,18vw,96px)}#gd img{height:min(16dvh,130px);max-width:100%;object-fit:contain;border-radius:8px;margin-top:8px}#gd p{max-width:44ch;margin:auto}
-#pv[open]{background:#120906;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px}#pv img{width:100%;height:100%;object-fit:contain}
+#pv{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+#pv[open]{background:#120906;color:#fff7ea;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px}#pv>img{width:100%;height:100%;min-height:0;object-fit:contain}
+#pv .set{display:grid;gap:10px;max-width:560px;width:100%;margin:auto}#pv p{margin:0}#pv button,#pv .pick{display:block;width:100%;min-height:48px;margin:0;padding:12px 16px;border:1px solid #8d7466;border-radius:8px;background:#2c1a12;color:#fff7ea;font:inherit;font-weight:600;text-align:center;cursor:pointer}
+#pv .gold{background:#f5b921;border-color:#f5b921;color:#2a130c}#pv .pick{position:relative}#pv .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#pv .pick:focus-within{outline:3px solid #fff;outline-offset:2px}#pv small{color:#e0cdbb}
 .tip{background:color-mix(in srgb,currentColor 7%,transparent);border-radius:8px;padding:12px 14px;margin:0 0 14px;font-size:.92rem}.tip ol{margin:6px 0 0;padding-left:20px}.tip p{margin:4px 0 8px}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>Gold trip log</h1><p>Opening your logbook…</p></div></div>
@@ -345,13 +348,34 @@ const tripCard=p=>`<figure data-p="${esc(p.id)}"><img src="_blob/${p.photo}" alt
 // iPhones leave the location out of a photo unless the person switches it on while choosing
 const TIP='<div class="tip"><b>To keep the location on iPhone</b><ol><li>Tap <b>Photo Library</b>, not Take Photo.</li><li>Tap <b>Options</b> in the photo picker.</li><li>Switch <b>Location</b> on, then choose your photos.</li></ol></div>';
 const again=p=>`<div class="tip" id="w-${esc(p.id)}"><b>This photo arrived without its location</b><p>Your phone may have left it out. Choose the same photo again: tap Photo Library, then Options, and switch Location on. If there is no Location switch, save the photo to Files and use Choose File.</p><label>Choose this photo again<input type="file" accept="image/*" data-again="${esc(p.id)}"></label><p class="hint" id="v-${esc(p.id)}" role="status"></p></div>`;
+// Full-screen photo, with a button to set its place from where it was taken
+let undo=null;const locOf=x=>x&&hasPos(x)?{lat:x.lat,lng:x.lng,alt:x.alt??null,dir:x.dir??null,acc:x.acc??null}:null,sameLoc=(a,b)=>a&&b&&a.lat===b.lat&&a.lng===b.lng;
+const seen=id=>{const p=snaps.find(p=>p.photo===id);if(p)return{col:'photos',d:p,what:'photo'};const f=finds.find(f=>f.photos?.includes(id));return f&&{col:'finds',d:f,what:f.kind==='Hole'?'hole':'find'}};
+function viewer(id,said=''){
+  if(!okId(id))return;const o=!form&&seen(id),d=o&&o.d,has=d&&hasPos(d),own=d&&locOf(d.own),v=$('pv');if(!v.open)undo=null;
+  v.innerHTML=`<img src="_blob/${id}" alt="${esc(d&&d.note||'Photo')}"><div class="set">${o?`<p id="pvs" role="status">${esc(said||(has?'Location of this '+o.what+': '+d.lat+', '+d.lng:'No location saved for this '+o.what+'.'))}</p>${undo?`<button data-a="undospot" data-id="${id}">Undo</button>`:own&&!sameLoc(own,d)?`<button class="gold" data-a="ownspot" data-id="${id}">Set location to where this photo was taken</button>`:own?'<p><small>This is where the photo was taken.</small></p>':`<label class="pick gold">Set location to where this photo was taken<input type="file" accept="image/*" data-spot="${id}"></label><small>Choose the same photo again so its GPS can be read. On iPhone, tap Photo Library, then Options, and switch Location on.</small>`}`:''}<button data-a="unview">Close</button></div>`;
+  if(!v.open)v.showModal();
+}
+async function setSpot(id,g,back){
+  const o=seen(id);if(!o||!g||!db)return;const was=locOf(o.d)||{lat:null,lng:null,alt:null,dir:null,acc:null},{id:key,...d}=o.d;Object.assign(d,locOf(g)||{lat:null,lng:null,alt:null,dir:null,acc:null});if(o.col==='photos'&&g.own)d.own=locOf(g);
+  const tell=m=>{if($('pv').open)viewer(id,m)};
+  try{await wait(db.doc(o.col+'/'+key).set(d));Object.assign(o.d,d);const now=seen(id);if(now)Object.assign(now.d,d);undo=back?null:was;tell(back?'Put back as it was.':'Done. Location set to '+d.lat+', '+d.lng);render()}catch(e){tell("That didn't save. Please try again.")}
+}
+async function readSpot(inp){
+  const id=inp.dataset.spot,file=inp.files[0],o=seen(id);if(!file||!o)return;$('pvs').textContent='Reading the photo…';
+  let x={};try{x=exif(await file.arrayBuffer())}catch{}
+  if(!$('pv').open||!inp.isConnected)return;
+  if(x.lat==null)return viewer(id,'Your phone sent that photo without its location. Tap the button again, choose Photo Library, then tap Options and switch Location on.');
+  if(o.col==='photos'&&o.d.time&&x.time&&x.time!==o.d.time)return viewer(id,'That looks like a different photo, taken '+day(x.date)+' at '+x.time+'. Choose the same one again.');
+  await setSpot(id,{...x,own:true});
+}
 async function readAgain(inp){
   const F=form,p=bag(F)?.find(x=>x.id===inp.dataset.again),file=inp.files[0],tell=m=>{const e=$('v-'+p.id);if(e)e.textContent=m};if(!p||!file)return;
   tell('Reading the photo…');let x={};try{x=exif(await file.arrayBuffer())}catch{}
   if(form!==F||!bag(F).includes(p))return;inp.value='';
   if(x.lat==null)return tell('Still no location in it. Check that Location is switched on under Options. If it is, the camera may not have saved one.');
   if(p.read?.includes('date')&&x.date&&(x.date!==p.shot?.date||x.time!==p.shot?.time))return tell('That looks like a different photo, taken '+day(x.date)+' at '+x.time+'. Choose the same one again.');
-  grab();Object.assign(p,{lat:x.lat,lng:x.lng,alt:x.alt??null,dir:x.dir??null,acc:x.acc??null});p.pos=p.gpsText=x.lat+', '+x.lng;
+  grab();Object.assign(p,{lat:x.lat,lng:x.lng,alt:x.alt??null,dir:x.dir??null,acc:x.acc??null});p.pos=p.gpsText=x.lat+', '+x.lng;p.own=locOf(p);
   if(!p.read?.includes('date')&&x.date&&!F.id){p.date=x.date;p.time=x.time;p.shot={date:x.date,time:x.time};if(F.shots)tripDates(F,x.date)}
   p.read=[...new Set(['location',...(p.read||'').split(', ').filter(Boolean),...(x.date&&!F.id?['date and time']:[])])].join(', ');
   const g=[...document.querySelectorAll('#cards figure')].find(e=>e.dataset.p===p.id);if(g)g.outerHTML=F.shots?tripCard(p):card(p);grab();
@@ -489,7 +513,7 @@ async function save(){
   }catch(e){if(form===F)err(why(e))}
   F.busy=false;if(form===F&&$('save')){$('save').disabled=false;$('save').textContent='Save'}
 }
-const putShot=(p,trip)=>wait(db.doc('photos/'+p.id).set({trip,photo:p.photo,date:p.date,time:p.time||'',lat:p.lat??null,lng:p.lng??null,acc:p.gpsText&&p.gpsText===p.pos?p.acc:null,alt:p.alt??null,dir:p.dir??null,note:(p.note||'').trim(),made:p.made}));
+const putShot=(p,trip)=>wait(db.doc('photos/'+p.id).set({trip,own:locOf(p.own),photo:p.photo,date:p.date,time:p.time||'',lat:p.lat??null,lng:p.lng??null,acc:p.gpsText&&p.gpsText===p.pos?p.acc:null,alt:p.alt??null,dir:p.dir??null,note:(p.note||'').trim(),made:p.made}));
 async function saveShots(F){
   if(!F.items.length)return err('Choose at least one photo first.');
   for(const p of F.items){const c=coords(p.pos);if(p.pos?.trim()&&!c){$('l-'+p.id)?.focus();return err("One location doesn't look right. Use two numbers, such as -30.74980, 121.46600.")}if(!c||c.lat!==p.lat||c.lng!==p.lng)p.alt=p.dir=null;p.lat=c?c.lat:null;p.lng=c?c.lng:null}
@@ -526,7 +550,7 @@ async function addPhotos(inp){
     try{
       $('ph').insertAdjacentHTML('beforeend','<p class="hint">Adding photo…</p>');
       const x=exif(await file.arrayBuffer());if(form!==F)return;
-      if(bag(F)){const r=await assets.upload(await shrink(file));if(form!==F){assets.delete(r.id).catch(()=>{});return}const p={id:newId(),photo:r.id,date:x.date||today(),time:x.time||'',lat:x.lat??null,lng:x.lng??null,alt:x.alt??null,dir:x.dir??null,acc:x.acc??null,read:[x.lat!=null?'location':'',x.date?'date and time':'',x.alt!=null?'elevation':'',x.dir!=null?'direction':''].filter(Boolean).join(', '),gpsText:x.lat!=null?x.lat+', '+x.lng:'',pos:x.lat!=null?x.lat+', '+x.lng:'',note:'',shot:{date:x.date,time:x.time},made:Date.now()};if(p.lat==null&&Math.abs(Date.now()-(x.date&&x.time?+new Date(x.date+'T'+x.time):file.lastModified))<6e5){$('ph').innerHTML='<p class="hint">Finding where you are…</p>';const q=await quickFix();if(form!==F){assets.delete(r.id).catch(()=>{});return}if(q){p.lat=q.lat;p.lng=q.lng;p.acc=q.acc;p.gpsText=p.pos=q.lat+', '+q.lng}}bag(F).push(p);$('cards').insertAdjacentHTML('beforeend',F.shots?tripCard(p):card(p));if(F.shots&&x.date)tripDates(F,x.date);grab();$('ph').innerHTML='';continue}
+      if(bag(F)){const r=await assets.upload(await shrink(file));if(form!==F){assets.delete(r.id).catch(()=>{});return}const p={id:newId(),photo:r.id,date:x.date||today(),time:x.time||'',lat:x.lat??null,lng:x.lng??null,alt:x.alt??null,dir:x.dir??null,acc:x.acc??null,read:[x.lat!=null?'location':'',x.date?'date and time':'',x.alt!=null?'elevation':'',x.dir!=null?'direction':''].filter(Boolean).join(', '),gpsText:x.lat!=null?x.lat+', '+x.lng:'',pos:x.lat!=null?x.lat+', '+x.lng:'',note:'',own:x.lat!=null?locOf(x):null,shot:{date:x.date,time:x.time},made:Date.now()};if(p.lat==null&&Math.abs(Date.now()-(x.date&&x.time?+new Date(x.date+'T'+x.time):file.lastModified))<6e5){$('ph').innerHTML='<p class="hint">Finding where you are…</p>';const q=await quickFix();if(form!==F){assets.delete(r.id).catch(()=>{});return}if(q){p.lat=q.lat;p.lng=q.lng;p.acc=q.acc;p.gpsText=p.pos=q.lat+', '+q.lng}}bag(F).push(p);$('cards').insertAdjacentHTML('beforeend',F.shots?tripCard(p):card(p));if(F.shots&&x.date)tripDates(F,x.date);grab();$('ph').innerHTML='';continue}
       if(x.lat!=null&&!$('f-pos').value){$('f-pos').value=x.lat+', '+x.lng;F.meta={lat:x.lat,lng:x.lng,alt:x.alt??null,dir:x.dir??null,acc:x.acc??null};F.acc=x.acc??null;F.gpsText=$('f-pos').value}
       if(x.date&&!$('f-date').value){$('f-date').value=x.date;F.time={date:x.date,time:x.time}}
       $('ph').dataset.said=[x.lat!=null?'location':'',x.date?'date and time':'',x.alt!=null?'elevation':''].filter(Boolean).join(', ')||'-';
@@ -550,7 +574,7 @@ document.addEventListener('click',e=>{
     newfind(){const s=store.get('draft-find-'+t.id);open({kind:'find',trip:t.id,...(s||{v:{wu:unit}})})},
     spot(){const n=today(),t=trips.find(t=>t.id===id)||trips.filter(t=>t.start<=n&&(t.end||t.start)>=n).sort((a,b)=>(b.made||0)-(a.made||0))[0];open({kind:'find',spot:true,trip:t?t.id:'new',v:{wu:unit,kind:'Place to revisit'}});here()},
     here:()=>here(id),guide:()=>guide(b.dataset.ll.split(',').map(Number),b.dataset.n,b.dataset.note,b.dataset.pic),unguide:()=>$('gd').close(),me(){centre()},
-    view(){if(okId(id)){$('pv').innerHTML=`<img src="_blob/${id}" alt="Photo"><button data-a="unview">Close</button>`;$('pv').showModal()}},unview:()=>$('pv').close(),
+    view(){viewer(id)},ownspot(){const p=seen(id);if(p)setSpot(id,p.d.own)},undospot(){const u=undo;undo=null;if(u)setSpot(id,u,true)},unview:()=>$('pv').close(),
     hideinstall(){store.set('noinstall',1);render()},install(){ask?.prompt();ask=null},
     backup:()=>backup(b),handover:()=>vault.handOver('gold-trips-backup-'+today()+'.json',ready2).then(()=>{store.set('backed',Date.now());ready2=null;render()}).catch(()=>{}),
     newphotos(){open({kind:'photos',trip:t.id,items:store.get('draft-photos-'+t.id)?.items||[]})},
@@ -567,7 +591,7 @@ document.addEventListener('submit',e=>{e.preventDefault();save()});
 document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value;$('list').innerHTML=list()}else if(e.target.matches('#f-again,[data-r],[data-k],[data-n],[data-d],[data-l]'))grab()});
 document.addEventListener('change',e=>{if(e.target.dataset.f==='what'){grab();const i=e.target.id;drawRows();$(i).focus()}
   if(e.target.id==='mt'){mt=e.target.value;fitted=false;pins()}else if(e.target.id==='mp'){mp=e.target.checked;pins()}else if(e.target.id==='me'){mh=e.target.checked;pins()}
-  if(e.target.id==='f-file'&&e.target.files.length)addPhotos(e.target);if(e.target.dataset.again)readAgain(e.target)});
+  if(e.target.id==='f-file'&&e.target.files.length)addPhotos(e.target);if(e.target.dataset.spot)readSpot(e.target);if(e.target.dataset.again)readAgain(e.target)});
 dlg.addEventListener('cancel',()=>{quiet();stopHere?.();grab();form=null;render()});
 addEventListener('hashchange',render);
 
