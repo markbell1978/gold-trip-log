@@ -86,8 +86,12 @@ label{display:grid;gap:5px;font-weight:500;font-size:15px}label small,.hint{font
 #pv .set{display:grid;gap:10px;max-width:560px;width:100%;margin:auto}#pv p{margin:0}#pv button,#pv .pick{display:block;width:100%;min-height:48px;margin:0;padding:12px 16px;border:1px solid #8d7466;border-radius:8px;background:#2c1a12;color:#fff7ea;font:inherit;font-weight:600;text-align:center;cursor:pointer}
 #pv .gold{background:#f5b921;border-color:#f5b921;color:#2a130c}#pv .pick{position:relative}#pv .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#pv .pick:focus-within{outline:3px solid #fff;outline-offset:2px}#pv small{color:#e0cdbb}
 .tip{background:color-mix(in srgb,currentColor 7%,transparent);border-radius:8px;padding:12px 14px;margin:0 0 14px;font-size:.92rem}.tip ol{margin:6px 0 0;padding-left:20px}.tip p{margin:4px 0 8px}
+#mnu{position:absolute;z-index:5;top:max(14px,env(safe-area-inset-top));right:max(16px,3vw,50vw - 550px + 3vw);width:48px;height:48px;padding:0;display:grid;place-items:center}#mnu svg{width:24px;height:24px}.hero h1{padding-right:64px}@media(max-width:360px){.band h1{padding-right:52px}}
+#menu{width:min(300px,100vw - 32px);margin:max(14px,env(safe-area-inset-top)) max(16px,3vw,50vw - 550px + 3vw) auto auto;padding:8px}#menu button{display:block;width:100%;min-height:50px;border:0;text-align:left;font-size:17px}#menu [aria-current]{background:var(--field)}#menu .shut{color:var(--soft);border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:6px}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>Gold trip log</h1><p>Opening your logbook…</p></div></div>
+<button id="mnu" data-a="menu" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<dialog id="menu" aria-label="Menu"><button data-a="spot" disabled>Save this spot</button><button data-a="newtrip" disabled>Start a trip</button><button data-a="back" data-h="#back">Find my way back</button><button data-a="cal" data-h="#calendar">Calendar</button><button data-a="map" data-h="#map">Gold map</button><button data-a="home">All trips</button><button class="shut" data-a="unmenu">Close menu</button></dialog>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <dialog id="gd" aria-label="Guide back to a spot"></dialog><dialog id="pv" aria-label="Photo"></dialog>
 <script src="local.js"></script>
@@ -306,6 +310,7 @@ async function mapView(){
 new MutationObserver(()=>map?.recolor?.()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>map?.recolor?.());
 function render(){
+  document.querySelectorAll('#menu button').forEach(b=>{if(b.dataset.a==='newtrip'||b.dataset.a==='spot')b.disabled=!ready;b.dataset.h&&b.dataset.h===location.hash?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   const t=cur(),keep=document.activeElement?.id==='q';ro.disconnect();
   if(location.hash==='#map')return mapView();if(map){unlive?.();unlive=null;over=null;map.remove();map=null}
   if(location.hash!=='#back'){unback?.();unback=null}
@@ -313,9 +318,9 @@ function render(){
   if(location.hash==='#back')return backView();
   if(t)trip(t);else{
     const g=sum(finds),best=Math.max(0,...finds.map(f=>num(f.grams)||0));
-    view.innerHTML=`<header class="hero"><div class="wrap top"><div><h1>Gold trip log</h1><div class="total"><span><span class="num">${wt(g)}</span> found so far</span>${best?`<span><span class="num">${wt(best)}</span> best find</span>`:''}</div></div><div class="row"><button class="main" data-a="spot" ${ready?'':'disabled'}>Save this spot</button><button data-a="newtrip" ${ready?'':'disabled'}>Start a trip</button><button data-a="back">Find my way back</button><button data-a="cal">Calendar</button><button data-a="map">Gold map</button></div></div><svg id="ground" role="img" aria-label="A prospector panning beside a river, with your finds shown in the ground below at the depth they were dug"></svg></header>
+    view.innerHTML=`<header class="hero"><div class="wrap top"><div><h1>Gold trip log</h1><div class="total"><span><span class="num">${wt(g)}</span> found so far</span>${best?`<span><span class="num">${wt(best)}</span> best find</span>`:''}</div></div><div class="row"><button class="main" data-a="spot" ${ready?'':'disabled'}>Save this spot</button></div></div><svg id="ground" role="img" aria-label="A prospector panning beside a river, with your finds shown in the ground below at the depth they were dug"></svg></header>
     <main class="wrap"><p id="msg" role="status">${esc(note)}</p>${install()}${trips.length?`<div class="row bar"><h2>Your trips</h2><div class="row"><input id="q" type="search" placeholder="Search trips and notes" aria-label="Search trips and notes" value="${esc(query)}">${unitBtn()}${downloads?'<button data-a="csv">Export spreadsheet</button>':''}</div></div><ul class="trips" id="list">${list()}</ul>`
-    :ready?`<div class="empty"><h2>Log your first trip</h2><p>Tap Save this spot whenever you want to remember where you're standing, or start a trip and add finds and photos as you go. It all works without signal.</p></div>`:''}${keepSafe()}</main>`;
+    :ready?`<div class="empty"><h2>Log your first trip</h2><p>Tap Save this spot whenever you want to remember where you're standing, or open the menu at the top right to start a trip, then add finds and photos as you go. It all works without signal.</p></div>`:''}${keepSafe()}</main>`;
     if(keep&&$('q')){$('q').focus();$('q').setSelectionRange(query.length,query.length)}
     ro.observe($('ground'));
   }
@@ -567,8 +572,8 @@ async function csv(){
   try{await downloads.save({filename:'gold-trips.csv',data:'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')})}catch{}
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-a]');if(!b)return;if(b.tagName==='A')e.preventDefault();const id=b.dataset.id,t=cur();
-  ({back:()=>go('back'),open:()=>go('t-'+id),cal(){calM=today().slice(0,7);calD='';go('calendar')},day(){calD=calD===id?'':id;render()},month(){calM=shiftM(calM,+id);calD='';render()},jump(){calM=id;calD='';render()},
+  const b=e.target.closest('[data-a]');if(!b)return;if(b.tagName==='A')e.preventDefault();const id=b.dataset.id,t=cur();if(b.closest('#menu'))$('menu').close();
+  ({menu:()=>$('menu').showModal(),unmenu(){},back:()=>go('back'),open:()=>go('t-'+id),cal(){calM=today().slice(0,7);calD='';go('calendar')},day(){calD=calD===id?'':id;render()},month(){calM=shiftM(calM,+id);calD='';render()},jump(){calM=id;calD='';render()},
     tripon(){const s=store.get('draft-trip-')||{};open({kind:'trip',...s,v:{...s.v,start:id,end:''}})},map(){mt=id||'';fitted=false;go('map')},fit(){fit()},home:()=>go(''),unit(){unit=unit==='g'?'oz':'g';store.set('unit',unit);render()},csv,
     newtrip(){open({kind:'trip',...store.get('draft-trip-')})},
     newfind(){const s=store.get('draft-find-'+t.id);open({kind:'find',trip:t.id,...(s||{v:{wu:unit}})})},
@@ -592,6 +597,7 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value
 document.addEventListener('change',e=>{if(e.target.dataset.f==='what'){grab();const i=e.target.id;drawRows();$(i).focus()}
   if(e.target.id==='mt'){mt=e.target.value;fitted=false;pins()}else if(e.target.id==='mp'){mp=e.target.checked;pins()}else if(e.target.id==='me'){mh=e.target.checked;pins()}
   if(e.target.id==='f-file'&&e.target.files.length)addPhotos(e.target);if(e.target.dataset.spot)readSpot(e.target);if(e.target.dataset.again)readAgain(e.target)});
+$('menu').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 dlg.addEventListener('cancel',()=>{quiet();stopHere?.();grab();form=null;render()});
 addEventListener('hashchange',render);
 
