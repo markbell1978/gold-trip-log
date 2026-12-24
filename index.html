@@ -45,7 +45,7 @@ textarea{min-height:84px;resize:vertical}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}.tiles button{border:0;border-radius:12px;background:light-dark(#eef3e2,#2b3520);padding:12px 3px;display:grid;justify-items:center;align-content:start;gap:6px;font-size:14px;line-height:1.2;min-height:88px}.tiles svg{width:26px;height:26px;color:light-dark(#43692c,#b4d086)}
 .trips{list-style:none;margin:0;padding:0 0 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px;align-items:start}
 .trips li:not(.soft){border-radius:14px;background:light-dark(#fff7ea,#2a1b11)}.trips button{width:100%;text-align:left;font-weight:400;border:0;border-radius:14px;background:none;padding:10px 10px 12px;display:grid;gap:4px}.trips .rep{width:auto;margin:0 10px 12px;font-weight:600;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 16px;text-align:center}.trips .rep:hover{text-decoration:underline}
-#rp{width:min(640px,100vw - 20px)}#gm{width:min(420px,100vw - 32px)}#gm .ways{display:grid;gap:10px;margin:16px 0}#gm .ways>*{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:60px;padding:10px 16px;text-align:left;text-decoration:none}#gm small{font-weight:400;font-size:14px;color:inherit}#rp .ways{display:grid;gap:10px;margin:16px 0}#rp .ways button{text-align:left;padding:12px 16px}#rp .ways small{display:block;font-weight:400;color:var(--soft);font-size:14px}#rp img{display:block;width:100%;aspect-ratio:600/848.6;border:1px solid var(--line);border-radius:6px;margin-top:14px;background:#fff}#rp .stick{position:sticky;top:-22px;background:var(--bg);padding:12px 0;z-index:1}
+#rp{width:min(640px,100vw - 20px)}#wf{position:absolute;opacity:0;width:1px;height:1px;min-height:0}label:has(>#wf){position:relative;cursor:pointer}label:has(>#wf:focus-visible){outline:3px solid var(--link);outline-offset:2px}.wsk{display:block;width:100%;max-width:560px;margin-top:12px;border-radius:12px;background:light-dark(#eef3e2,#1f2a17)}.wk{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.wk button{flex:none}#wks{color:var(--link);font-weight:500;margin-top:8px}#wks:empty{display:none}#gm{width:min(420px,100vw - 32px)}#gm .ways{display:grid;gap:10px;margin:16px 0}#gm .ways>*{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:60px;padding:10px 16px;text-align:left;text-decoration:none}#gm small{font-weight:400;font-size:14px;color:inherit}#rp .ways{display:grid;gap:10px;margin:16px 0}#rp .ways button{text-align:left;padding:12px 16px}#rp .ways small{display:block;font-weight:400;color:var(--soft);font-size:14px}#rp img{display:block;width:100%;aspect-ratio:600/848.6;border:1px solid var(--line);border-radius:6px;margin-top:14px;background:#fff}#rp .stick{position:sticky;top:-22px;background:var(--bg);padding:12px 0;z-index:1}
 .trips button>img,.trips button>svg{width:100%;height:170px;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px;background:var(--field)}
 .trips button:hover h3{text-decoration:underline}.trips p{line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .foot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:4px}.trips .num{font-size:22px;white-space:nowrap}
@@ -133,7 +133,7 @@ const shotsOf=id=>snaps.filter(p=>p.trip===id&&okId(p.photo));
 const sum=l=>l.reduce((a,f)=>a+(num(f.grams)||0),0);
 const hasPos=f=>typeof f.lat==='number'&&typeof f.lng==='number';
 const cur=()=>{const m=/^#t-([a-z0-9]+)$/.exec(location.hash);return m&&trips.find(t=>t.id===m[1])};
-const go=h=>{location.hash=h;render();scrollTo(0,0)};
+const go=h=>{walkNote={};location.hash=h;render();scrollTo(0,0)};
 const KINDS=['Nugget','Flakes','Fine gold','Specimen in quartz','Sample','No gold','Just a spot'];
 const WAYS=['Metal detecting','Panning','Sluicing','Dry blowing','Rock sampling','Soil sampling','Scouting'];
 
@@ -218,6 +218,66 @@ function riverArt(W){
    <g stroke="var(--water2)" stroke-width="2.500" stroke-linecap="round" fill="none"><path d="M-74-27v7M-68-25v11M-76-14v5"/><path d="M-92-1q8-4 16 0t16 0M-84 5q6-3 12 0"/></g></g>`;
   return o;
 }
+// ---- Walks: routes loaded from a GPX file ----
+const walksOf=t=>(Array.isArray(t?.walks)?t.walks:[]).filter(w=>w&&Array.isArray(w.line));
+const gapM=(a,b)=>{const R=Math.PI/180,x=(b[1]-a[1])*R*Math.cos((a[0]+b[0])/2*R),y=(b[0]-a[0])*R;return Math.hypot(x,y)*6371000};
+function packLine(l){let o='',p=[0,0];const put=v=>{v=v<0?~(v<<1):v<<1;while(v>=32){o+=String.fromCharCode((32|v&31)+63);v>>=5}o+=String.fromCharCode(v+63)};for(const q of l)for(const i of [0,1]){const v=Math.round(q[i]*1e5);put(v-p[i]);p[i]=v}return o}
+function unpackLine(s){const o=[],p=[0,0];let i=0;s=String(s);while(i<s.length){for(const k of [0,1]){let r=0,h=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<h;h+=5}while(b>=32&&i<s.length);p[k]+=r&1?~(r>>1):r>>1}const q=[p[0]/1e5,p[1]/1e5];if(Math.abs(q[0])<=90&&Math.abs(q[1])<=180)o.push(q)}return o}
+const lines=new Map(),lineOf=w=>w.line.map(s=>{if(!lines.has(s))lines.set(s,unpackLine(s));return lines.get(s)}).filter(l=>l.length>1);
+// Drops points that sit within tol metres of the line, so hours of walking stay small
+function thin(l,tol){
+  if(l.length<3)return l;const kx=111320*Math.cos(l[0][0]*Math.PI/180),P=l.map(q=>[q[1]*kx,q[0]*111320]),keep=new Uint8Array(l.length),todo=[[0,l.length-1]];keep[0]=keep[l.length-1]=1;
+  while(todo.length){const [a,b]=todo.pop(),dx=P[b][0]-P[a][0],dy=P[b][1]-P[a][1],n=dx*dx+dy*dy;let far=0,at=0;for(let i=a+1;i<b;i++){const t=n?Math.max(0,Math.min(1,((P[i][0]-P[a][0])*dx+(P[i][1]-P[a][1])*dy)/n)):0,d=Math.hypot(P[i][0]-P[a][0]-t*dx,P[i][1]-P[a][1]-t*dy);if(d>far){far=d;at=i}}if(far>tol){keep[at]=1;todo.push([a,at],[at,b])}}
+  return l.filter((_,i)=>keep[i]);
+}
+function readWalk(text,file){
+  const x=new DOMParser().parseFromString(text,'application/xml'),all=(e,n)=>[...e.getElementsByTagNameNS('*',n)],one=(e,n)=>all(e,n)[0]?.textContent.trim()||'';
+  if(x.getElementsByTagName('parsererror').length||x.documentElement.localName!=='gpx')throw Error('kind');
+  let segs=all(x,'trkseg').map(s=>all(s,'trkpt'));if(!segs.some(s=>s.length>1))segs=all(x,'rte').map(s=>all(s,'rtept'));
+  segs=segs.map(s=>s.map(p=>{const h=one(p,'ele'),t=Date.parse(one(p,'time'));return[parseFloat(p.getAttribute('lat')),parseFloat(p.getAttribute('lon')),h===''?NaN:parseFloat(h),t]}).filter(p=>Math.abs(p[0])<=90&&Math.abs(p[1])<=180&&(p[0]||p[1]))).filter(s=>s.length>1);
+  if(!segs.length)throw Error('empty');
+  // Standing still makes GPS wander, so only count moves of 8 m or more, and smooth the heights before adding up the climbs
+  let m=0,up=0,hs=0;for(const s of segs){let a=s[0];const H=[];for(const p of s){const d=gapM(a,p);if(p===a||d>=8){m+=d;a=p;if(isFinite(p[2]))H.push(p[2])}}hs+=H.length;let lo=Infinity;H.map((_,i)=>{const w=H.slice(Math.max(0,i-2),i+3);return w.reduce((x,y)=>x+y,0)/w.length}).forEach(h=>{if(h<lo)lo=h;else if(h-lo>=5){up+=h-lo;lo=h}})}
+  if(m<8)throw Error('empty');
+  const ts=segs.flat().map(p=>p[3]).filter(isFinite),t0=ts.reduce((a,b)=>Math.min(a,b),Infinity),t1=ts.reduce((a,b)=>Math.max(a,b),-Infinity),secs=(t1-t0)/1000,D=new Date(t0);
+  let tol=2,l;do{l=segs.map(s=>thin(s,tol));tol*=1.6}while(l.reduce((a,s)=>a+s.length,0)>1500&&tol<2000);
+  return{id:newId(),name:(one(all(x,'trk')[0]||all(x,'rte')[0]||x,'name')||file.replace(/\.[^.]*$/,'')).slice(0,80),date:ts.length?D.getFullYear()+'-'+pad(D.getMonth()+1)+'-'+pad(D.getDate()):'',m:Math.round(m),secs:secs>=60&&secs<864e3?Math.round(secs):null,up:hs>1?Math.round(up):null,line:l.map(packLine)};
+}
+const span=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
+const walkWords=w=>[num(w.m)!=null?(w.m>=1000?(w.m/1000).toFixed(1)+' km':Math.round(w.m)+' m'):'',num(w.secs)?span(num(w.secs)):'',num(w.up)>0?'about '+Math.round(num(w.up))+' m climbed':''].filter(Boolean).join(', ');
+let walkNote={};
+async function addWalks(files,id){
+  const say2=m=>{walkNote={id,m};if($('wks')&&cur()?.id===id)$('wks').textContent=m};let ok=0,odd='',bad='';say2('Reading your walk…');
+  for(const f of files){
+    try{
+      if(f.size>4e7)throw Error('big');const w=readWalk(await f.text(),f.name),t=trips.find(t=>t.id===id);if(!t)return;
+      if(walksOf(t).some(o=>o.line.join()===w.line.join())){bad='That walk is already in this trip.';continue}
+      const {id:_,...d}=t,walks=[...walksOf(t),w];await wait(db.doc('trips/'+id).set({...d,walks}));t.walks=walks;ok++;
+      if(w.date&&(w.date<t.start||w.date>(t.end||t.start)))odd=`That walk was recorded on ${day(w.date)}, which isn't one of this trip's days. Remove it if it's the wrong one.`;
+    }catch(e){bad=e?.message==='kind'?"That isn't a GPX file. In your walking app, look for Export or Share, then GPX.":e?.message==='empty'?'There is no route in that file. Export the recorded walk itself as a GPX file.':e?.message==='big'?'That file is too big to be a single walk.':why(e)}
+  }
+  render();say2(bad||odd||(ok>1?ok+' walks added.':ok?'Walk added.':''));
+}
+async function dropWalk(b,id){
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}
+  const t=cur();if(!t)return;walkNote={};b.disabled=true;const {id:_,...d}=t,walks=walksOf(t).filter(w=>w.id!==id);try{await wait(db.doc('trips/'+t.id).set({...d,walks}));t.walks=walks;render()}catch(e){b.disabled=false;if($('wks'))$('wks').textContent=why(e)}
+}
+function walkSketch(t){
+  const L=walksOf(t).flatMap(lineOf);if(!L.length)return'';const W=360,H=250,la=L[0][0][0],lo=L[0][0][1],kx=111320*Math.max(.01,Math.cos(la*Math.PI/180)),at=(a,b)=>[(b-lo)*kx,(a-la)*111320];
+  const pts=L.flat().map(q=>at(...q)),near=[...of(t.id),...bases().filter(x=>x.trip===t.id)].filter(hasPos),xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),mm=(a,f)=>a.reduce((x,y)=>f(x,y)),x0=mm(xs,Math.min),x1=mm(xs,Math.max),y0=mm(ys,Math.min),y1=mm(ys,Math.max),k=Math.min((W-60)/Math.max(x1-x0,20),(H-80)/Math.max(y1-y0,20));
+  const X=(a,b)=>{const q=at(a,b);return[W/2+(q[0]-(x0+x1)/2)*k,H/2-10-(q[1]-(y0+y1)/2)*k]},d=L.map(l=>'M'+l.map(q=>X(...q).map(v=>v.toFixed(1)).join(' ')).join('L')).join(''),raw=90/k,e=10**Math.floor(Math.log10(raw)),bar=[5,2,1].map(v=>v*e).find(v=>v<=raw)||e;
+  const dots=near.map(x=>{const [a,b]=X(x.lat,x.lng);if(a<8||a>W-8||b<8||b>H-8)return'';const g=num(x.grams)||0,p=x.id?.startsWith('park-'),c=x.id?.startsWith('camp-');return p||c?`<rect x="${a-9}" y="${b-9}" width="18" height="18" rx="4" fill="${c?'#2f5a24':'#1f4f8a'}" stroke="#fff" stroke-width="1.500"/>${c?`<path d="M${a} ${b-5}l5.500 10h-11Z" fill="#fff"/>`:`<text x="${a}" y="${b+4.500}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">P</text>`}`:g?lump(a,b,Math.min(14,6+Math.cbrt(g)*3)):`<circle cx="${a}" cy="${b}" r="4.500" fill="#fff" stroke="#5a1d10" stroke-width="2"/>`}).join('');
+  return`<svg class="wsk" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sketch of your walk, north up"><path d="${d}" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${dots}<path d="M14 ${H-12}h${bar*k}m0-4v8M14 ${H-16}v8M${W-20} 34V14m-5 7l5-8 5 8" stroke="var(--ink)" stroke-width="1.800" fill="none"/><text x="14" y="${H-22}" font-size="12" fill="var(--ink)">${bar>=1000?bar/1000+' km':bar+' m'}</text><text x="${W-20}" y="48" text-anchor="middle" font-size="12" fill="var(--ink)">N</text></svg>`;
+}
+const walkUI=t=>{const l=walksOf(t);return`<section id="walks" style="padding-top:26px"><div class="row" style="justify-content:space-between"><h2>Your walk</h2><label class="btn">${l.length?'Add another walk':'Add a walk'}<input id="wf" type="file" multiple data-trip="${esc(t.id)}"></label></div><p id="wks" role="status">${walkNote.id===t.id?esc(walkNote.m):''}</p>${l.length?walkSketch(t)+`<div class="row" style="margin-top:12px"><button data-a="map" data-id="${esc(t.id)}">Open on gold map</button></div>`+l.map(w=>`<div class="wk"><div><b>${esc(walkWords(w))}</b><p class="soft">${esc([w.name,day(w.date)].filter(Boolean).join(', '))}</p></div><button data-a="unwalk" data-id="${esc(w.id)}">Remove</button></div>`).join(''):`<p class="soft" style="margin-top:8px">Record your walk from the car in OS Maps, Strava or another walking app. Export it as a GPX file, save it to Files, then add it here.</p>`}</section>`};
+let trail=null;
+function trails(){
+  const l=trips.filter(t=>!mt||t.id===mt).flatMap(t=>walksOf(t).map(w=>({t,w}))),sig=l.map(x=>x.w.id+x.t.name).join();if(trail?.on===map&&trail.sig===sig)return;
+  trail?.on===map&&trail.g.remove();const g=L.featureGroup();trail={on:map,sig,g,n:l.length};
+  for(const {t,w} of l){const p=lineOf(w);if(!p.length)continue;L.polyline(p,{color:'#fff',weight:7,opacity:.85,interactive:false}).addTo(g);L.polyline(p,{color:'#c2410c',weight:4}).bindPopup(()=>`<h3>Walk</h3><p>${esc(walkWords(w))}</p><p class="soft">${esc([t.name,day(w.date)].filter(Boolean).join(', '))}</p><p><button data-a="open" data-id="${esc(t.id)}">Open trip</button></p>`,{maxWidth:270,minWidth:200}).addTo(g)}
+  g.addTo(map);
+}
+document.addEventListener('change',e=>{if(e.target.id==='wf'&&e.target.files.length){const f=[...e.target.files];addWalks(f,e.target.dataset.trip);e.target.value=''}});
 // ---- Google Maps: where to drive to ----
 function askDrive(id,ll){
   const l=bases().filter(x=>x.trip===id&&hasPos(x)),park=l.find(x=>x.id==='park-'+id),t=trips.find(t=>t.id===id),camp=l.find(x=>x.id==='camp-'+id)||(t?.same?park:null),to=p=>`https://www.google.com/maps/dir/?api=1&destination=${p}`;
@@ -239,7 +299,7 @@ function reportOf(t,how){
   const more=x=>how==='exact'?extra(x):[x.time].filter(Boolean),ok=l=>(l||[]).filter(okId),oneDay=!t.end||t.end===t.start,when1=x=>oneDay&&x.date===t.start?'':day(x.date);
   const f=of(t.id),g=sum(f),best=Math.max(0,...f.map(x=>num(x.grams)||0)),h=holesOf(t.id),o=f.filter(x=>x.kind!=='Hole').sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.time||'').localeCompare(b.time||'')||(a.made||0)-(b.made||0));
   const byTime=(a,b)=>(a.date||'').localeCompare(b.date||'')||(a.time||'').localeCompare(b.time||'')||(a.made||0)-(b.made||0),s=shotsOf(t.id).sort(byTime),n=talksOf(t.id).sort(byTime),dates=[...new Set([...s,...n].map(x=>x.date||''))].sort();
-  const pos=f.filter(hasPos),k=111320,kx=pos.length?k*Math.max(.01,Math.cos(pos[0].lat*Math.PI/180)):0,c=num(t.cost),hrs=num(t.hours);
+  const pos=f.filter(hasPos),wl=walksOf(t).flatMap(lineOf)[0],org=pos[0]||(wl?{lat:wl[0][0],lng:wl[0][1]}:null),k=111320,kx=org?k*Math.max(.01,Math.cos(org.lat*Math.PI/180)):0,c=num(t.cost),hrs=num(t.hours);
   return{title:t.name||'Trip',sub:[t.name?.includes(day(t.start))&&oneDay?'':when(t),t.area,t.way].filter(Boolean).join(', '),
     stats:[[wt(g),'gold found'],best?[wt(best),'best find']:0,h.length?[String(h.length),h.length===1?'hole dug':'holes dug']:0,hrs?[String(hrs),hrs===1?'hour':'hours']:0,c!=null?[c.toLocaleString(),'spent']:0].filter(Boolean),
     hero:cover(t),people:t.people||'',about:oneDay?'The day':'The trip',notes:(t.notes||'').trim(),
@@ -247,6 +307,7 @@ function reportOf(t,how){
     holes:h.map(x=>({h:nm(x)+(num(x.grams)>0?', '+wt(num(x.grams)):''),meta:[when1(x),...more(x),num(x.dug)!=null?num(x.dug)+' cm deep':'',x.ground].filter(Boolean).join(', '),items:things(x).map(oneThing),note:x.note,again:x.again,photos:ok(x.photos),...ref(x)})),
     finds:o.map(x=>({h:num(x.grams)>0?wt(num(x.grams)):x.kind||'No gold',meta:[num(x.grams)>0?x.kind:'',when1(x),...more(x),num(x.depth)!=null?num(x.depth)+' cm deep':''].filter(Boolean).join(', '),note:x.note,again:x.again,photos:ok(x.photos),...ref(x)})),
     spots:how==='exact'?pos.map(x=>({x:(x.lng-pos[0].lng)*kx,y:(x.lat-pos[0].lat)*k,g:num(x.grams)||0,label:[x.kind==='Hole'?nm(x):num(x.grams)>0?'':x.kind,num(x.grams)>0?wt(num(x.grams)):''].filter(Boolean).join(', ')})):[],
+    walked:walksOf(t).map(walkWords).filter(Boolean),route:how==='exact'?walksOf(t).flatMap(lineOf).map(l=>l.map(q=>[(q[1]-org.lng)*kx,(q[0]-org.lat)*k])):[],
     dayTitles:!oneDay||dates.some(d=>d!==t.start),days:dates.map(d=>({h:day(d)||'No date',says:n.filter(x=>(x.date||'')===d).map(x=>({time:x.time,text:x.text||'Voice recording. Listen to it in the app.'})),shots:s.filter(x=>(x.date||'')===d).map(x=>({id:x.photo,cap:[more(x).join(', '),x.note].filter(Boolean).join('. '),...ref(x)}))})),
     scene:`<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="784" viewBox="0 0 600 280">${riverArt(600).replace(/var\(--(\w+)\)/g,(_,n)=>LIGHT[n]||'#000')}</svg>`};
 }
@@ -361,8 +422,8 @@ function pins(){
     clus.addLayers(l.map(x=>{const g=num(x.grams)||0,r=x.t==='gold'?Math.min(22,9+Math.cbrt(g)*4):9;
       const art=x.t==='base'?`<rect x="-13" y="-13" width="26" height="26" rx="6" fill="${x.kind==='Camping spot'?'#2f5a24':'#1f4f8a'}" stroke="#fff" stroke-width="2"/>${x.kind==='Camping spot'?'<path d="M0-7L8 7H-8Z" fill="#fff"/>':'<text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">P</text>'}`:x.t==='gold'?lump(0,0,r):x.t==='photo'?'<rect x="-10" y="-8" width="20" height="16" rx="3" fill="#33415c" stroke="#fff" stroke-width="2"/><circle r="4" fill="#fff"/>':'<circle r="8" fill="#fff" stroke="#5a1d10" stroke-width="3"/>';
       const m=L.marker([x.lat,x.lng],{icon:L.divIcon({className:'pin',iconSize:[44,44],html:`<svg width="1" height="1" aria-hidden="true">${art}</svg>`}),title:x.t==='photo'?'Photo':g?wt(g):nm(x),alt:x.t==='photo'?'Photo':g?wt(g):nm(x)});m.grams=g;m.bindPopup(()=>pop(x),{maxWidth:270,minWidth:230});return m}))}
-  $('mn').textContent=!ready?'Opening your logbook…':(gold.length?`${gold.length} gold ${gold.length===1?'spot':'spots'}, ${wt(sum(gold))}. Tap one for details.`:l.length?`${l.length} saved ${l.length===1?'spot':'spots'}, no gold yet. Tap one for details.`:'Nothing on the map yet. Tap Save this spot when you are somewhere worth remembering.')+(miss?` ${miss} without a location ${miss===1?"isn't":"aren't"} shown.`:'');
-  if(!fitted&&l.length)fit();
+  $('mn').textContent=!ready?'Opening your logbook…':(gold.length?`${gold.length} gold ${gold.length===1?'spot':'spots'}, ${wt(sum(gold))}. Tap one for details.`:l.length?`${l.length} saved ${l.length===1?'spot':'spots'}, no gold yet. Tap one for details.`:trips.some(t=>(!mt||t.id===mt)&&walksOf(t).length)?'Your walks are the orange lines.':'Nothing on the map yet. Tap Save this spot when you are somewhere worth remembering.')+(miss?` ${miss} without a location ${miss===1?"isn't":"aren't"} shown.`:'');
+  trails();if(!fitted&&(l.length||trail.n))fit();
 }
 let over=null,unlive=null,want=false;
 function sheet(k){
@@ -383,7 +444,7 @@ function live(){
   });
 }
 function centre(){if(fix&&Date.now()-fix.at<60000){want=false;$('msg').textContent='';map.setView([fix.lat,fix.lng],Math.max(15,map.getZoom()))}else{want=true;$('msg').textContent='Finding where you are…';live()}}
-function fit(){const l=spots().filter(hasPos);if(map&&l.length){fitted=true;map.fitBounds(l.map(x=>[x.lat,x.lng]),{paddingTopLeft:[62,36],paddingBottomRight:[36,navigator.standalone?160:136],maxZoom:16,animate:false})}}
+function fit(){const l=spots().filter(hasPos).map(x=>[x.lat,x.lng]);if(trail?.on===map&&trail.n)trail.g.eachLayer(p=>{const b=p.getBounds();l.push(b.getSouthWest(),b.getNorthEast())});if(map&&l.length){fitted=true;map.fitBounds(l,{paddingTopLeft:[62,36],paddingBottomRight:[36,navigator.standalone?160:136],maxZoom:16,animate:false})}}
 function canvasBase(){
   let C;const pal=()=>C=Object.fromEntries(['sea','land','road','river','edge'].map(k=>[k,col(k)]));pal();
   const Base=L.GridLayer.extend({createTile(p){const c=document.createElement('canvas'),S=256*Math.min(2,Math.ceil(devicePixelRatio||1));c.width=c.height=S;paint(c,p.z,p.x,p.y,S,C);return c}}),layer=new Base({noWrap:true,maxZoom:20});
@@ -455,6 +516,7 @@ function trip(t){
   view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>${esc(t.name)}</h1><p>${esc([t.area,when(t),t.way].filter(Boolean).join(', '))}</p><div class="row"><button class="main" data-a="newhole">Add a hole</button><button data-a="spot" data-id="${esc(t.id)}">Save this spot</button><button data-a="newfind">Add a find</button><button data-a="newnote">${clipsOf(store.get('draft-note-'+t.id)).length||store.get('draft-note-'+t.id)?.v?.text?'Finish voice note':'Voice note'}</button><button data-a="newphotos">${store.get('draft-photos-'+t.id)?.items?.length?'Finish adding photos':'Add photos'}</button><button data-a="edittrip">Edit trip</button><button data-a="report" data-id="${esc(t.id)}">Trip report</button></div></div></header>
   <main class="wrap"><p id="msg" role="status">${esc(note)}</p><section class="stats">${st.map(s=>`<div><div class="num">${esc(s[0])}</div><div class="soft">${s[1]}</div></div>`).join('')}</section>
   ${baseUI(t)}
+  ${walkUI(t)}
   <section style="padding-top:26px">${holes(t.id)}</section>
   ${t.people||t.notes?`<section style="padding-top:22px">${t.people?`<p><b>With</b> ${esc(t.people)}</p>`:''}${t.notes?`<p class="note">${esc(t.notes)}</p>`:''}</section>`:''}
   ${f.filter(hasPos).length>1?`<section style="padding-top:26px"><div class="row" style="justify-content:space-between"><h2>Where they were</h2><button data-a="map" data-id="${esc(t.id)}">Open on gold map</button></div><svg id="plot" role="img" aria-label="Plot of find locations, north up"></svg></section>`:''}
@@ -683,7 +745,7 @@ async function save(){
   if(F.kind==='trip'){
     if(!v.name?.trim())return err('Give the trip a name.');
     const start=v.start||today();if(v.end&&v.end<start)return err('The last day is before the first day.');
-    col='trips';d={name:v.name.trim(),area:v.area.trim(),start,end:v.end||'',way:v.way,hours:num(v.hours),cost:num(v.cost),people:v.people.trim(),notes:v.notes.trim(),...baseOf(trips.find(t=>t.id===F.id))};
+    col='trips';d={name:v.name.trim(),area:v.area.trim(),start,end:v.end||'',way:v.way,hours:num(v.hours),cost:num(v.cost),people:v.people.trim(),notes:v.notes.trim(),...baseOf(trips.find(t=>t.id===F.id))};{const w=walksOf(trips.find(t=>t.id===F.id));if(w.length)d.walks=w}
   }else{
     const pos=coords(v.pos);if(F.spot&&!v.pos.trim())return err('Still finding where you are. Wait a moment, or type the location.');if(v.pos.trim()&&!pos)return err('That location doesn\'t look right. Use an OS grid reference such as SN 6612 4032, or two numbers such as 52.04510, -3.95350.');
     if(F.rows){
@@ -762,12 +824,12 @@ async function addPhotos(inp){
 async function csv(){
   const q=v=>{v=String(v??'');if(/^[=+@\t\r-]/.test(v)&&!/^-?[\d.]+$/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
   const rows=[['Trip','Area','Trip start','Trip end','Method','Hours','Spent','Trip notes','Hole','Hole depth cm','Ground','Find','Grams','Depth cm','Date','Time','Latitude','Longitude','Elevation m','Facing degrees','Accuracy m','Notes','Place to revisit']];
-  for(const t of trips){const a=[t.name,t.area,t.start,t.end,t.way,t.hours,t.cost,t.notes],l=of(t.id);for(const h of l.length?l:[{}])for(const f of things(h).length?things(h).map(i=>({...h,kind:i.what,grams:i.grams,depth:i.depth,note:[i.note,h.note].filter(Boolean).join('. ')})):[h])rows.push([...a,h.hole,h.dug,h.ground,f.kind,f.grams,f.depth,f.date,f.time,f.lat,f.lng,f.alt,f.dir,f.acc,f.note,f.kind?(f.again?'Yes':'No'):'']);for(const n of talksOf(t.id))rows.push([...a,'','','','Diary note','','',n.date,n.time,'','','','','',n.text]);for(const x of bases().filter(x=>x.trip===t.id))rows.push([...a,'','','',x.kind,'','','','',x.lat,x.lng,'','',x.acc,x.note]);for(const p of shotsOf(t.id))rows.push([...a,'','','','Photo','','',p.date,p.time,p.lat,p.lng,p.alt,p.dir,p.acc,p.note])}
+  for(const t of trips){const a=[t.name,t.area,t.start,t.end,t.way,t.hours,t.cost,t.notes],l=of(t.id);for(const h of l.length?l:[{}])for(const f of things(h).length?things(h).map(i=>({...h,kind:i.what,grams:i.grams,depth:i.depth,note:[i.note,h.note].filter(Boolean).join('. ')})):[h])rows.push([...a,h.hole,h.dug,h.ground,f.kind,f.grams,f.depth,f.date,f.time,f.lat,f.lng,f.alt,f.dir,f.acc,f.note,f.kind?(f.again?'Yes':'No'):'']);for(const n of talksOf(t.id))rows.push([...a,'','','','Diary note','','',n.date,n.time,'','','','','',n.text]);for(const x of bases().filter(x=>x.trip===t.id))rows.push([...a,'','','',x.kind,'','','','',x.lat,x.lng,'','',x.acc,x.note]);for(const w of walksOf(t))rows.push([...a,'','','','Walk','','',w.date,'','','','','','',[w.name,walkWords(w)].filter(Boolean).join('. ')]);for(const p of shotsOf(t.id))rows.push([...a,'','','','Photo','','',p.date,p.time,p.lat,p.lng,p.alt,p.dir,p.acc,p.note])}
   try{await downloads.save({filename:'gold-trips.csv',data:'\ufeff'+rows.map((r,i)=>{const k=rows[0].indexOf('Longitude'),la=r[k-1],lo=r[k],g=i?(typeof la==='number'&&typeof lo==='number'?osRef(la,lo):''):'OS grid reference';return[...r.slice(0,k+1),g,...r.slice(k+1)]}).map(r=>r.map(q).join(',')).join('\r\n')})}catch{}
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;if(b.tagName==='A')e.preventDefault();const id=b.dataset.id,t=cur();if(b.closest('#menu'))$('menu').close();
-  ({findmap:()=>findOnMap(id),usepick:()=>picker?.use(),unpick:()=>$('pk').close(),menu:()=>$('menu').showModal(),unmenu(){},back:()=>go('back'),open:()=>go('t-'+id),cal(){calM=today().slice(0,7);calD='';go('calendar')},day(){calD=calD===id?'':id;render()},month(){calM=shiftM(calM,+id);calD='';render()},jump(){calM=id;calD='';render()},
+  ({findmap:()=>findOnMap(id),usepick:()=>picker?.use(),unpick:()=>$('pk').close(),menu:()=>$('menu').showModal(),unmenu(){},unwalk:()=>dropWalk(b,id),back:()=>go('back'),open:()=>go('t-'+id),cal(){calM=today().slice(0,7);calD='';go('calendar')},day(){calD=calD===id?'':id;render()},month(){calM=shiftM(calM,+id);calD='';render()},jump(){calM=id;calD='';render()},
     tripon(){const s=store.get('draft-trip-')||{};open({kind:'trip',...s,v:{...s.v,start:id,end:''}})},map(){mt=id||'';fitted=false;go('map')},fit(){fit()},home:()=>go(''),unit(){unit=unit==='g'?'oz':'g';store.set('unit',unit);render()},csv,
     newtrip(){open({kind:'trip',...store.get('draft-trip-')})},
     newfind(){const s=store.get('draft-find-'+t.id);open({kind:'find',trip:t.id,...(s||{v:{wu:unit}})})},

@@ -48,9 +48,10 @@ function grid(l){
     cut.forEach(a=>{for(const q of a){need(19);text(q.t,L,y,q.f,q.c);y+=19}});
   }
 }
-function plot(l){
-  const h=230,ph=h;need(h);const oy=y,xs=l.map(q=>q.x),ys=l.map(q=>q.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=Math.min((CW-170)/Math.max(x1-x0,10),(ph-100)/Math.max(y1-y0,10));
+function plot(l,route){
+  const h=230,ph=h;need(h);const oy=y,xs=[...l.map(q=>q.x),...route.flat().map(q=>q[0])],ys=[...l.map(q=>q.y),...route.flat().map(q=>q[1])],x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=Math.min((CW-170)/Math.max(x1-x0,10),(ph-100)/Math.max(y1-y0,10));
   box(L,y,CW,h,12,'#eef3e2');const at=q=>[L+CW/2+(q.x-(x0+x1)/2)*k,oy+ph/2-6-(q.y-(y0+y1)/2)*k],used=[];
+  if(route.length)ops.push(()=>{c.strokeStyle='#c2410c';c.lineWidth=2.6;c.lineJoin=c.lineCap='round';c.beginPath();for(const s of route)s.forEach((q,i)=>c[i?'lineTo':'moveTo'](...at({x:q[0],y:q[1]})));c.stroke()});
   for(const q of l){const [x,yy]=at(q);used.push([x-9,yy-9,18,18])}
   l.forEach(q=>{const [x,yy]=at(q),r=q.g>0?Math.min(15,6+Math.cbrt(q.g)*4):5;
     ops.push(()=>{if(q.g>0){c.save();c.translate(x,yy);c.scale(r/10,r/10);c.fillStyle='#f5b921';c.fill(new Path2D('M-9 1C-10-5-5-9 0-8 4-11 10-6 9-1 12 5 6 9 1 8-4 11-9 7-9 1Z'));c.fillStyle='#c98508';c.fill(new Path2D('M-9 1C-9 7-4 11 1 8 6 9 12 5 9-1 7 4 3 5-1 4-4 6-8 4-9 1Z'));c.restore()}else{c.strokeStyle=SOFT;c.lineWidth=2;c.beginPath();c.arc(x,yy,r,0,7);c.stroke()}});
@@ -72,11 +73,12 @@ newPage();
 }
 if(m.hero){photo(m.hero,L,y,CW,200);y+=212}
 if(m.people)para('With '+m.people,M(14.5));
+for(const w of m.walked)para('Walked '+w,M(14.5));
 if(m.notes){heading(m.about,40);para(m.notes)}
 if(m.bases.length){heading(m.bases.length>1?'Parking and camp':m.bases[0].h,90);for(const b of m.bases)card(b,'#eef3e2')}
 if(m.holes.length){heading('Hole by hole',110);m.holes.forEach(h=>card(h))}
 if(m.finds.length){heading(m.holes.length?'Other finds and spots':'Finds and spots',110);m.finds.forEach(h=>card(h))}
-if(m.spots.length>1){heading('Where they were',235);plot(m.spots)}
+if(m.spots.length>1||m.route.length){heading(m.route.length?'Your route':'Where they were',235);plot(m.spots,m.route)}
 if(m.days.length){heading('Trip diary',120);for(const d of m.days){need(130);if(m.days.length>1||m.dayTitles){text(d.h,L,y,Z(18),GREEN);y+=26}
   for(const s of d.says){const f=B(14.5);need(21);if(s.time){text(s.time,L,y,M(14.5),INK)}const ind=s.time?52:0;for(const l of wrap(s.text,f,CW-ind)){need(21);text(l,L+ind,y,f,INK);y+=21}y+=6}
   if(d.shots.length){y+=4;grid(d.shots)}}}
