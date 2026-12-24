@@ -45,7 +45,7 @@ textarea{min-height:84px;resize:vertical}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}.tiles button{border:0;border-radius:12px;background:light-dark(#eef3e2,#2b3520);padding:12px 3px;display:grid;justify-items:center;align-content:start;gap:6px;font-size:14px;line-height:1.2;min-height:88px}.tiles svg{width:26px;height:26px;color:light-dark(#43692c,#b4d086)}
 .trips{list-style:none;margin:0;padding:0 0 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px;align-items:start}
 .trips li:not(.soft){border-radius:14px;background:light-dark(#fff7ea,#2a1b11)}.trips button{width:100%;text-align:left;font-weight:400;border:0;border-radius:14px;background:none;padding:10px 10px 12px;display:grid;gap:4px}.trips .rep{width:auto;margin:0 10px 12px;font-weight:600;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 16px;text-align:center}.trips .rep:hover{text-decoration:underline}
-#rp{width:min(640px,100vw - 20px)}#rp .ways{display:grid;gap:10px;margin:16px 0}#rp .ways button{text-align:left;padding:12px 16px}#rp .ways small{display:block;font-weight:400;color:var(--soft);font-size:14px}#rp img{display:block;width:100%;aspect-ratio:600/848.6;border:1px solid var(--line);border-radius:6px;margin-top:14px;background:#fff}#rp .stick{position:sticky;top:-22px;background:var(--bg);padding:12px 0;z-index:1}
+#rp{width:min(640px,100vw - 20px)}#gm{width:min(420px,100vw - 32px)}#gm .ways{display:grid;gap:10px;margin:16px 0}#gm .ways>*{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:60px;padding:10px 16px;text-align:left;text-decoration:none}#gm small{font-weight:400;font-size:14px;color:inherit}#rp .ways{display:grid;gap:10px;margin:16px 0}#rp .ways button{text-align:left;padding:12px 16px}#rp .ways small{display:block;font-weight:400;color:var(--soft);font-size:14px}#rp img{display:block;width:100%;aspect-ratio:600/848.6;border:1px solid var(--line);border-radius:6px;margin-top:14px;background:#fff}#rp .stick{position:sticky;top:-22px;background:var(--bg);padding:12px 0;z-index:1}
 .trips button>img,.trips button>svg{width:100%;height:170px;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px;background:var(--field)}
 .trips button:hover h3{text-decoration:underline}.trips p{line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .foot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:4px}.trips .num{font-size:22px;white-space:nowrap}
@@ -114,7 +114,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 <button id="mnu" data-a="menu" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 <dialog id="pk" aria-labelledby="pkt"></dialog><dialog id="menu" aria-label="Menu"><button data-a="spot" disabled>Save this spot</button><button data-a="newtrip" disabled>Start a trip</button><button data-a="back" data-h="#back">Find my way back</button><button data-a="cal" data-h="#calendar">Calendar</button><button data-a="map" data-h="#map">Gold map</button><button data-a="home">Home</button><button data-a="unit" id="mu">Show in ounces</button><button data-a="csv" id="mc">Export spreadsheet</button><button data-a="safe" data-h="#backup">Backup</button><button class="shut" data-a="unmenu">Close menu</button></dialog>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
-<dialog id="gd" aria-label="Guide back to a spot"></dialog><dialog id="pv" aria-label="Photo"></dialog><dialog id="rp" aria-labelledby="rpt"></dialog>
+<dialog id="gd" aria-label="Guide back to a spot"></dialog><dialog id="pv" aria-label="Photo"></dialog><dialog id="rp" aria-labelledby="rpt"></dialog><dialog id="gm" aria-labelledby="gmt"></dialog>
 <script src="local.js"></script><script src="report.js"></script>
 <script>{
 const $=i=>document.getElementById(i),view=$('view'),dlg=$('dlg');
@@ -218,6 +218,14 @@ function riverArt(W){
    <g stroke="var(--water2)" stroke-width="2.500" stroke-linecap="round" fill="none"><path d="M-74-27v7M-68-25v11M-76-14v5"/><path d="M-92-1q8-4 16 0t16 0M-84 5q6-3 12 0"/></g></g>`;
   return o;
 }
+// ---- Google Maps: where to drive to ----
+function askDrive(id,ll){
+  const l=bases().filter(x=>x.trip===id&&hasPos(x)),park=l.find(x=>x.id==='park-'+id),t=trips.find(t=>t.id===id),camp=l.find(x=>x.id==='camp-'+id)||(t?.same?park:null),to=p=>`https://www.google.com/maps/dir/?api=1&destination=${p}`;
+  const way=(x,n)=>x?`<a class="btn main" target="_blank" rel="noopener" href="${to(x.lat+','+x.lng)}">Take me to the ${n}<small>${esc(String(x.note||'').slice(0,60)||(osRef(x.lat,x.lng)?'OS '+osRef(x.lat,x.lng):x.lat+', '+x.lng))}</small></a>`:`<button data-a="addbase" data-id="${esc(id)}">Add the ${n}<small>Not saved for this trip yet</small></button>`;
+  $('gm').innerHTML=`<h2 id="gmt">Google Maps</h2>${t?`<p class="soft">${esc(t.name)}</p>`:''}<div class="ways">${way(park,'parking spot')}${way(camp,'overnight spot')}</div><div class="row"><button data-a="nogmaps">Cancel</button><a class="btn" target="_blank" rel="noopener" href="${to(ll)}">Go to this exact spot</a></div>`;
+  $('gm').showModal();
+}
+$('gm').addEventListener('click',e=>{if(e.target.closest('a'))setTimeout(()=>$('gm').close(),50)});
 // ---- Trip report ----
 let done=null;
 const LIGHT={sky:'#ffd9a8',sky2:'#fff0d6',hill:'#dd9468',far:'#e9b48f',water:'#5fa9c4',water2:'#a9dbe6',bank:'#a3b95c',bank2:'#809a42',leaf:'#456328',leaf2:'#67873a'};
@@ -458,7 +466,7 @@ const okId=i=>typeof i==='string'&&/^[\w.-]+$/.test(i);
 const pics=(p,ed)=>Array.isArray(p)&&p.length?`<div class="pics">${p.filter(okId).map(i=>`<div><a href="_blob/${i}" data-a="view" data-id="${i}"><img loading="lazy" src="_blob/${i}" alt="Photo of the find"></a>${ed?`<button type="button" data-a="unpic" data-id="${i}">Remove</button>`:''}</div>`).join('')}</div>`:'';
 
 const HOW='Use your location if you are at the spot now, find it on the map, or type an OS grid reference or latitude and longitude.';
-const link=x=>hasPos(x)?`<div class="row go"><button class="main" data-a="guide" data-ll="${x.lat},${x.lng}" data-n="${esc((num(x.grams)>0?wt(num(x.grams))+' ':'')+(x.kind?nm(x):'Photo spot'))}" data-note="${esc(String(x.note||'').slice(0,160))}">Guide me back</button><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}">Google Maps</a></div><p class="soft">${osRef(x.lat,x.lng)?`<b class="os">OS ${osRef(x.lat,x.lng)}</b><br>`:''}${x.lat}, ${x.lng}${num(x.acc)?`, within about ${Math.round(num(x.acc))} m`:''}</p>`:'<p class="soft">No location saved. Tap Edit to add one.</p>';
+const link=x=>hasPos(x)?`<div class="row go"><button class="main" data-a="guide" data-ll="${x.lat},${x.lng}" data-n="${esc((num(x.grams)>0?wt(num(x.grams))+' ':'')+(x.kind?nm(x):'Photo spot'))}" data-note="${esc(String(x.note||'').slice(0,160))}">Guide me back</button>${x.id?.startsWith("park-")||x.id?.startsWith("camp-")?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}">Take me to the ${x.kind==='Parking and camp'?'parking and overnight spot':x.kind==='Camping spot'?'overnight spot':'parking spot'}</a>`:`<button data-a="gmaps" data-id="${esc(x.trip)}" data-ll="${x.lat},${x.lng}">Google Maps</button>`}</div><p class="soft">${osRef(x.lat,x.lng)?`<b class="os">OS ${osRef(x.lat,x.lng)}</b><br>`:''}${x.lat}, ${x.lng}${num(x.acc)?`, within about ${Math.round(num(x.acc))} m`:''}</p>`:'<p class="soft">No location saved. Tap Edit to add one.</p>';
 function diary(id){
   const l=shotsOf(id).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.time||'').localeCompare(b.time||'')||(a.made||0)-(b.made||0));
   const says=talksOf(id).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||(a.made||0)-(b.made||0));
@@ -768,6 +776,7 @@ document.addEventListener('click',e=>{
     view(){viewer(id)},ownspot(){const p=seen(id);if(p)setSpot(id,p.d.own)},undospot(){const u=undo;undo=null;if(u)setSpot(id,u,true)},unview:()=>$('pv').close(),
     hideinstall(){store.set('noinstall',1);render()},install(){ask?.prompt();ask=null},
     safe:()=>go('backup'),backup:()=>backup(b),handover:()=>vault.handOver('gold-trips-backup-'+today()+'.json',ready2).then(()=>{store.set('backed',Date.now());ready2=null;render()}).catch(()=>{}),
+    gmaps:()=>askDrive(id,b.dataset.ll),nogmaps:()=>$('gm').close(),addbase(){$('gm').close();const w=trips.find(x=>x.id===id);if(w)openBase(w)},
     report:()=>askReport(id),makereport:()=>makeReport(b.dataset.t,id),savereport:()=>saveReport(b),unreport:()=>$('rp').close(),
     homephotos(){const [k,d]=homeDraft('draft-photos-');open({kind:'photos',home:true,trip:k,items:d?.items||[]})},homenote(){const [k,d]=homeDraft('draft-note-');open({kind:'note',home:true,trip:k,...d,clips:clipsOf(d)});if(!dictation)$('f-text').focus()},
     newphotos(){open({kind:'photos',trip:t.id,items:store.get('draft-photos-'+t.id)?.items||[]})},
