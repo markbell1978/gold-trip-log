@@ -1,5 +1,5 @@
 // Change VERSION with every release so phones pick up the new files.
-const VERSION='gold-18';
+const VERSION='gold-19';
 const FILES=['./','index.html','local.js','speech.js','manifest.webmanifest','lib/leaflet.js','lib/leaflet.css','lib/leaflet.markercluster.js','lib/MarkerCluster.css','map/land.json','map/states.json','map/rivers.json','map/lakes.json','map/roads.json','map/towns.json','fonts/work-sans-latin-400-normal.woff2','fonts/work-sans-latin-500-normal.woff2','fonts/work-sans-latin-600-normal.woff2','fonts/zilla-slab-latin-700-normal.woff2','icons/prospector-180.png','icons/prospector-192.png','icons/prospector-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('gold-')&&x!==VERSION).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
