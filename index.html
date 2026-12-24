@@ -51,8 +51,8 @@ textarea{min-height:84px;resize:vertical}
 .foot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:4px}.trips .num{font-size:22px;white-space:nowrap}
 .due{background:light-dark(#eef3e2,#2b3520);border-radius:12px;padding:12px 14px;margin-top:16px;justify-content:space-between}.due p{flex:1 1 180px}
 .soft{color:var(--soft);font-size:15px}
-.band{background:var(--earth);color:#fff;padding-block:18px 26px}
-.band .back{background:none;border:0;color:#fff;padding-inline:0;text-decoration:underline}
+.band{background:var(--earth);color:#fff;padding-block:14px 26px}
+.band .back{display:flex;width:max-content;align-items:center;gap:8px;min-height:48px;padding:0 16px 0 12px;margin-bottom:12px;background:var(--bg);color:var(--ink);text-decoration:none}.band .back svg{width:22px;height:22px;flex:none}
 .band p{margin-top:6px}.band .row{margin-top:16px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;padding-block:24px;border-bottom:1px solid var(--line)}
 .stats .num{font-size:30px}
@@ -77,9 +77,10 @@ label{display:grid;gap:5px;font-weight:500;font-size:15px}label small,.hint{font
 .cal .went{background:#3f5f28;color:#fff}.cal .now{border-color:var(--ink)}.cal [aria-pressed=true]{outline:3px solid var(--gold);outline-offset:-1px}
 .cal small{font-size:13px;line-height:1.2;display:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cal svg{width:18px;height:16px;margin-top:auto;overflow:visible}@media(min-width:680px){.cal small{display:block}}
 .trips+.calend{padding-bottom:60px}.empty{padding-top:22px}
-.mapv{height:100dvh;min-height:440px;display:flex;flex-direction:column}.mapv .band{padding-block:10px 12px;min-height:76px}.mapv .band .wrap{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center;padding-right:76px}.mapv .band h1{font-size:26px;padding:0}.mapv .band p{grid-column:1/-1;margin:0;font-size:15px;line-height:1.35}.mapv .back{min-height:40px;padding-block:0}
-.mapv .filters input{flex:none}.mapv .filters{padding-block:10px;gap:6px 14px}.mapv #msg{padding:0 0 10px}.mapbox{position:relative;flex:1;min-height:0}.mapgo{position:absolute;z-index:1;right:10px;bottom:34px;display:flex;gap:8px}.mapgo button{background:var(--bg);box-shadow:0 1px 6px #0004}
-@media(max-width:380px){.mapgo{bottom:76px}}
+.mapv{height:100dvh;min-height:440px;display:flex;flex-direction:column}.mapv .band{padding-block:14px 4px;background:var(--bg);color:var(--ink)}.mapv .band .back{margin:0}.mapv .band .wrap{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}.mapv .band h1{margin-right:56px;white-space:nowrap;font-size:min(26px,6.2vw)}.mapv .band h1{padding:0}.mapv .band p{grid-column:1/-1;margin:8px 0 0;font-size:15px;line-height:1.35}
+.mapv .filters input{flex:none}.mapv .filters{padding-block:10px;gap:6px 14px}.mapv #msg{padding:0 0 10px}.mapv>.wrap{width:100%}.mapbox{position:relative;flex:1;min-height:0}.mapgo{position:absolute;z-index:1;right:10px;bottom:62px;display:flex;gap:8px}.mapgo button{background:var(--bg);box-shadow:0 1px 6px #0004}.mapv .leaflet-control-attribution{font-size:12px;border-radius:4px 0 0 0}
+/* On an iPhone home screen, keep the bottom of the map clear of the home bar and curved corners */
+.ios .mapv .leaflet-bottom{bottom:24px;right:16px;left:16px}.ios .mapgo{bottom:86px;right:16px}
 @media(max-width:640px){.mapv .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mapv .filters select{width:100%;padding-inline:10px}.mapv .filters select:only-of-type{grid-column:1/-1}}
 #gmap{height:100%;background:var(--sea);z-index:0;font:inherit}
 :root{--sea:light-dark(#cfe3ea,#14232c);--land:light-dark(#f7e6d6,#33201a);--road:light-dark(#c98a63,#7d5340);--river:light-dark(#7fb0c4,#3d6577);--edge:light-dark(#a07561,#80594a)}
@@ -303,10 +304,11 @@ function calView(){
   let below;
   if(calD){const x=onDay(calD);below=`<h2>${esc(day(calD))}</h2>${x.t.length?`<ul class="trips" style="padding-bottom:20px">${x.t.map(t=>{const l=x.f.filter(f=>f.trip===t.id),p=x.p.filter(q=>q.trip===t.id);return row(t,l,[t.area?t.name:'',l.length?l.length+(l.length===1?' entry':' entries'):'',p.length?p.length+(p.length===1?' photo':' photos'):''].filter(Boolean).join(', ')||'Trip day')}).join('')}</ul>${pics([...x.p.map(q=>q.photo),...x.f.flatMap(f=>f.photos||[])])}`:'<p class="soft" style="margin:8px 0 14px">Nothing logged on this day.</p>'}<button data-a="tripon" data-id="${calD}" style="margin-top:14px">Add a trip on this day</button>`}
   else below=here.length?`<h2>Where you went</h2><ul class="trips" style="padding-bottom:0">${here.map(t=>row(t,finds.filter(f=>f.trip===t.id&&(f.date||'').startsWith(calM)),[t.area?t.name:'',when(t)].filter(Boolean).join(', '))).join('')}</ul>`:`<p class="soft">No trips this month.</p>${lastDay&&lastDay.slice(0,7)!==calM?`<button data-a="jump" data-id="${esc(lastDay.slice(0,7))}" style="margin-top:12px">Go to latest trip</button>`:''}`;
-  view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home">Home</button><h1>Trip calendar</h1><p>${went?`${went} ${went===1?'day':'days'} out this month${gold?', '+wt(gold)+' found':''}`:'Tap any day to see it or add a trip.'}</p></div></header><main class="wrap"><p id="msg" role="status">${esc(note)}</p><div class="row bar"><h2 aria-live="polite">${new Date(y,m-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h2><div class="row"><button data-a="month" data-id="-1" aria-label="Previous month">Previous</button><button data-a="month" data-id="1" aria-label="Next month">Next</button><button data-a="jump" data-id="${today().slice(0,7)}">Today</button></div></div><div class="cal">${heads}${'<i></i>'.repeat(lead)}${cells}</div><section style="padding-block:28px 60px">${below}</section></main>`;
+  view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>Trip calendar</h1><p>${went?`${went} ${went===1?'day':'days'} out this month${gold?', '+wt(gold)+' found':''}`:'Tap any day to see it or add a trip.'}</p></div></header><main class="wrap"><p id="msg" role="status">${esc(note)}</p><div class="row bar"><h2 aria-live="polite">${new Date(y,m-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h2><div class="row"><button data-a="month" data-id="-1" aria-label="Previous month">Previous</button><button data-a="month" data-id="1" aria-label="Next month">Next</button><button data-a="jump" data-id="${today().slice(0,7)}">Today</button></div></div><div class="cal">${heads}${'<i></i>'.repeat(lead)}${cells}</div><section style="padding-block:28px 60px">${below}</section></main>`;
   if(keep&&kid)[...view.querySelectorAll('[data-a]')].find(b=>b.dataset.a===keep&&b.dataset.id===kid)?.focus({preventScroll:true});
 }
 // ---- Gold map ----
+if(navigator.standalone)document.documentElement.classList.add('ios');
 let map=null,mt='',mp=false,mh=true,fitted=false,clus,towns,base,libs;const geo={};
 const isGold=f=>num(f.grams)>0||(f.kind==='Hole'?!!f.gold:!['No gold','Sample','Just a spot','Vehicle or camp'].includes(f.kind));
 const tag=(n,a)=>new Promise((ok,no)=>{const e=Object.assign(document.createElement(n),a,{onload:ok,onerror:no});document.head.append(e)});
@@ -372,7 +374,7 @@ function live(){
   });
 }
 function centre(){if(fix&&Date.now()-fix.at<60000){want=false;$('msg').textContent='';map.setView([fix.lat,fix.lng],Math.max(15,map.getZoom()))}else{want=true;$('msg').textContent='Finding where you are…';live()}}
-function fit(){const l=spots().filter(hasPos);if(map&&l.length){fitted=true;map.fitBounds(l.map(x=>[x.lat,x.lng]),{paddingTopLeft:[62,36],paddingBottomRight:[36,innerWidth>380?116:158],maxZoom:16,animate:false})}}
+function fit(){const l=spots().filter(hasPos);if(map&&l.length){fitted=true;map.fitBounds(l.map(x=>[x.lat,x.lng]),{paddingTopLeft:[62,36],paddingBottomRight:[36,navigator.standalone?160:136],maxZoom:16,animate:false})}}
 function canvasBase(){
   let C;const pal=()=>C=Object.fromEntries(['sea','land','road','river','edge'].map(k=>[k,col(k)]));pal();
   const Base=L.GridLayer.extend({createTile(p){const c=document.createElement('canvas'),S=256*Math.min(2,Math.ceil(devicePixelRatio||1));c.width=c.height=S;paint(c,p.z,p.x,p.y,S,C);return c}}),layer=new Base({noWrap:true,maxZoom:20});
@@ -381,7 +383,7 @@ function canvasBase(){
 async function mapView(){
   const opts=()=>`<option value="">All trips</option>`+trips.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
   if($('gmap')){const o=opts();if($('mt').dataset.o!==o){$('mt').innerHTML=o;$('mt').dataset.o=o;$('mt').value=mt}return pins()}
-  const o=opts();view.innerHTML=`<div class="mapv"><header class="band"><div class="wrap"><button class="back" data-a="home">Home</button><h1>Gold map</h1><p id="mn" role="status">Loading the map…</p></div></header><div class="wrap row filters"><select id="mt" aria-label="Which trip">${o}</select><select id="mb" aria-label="Map background"><option value="">Simple map</option><option value="sat">Satellite</option><option value="osm">Streets and tracks</option></select><label><input type="checkbox" id="mp" ${mp?'checked':''}>Photos</label><label><input type="checkbox" id="me" ${mh?'checked':''}>Other spots</label></div><p id="msg" class="wrap" role="status">${esc(note)}</p><div class="mapbox"><div id="gmap" aria-label="Interactive map of gold locations"></div><div class="mapgo"><button data-a="me">Where am I</button><button data-a="fit">Show all spots</button></div></div></div>`;
+  const o=opts();view.innerHTML=`<div class="mapv"><header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>Gold map</h1><p id="mn" role="status">Loading the map…</p></div></header><div class="wrap row filters"><select id="mt" aria-label="Which trip">${o}</select><select id="mb" aria-label="Map background"><option value="">Simple map</option><option value="sat">Satellite</option><option value="osm">Streets and tracks</option></select><label><input type="checkbox" id="mp" ${mp?'checked':''}>Photos</label><label><input type="checkbox" id="me" ${mh?'checked':''}>Other spots</label></div><p id="msg" class="wrap" role="status">${esc(note)}</p><div class="mapbox"><div id="gmap" aria-label="Interactive map of gold locations"></div><div class="mapgo"><button data-a="me">Where am I</button><button data-a="fit">Show all spots</button></div></div></div>`;
   $('mt').dataset.o=o;$('mt').value=mt;const box=$('gmap');
   try{await loadLibs()}catch{if($('mn'))$('mn').textContent="The map didn't load. Go back and open it again.";return}
   if($('gmap')!==box||map)return;
@@ -389,7 +391,7 @@ async function mapView(){
   map.attributionControl.setPrefix(false).addAttribution('Approximate map: Natural Earth');{const M=map,w=new ResizeObserver(()=>{if(map===M)M.invalidateSize({animate:false});else w.disconnect()});w.observe(box)}
   const ground0=canvasBase();base=ground0.layer.addTo(map);map.recolor=ground0.recolor;
   map.attributionControl.setPrefix(false);$('mb').value=store.get('base')||'';backdrop();
-  L.control.scale({maxWidth:130}).addTo(map);towns=L.layerGroup().addTo(map);
+  L.control.scale({maxWidth:130,position:'topright'}).addTo(map);towns=L.layerGroup().addTo(map);
   clus=L.markerClusterGroup({maxClusterRadius:42,showCoverageOnHover:false,iconCreateFunction:c=>{const m=c.getAllChildMarkers(),g=m.reduce((a,x)=>a+x.grams,0);return L.divIcon({className:'',iconSize:[62,62],html:`<div class="clus" style="width:62px;height:62px"><b>${m.length}</b>${g?`<span>${wt(g)}</span>`:''}</div>`})}}).addTo(map);
   map.on('moveend',()=>label());pins();live();
   for(const k of ['land','towns','lakes','states','rivers','roads']){try{geo[k]??=await shape(k)}catch{}if($('gmap')!==box||!map)return;k==='towns'?label():base.redraw()}
@@ -425,7 +427,7 @@ function render(){
   if(location.hash!=='#back'){unback?.();unback=null}
   if(location.hash==='#calendar')return calView();
   if(location.hash==='#back')return backView();
-  if(location.hash==='#backup'){view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home">Home</button><h1>Backup</h1></div></header><main class="wrap"><p id="msg" role="status">${esc(note)}</p>${keepSafe()}</main>`;return}
+  if(location.hash==='#backup'){view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>Backup</h1></div></header><main class="wrap"><p id="msg" role="status">${esc(note)}</p>${keepSafe()}</main>`;return}
   if(t)trip(t);else{
     const g=sum(finds),best=Math.max(0,...finds.map(f=>num(f.grams)||0));
     const on=todays();
@@ -441,7 +443,7 @@ function render(){
 function trip(t){
   const f=of(t.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.made||0)-(a.made||0)),g=sum(f),h=num(t.hours),c=num(t.cost);
   const st=[[wt(g),'gold found'],[f.filter(x=>num(x.grams)>0).length,'finds with gold'],holesOf(t.id).length?[holesOf(t.id).length,'holes dug']:0,h?[h,'hours worked']:0,h&&g?[wt(g/h),'per hour']:0,c!=null?[c.toLocaleString(),'spent']:0].filter(Boolean);
-  view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home">Home</button><h1>${esc(t.name)}</h1><p>${esc([t.area,when(t),t.way].filter(Boolean).join(', '))}</p><div class="row"><button class="main" data-a="newhole">Add a hole</button><button data-a="spot" data-id="${esc(t.id)}">Save this spot</button><button data-a="newfind">Add a find</button><button data-a="newnote">${clipsOf(store.get('draft-note-'+t.id)).length||store.get('draft-note-'+t.id)?.v?.text?'Finish voice note':'Voice note'}</button><button data-a="newphotos">${store.get('draft-photos-'+t.id)?.items?.length?'Finish adding photos':'Add photos'}</button><button data-a="edittrip">Edit trip</button><button data-a="report" data-id="${esc(t.id)}">Trip report</button></div></div></header>
+  view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>${esc(t.name)}</h1><p>${esc([t.area,when(t),t.way].filter(Boolean).join(', '))}</p><div class="row"><button class="main" data-a="newhole">Add a hole</button><button data-a="spot" data-id="${esc(t.id)}">Save this spot</button><button data-a="newfind">Add a find</button><button data-a="newnote">${clipsOf(store.get('draft-note-'+t.id)).length||store.get('draft-note-'+t.id)?.v?.text?'Finish voice note':'Voice note'}</button><button data-a="newphotos">${store.get('draft-photos-'+t.id)?.items?.length?'Finish adding photos':'Add photos'}</button><button data-a="edittrip">Edit trip</button><button data-a="report" data-id="${esc(t.id)}">Trip report</button></div></div></header>
   <main class="wrap"><p id="msg" role="status">${esc(note)}</p><section class="stats">${st.map(s=>`<div><div class="num">${esc(s[0])}</div><div class="soft">${s[1]}</div></div>`).join('')}</section>
   ${baseUI(t)}
   <section style="padding-top:26px">${holes(t.id)}</section>
@@ -829,7 +831,7 @@ function backRows(){
 }
 function backView(){
   if(!$('bl')){
-    view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home">Home</button><h1>Find my way back</h1><p id="bs" role="status">Finding where you are…</p></div></header><main class="wrap"><p id="msg" role="status">${esc(note)}</p><div class="row bar"><input id="bq" type="search" placeholder="Search spots and notes" aria-label="Search spots and notes" value="${esc(backQ)}"></div><ul class="trips" id="bl"></ul></main>`;
+    view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>Find my way back</h1><p id="bs" role="status">Finding where you are…</p></div></header><main class="wrap"><p id="msg" role="status">${esc(note)}</p><div class="row bar"><input id="bq" type="search" placeholder="Search spots and notes" aria-label="Search spots and notes" value="${esc(backQ)}"></div><ul class="trips" id="bl"></ul></main>`;
     backAt=0;unback?.();unback=gps((p,e)=>{if(!$('bs'))return;if(!p){$('bs').textContent=e;return}$('bs').textContent=`Nearest first. Tap a spot for the compass. GPS is good to about ${Math.round(p.acc)} m.`;if(Date.now()-backAt>3000&&!$('gd').open){backAt=Date.now();fillBack()}});
   }
   fillBack();
@@ -887,7 +889,7 @@ async function start(d){
   if(!db){clearTimeout(lag);return say('Your logbook can\'t open here. Turn off private browsing, then open the app again.')}
   const sub=(c,f)=>db.collection(c).onSnapshot(s=>{
     f(s.docs.map(x=>({...x.data(),id:x.id})));if(!s.metadata.fromCache)got[c]=1;
-    if(got.trips&&got.finds&&got.photos&&got.notes){clearTimeout(lag);note='';if(!ready){ready=true;files.then(()=>{if(d?.form&&!form)open(d.form)})}}render();
+    if(got.trips&&got.finds&&got.photos&&got.notes){clearTimeout(lag);if(note)say('');if(!ready){ready=true;files.then(()=>{if(d?.form&&!form)open(d.form)})}}render();
   },()=>{clearTimeout(lag);ready=false;say('The connection to your logbook was lost. Reload the page to carry on.')});
   sub('trips',l=>trips=l);sub('finds',l=>finds=l.map(oldKind));sub('photos',l=>snaps=l);sub('notes',l=>talks=l);
 }
