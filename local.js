@@ -59,6 +59,18 @@ const dictation=!SR||ios?null:(()=>{
       r.onerror=e=>{bad=e.error};r.onend=()=>{r=null;set('idle');ended?.();ended=null;no({code:bad==='not-allowed'?'not_granted':bad==='aborted'?'stopped':'unavailable'})};try{r.start()}catch{r=null;set('idle');no({code:'unavailable'})}}),
     stop:()=>new Promise(ok=>{if(!r)return ok();ended=ok;set('finishing');r.stop()})};
 })();
-window.vault={backup,restore,handOver,canRecord,record};
+// Speech to text on the phone itself: nothing is sent anywhere. The helper is closed after a while to free memory.
+let ear=null,rest;const fail=code=>Object.assign(Error(code),{code});
+const heard1=()=>{try{return localStorage.getItem('voice-ready')==='1'}catch{return false}};
+async function hear(id,tell){
+  const b=await run('blobs','readonly',s=>s.get(id));let a;
+  try{a=(await new OfflineAudioContext(1,1,16000).decodeAudioData(b.buf.slice(0))).getChannelData(0).slice()}catch{throw fail('sound')}
+  clearTimeout(rest);ear??=new Worker('speech.js');const w=ear,end=()=>{w.terminate();if(ear===w)ear=null};
+  return new Promise((ok,no)=>{
+    w.onmessage=({data:d})=>{if(d.stage){if(d.stage==='hear')try{localStorage.setItem('voice-ready','1')}catch{}return tell(d)}rest=setTimeout(end,60000);if(d.bad){end();no(fail(d.bad))}else ok(d.text)};
+    w.onerror=()=>{end();no(fail('other'))};w.postMessage(a,[a.buffer]);
+  });
+}
+window.vault={backup,restore,handOver,canRecord,record,hear:window.Worker&&window.WebAssembly&&window.OfflineAudioContext?hear:null,heard:heard1};
 window.claude={use:async n=>({db,assets,downloads,dictation}[n]||null)};
 }
