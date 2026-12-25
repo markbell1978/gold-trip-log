@@ -120,13 +120,14 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 #sh{width:min(520px,100vw - 20px)}#sh p{margin-block:6px}.pickw{border:0;padding:0;margin:14px 0;display:grid;gap:9px;min-width:0}.pickw legend{padding:0;margin-bottom:8px;font-weight:500}.pickw label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:0;border:2px solid var(--line);border-radius:12px;padding:11px 13px;cursor:pointer}.pickw input,.tick input{width:22px;height:22px;min-height:0;margin:0;accent-color:#3f5f28}.pickw small{display:block;font-size:14px}.pickw label:has(:checked){border-color:light-dark(#3f5f28,#b4d086);background:light-dark(#eef3e2,#2b3520)}.tick{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 12px}.steps{padding-left:22px;margin:14px 0;display:grid;gap:8px}.filebtn{position:relative;display:inline-grid;margin:4px 0 14px;background:var(--gold);border-color:var(--gold);color:#2a130c;cursor:pointer}.filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.filebtn:has(:focus-visible){outline:3px solid var(--link);outline-offset:2px}.gift{display:flex;gap:14px;align-items:center;margin:14px 0;border-radius:14px;background:light-dark(#fff7ea,#2a1b11);padding:14px}.gift svg{flex:none}
 .trips .rep{display:inline-grid;margin-right:0;padding-inline:13px}
 .who .sendto{width:100%;min-height:48px;border-radius:12px;background:var(--gold);border-color:var(--gold);color:#2a130c;font-weight:600}.which{display:grid;gap:9px;margin-top:10px}.which button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;align-items:center;text-align:left;border:0;border-radius:12px;background:light-dark(#fff7ea,#2a1b11);padding:11px 13px;font-weight:400;min-height:64px}.which small{display:block;font-size:14px;color:var(--soft)}.which b{overflow-wrap:anywhere}.mailto{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.promise{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:12px;max-width:62ch}.promise li{border-radius:12px;background:light-dark(#eef3e2,#2b3520);padding:13px 15px}.folk{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.folk li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-weight:600}.folk small{display:block;font-weight:400;color:var(--soft);font-size:14px}.folk .av,.which .av{width:44px;height:44px;font-size:18px}#sh form label{margin-bottom:14px}#sh form .tick{margin-bottom:10px}#sh textarea{min-height:0;font-size:15px;margin-bottom:8px}#sh label[hidden]{display:none}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>My Prospecting Journal</h1><p>Opening your logbook…</p></div></div>
 <button id="mnu" data-a="menu" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-<dialog id="pk" aria-labelledby="pkt"></dialog><dialog id="menu" aria-label="Menu"><button data-a="spot" disabled>Save this spot</button><button data-a="newtrip" disabled>Start a trip</button><button data-a="back" data-h="#back">Find my way back</button><button data-a="cal" data-h="#calendar">Calendar</button><button data-a="map" data-h="#map">Finds map</button><button data-a="contacts" data-h="#contacts">Contacts</button><button data-a="askfriend">Add a friend's trip</button><button data-a="home">Home</button><button data-a="unit" id="mu">Show in ounces</button><button data-a="csv" id="mc">Export spreadsheet</button><button data-a="safe" data-h="#backup">Backup</button><button class="shut" data-a="unmenu">Close menu</button></dialog>
+<dialog id="pk" aria-labelledby="pkt"></dialog><dialog id="menu" aria-label="Menu"><button data-a="spot" disabled>Save this spot</button><button data-a="newtrip" disabled>Start a trip</button><button data-a="back" data-h="#back">Find my way back</button><button data-a="cal" data-h="#calendar">Calendar</button><button data-a="map" data-h="#map">Finds map</button><button data-a="contacts" data-h="#contacts">Contacts</button><button data-a="groups" data-h="#groups" id="mg" hidden>Groups</button><button data-a="askfriend">Add a friend's trip</button><button data-a="home">Home</button><button data-a="unit" id="mu">Show in ounces</button><button data-a="csv" id="mc">Export spreadsheet</button><button data-a="safe" data-h="#backup">Backup</button><button class="shut" data-a="unmenu">Close menu</button></dialog>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <dialog id="gd" aria-label="Guide back to a spot"></dialog><dialog id="pv" aria-label="Photo"></dialog><dialog id="sh" aria-labelledby="sht"></dialog><dialog id="rp" aria-labelledby="rpt"></dialog><dialog id="gm" aria-labelledby="gmt"></dialog>
-<script src="local.js"></script><script src="report.js"></script>
+<script src="local.js"></script><script src="report.js"></script><script src="cloud.js"></script>
 <script>{
 const $=i=>document.getElementById(i),view=$('view'),dlg=$('dlg');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -217,26 +218,26 @@ const fromOf=t=>typeof t?.from==='string'&&t.from?t.from:'';
 const nearOf=x=>{const o=osRef(x.lat,x.lng);if(!o)return x.lat.toFixed(2)+', '+x.lng.toFixed(2);const p=o.split(' ');return`OS ${p[0]} ${p[1].slice(0,2)} ${p[2].slice(0,2)}`};
 const toB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>no(r.error);r.readAsDataURL(b)});
 // Drawing the photo again drops everything hidden in the file, such as where it was taken
-async function cleanPhoto(b){
-  const m=await createImageBitmap(b),k=Math.min(1,1280/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.width*k));c.height=Math.max(1,Math.round(m.height*k));c.getContext('2d').drawImage(m,0,0,c.width,c.height);m.close?.();
+async function cleanPhoto(b,max=1280){
+  const m=await createImageBitmap(b),k=Math.min(1,max/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.width*k));c.height=Math.max(1,Math.round(m.height*k));c.getContext('2d').drawImage(m,0,0,c.width,c.height);m.close?.();
   const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));if(!o)throw Error('photo');return o;
 }
 const friend=()=>sendTo&&people.find(c=>c.id===sendTo);
 const shBox=h=>{const b=$('sh');b.innerHTML=h;b.scrollTop=0;if(!b.open)b.showModal()};
 // From a contact's card: choose the trip first. Trips they'd be interested in come first.
 function pickTrip(cid){
-  const c=people.find(x=>x.id===cid);if(!c)return;sendTo=cid;const k=likes(c),fits=t=>k.includes(typeOf(t))?1:0,l=trips.filter(t=>!fromOf(t)).sort((a,b)=>fits(b)-fits(a)||(b.start||'').localeCompare(a.start||'')||(b.made||0)-(a.made||0));
+  const c=people.find(x=>x.id===cid);if(!c)return;sendTo=cid;toGroup=null;const k=likes(c),fits=t=>k.includes(typeOf(t))?1:0,l=trips.filter(t=>!fromOf(t)).sort((a,b)=>fits(b)-fits(a)||(b.start||'').localeCompare(a.start||'')||(b.made||0)-(a.made||0));
   shBox(`<h2 id="sht">Send a trip to ${esc(c.name)}</h2>${l.length?`<p class="soft">Which trip?</p><div class="which">${l.map(t=>`<button data-a="sendthis" data-id="${esc(t.id)}">${ic(typeOf(t),38)}<span><b>${esc(t.name)}</b><small>${esc([t.area,when(t),total(t)].filter(Boolean).join(', '))}</small></span></button>`).join('')}</div>`:'<p>You have no trips to send yet. Start one, then come back here.</p>'}<div class="row" style="margin-top:14px"><button data-a="unsend">Cancel</button></div>`);
 }
 function askSend(id){
   const t=trips.find(t=>t.id===id);if(!t||fromOf(t))return;parcel=null;
   const w=(k,a,b,on)=>`<label><input type="radio" name="shw" value="${k}" ${on?'checked':''}><span><b>${a}</b><small>${b}</small></span></label>`,n=[...new Set([...shotsOf(id).map(p=>p.photo),...of(id).flatMap(f=>f.photos||[]).filter(okId)])].length;
-  shBox(`<h2 id="sht">Send to ${esc(friend()?.name||'a friend')}</h2><p class="soft">${esc(t.name)}</p><fieldset class="pickw"><legend>How much should they see?</legend>${w('rough','Rough area only','Each spot shows as a 1 km square.',true)}${w('exact','Exact spots','They can be guided to every spot, your parking and your walk.')}${w('none','No locations','Leaves out every spot and grid reference.')}</fieldset>${n?`<label class="tick"><input type="checkbox" id="shp" checked>Include ${n} ${n===1?'photo':'photos'}</label>`:''}<label>Your name, so they know who it's from<input id="shn" maxlength="40" autocomplete="off" value="${esc(store.get('me')||'')}"></label><p class="soft" style="margin:12px 0">The trip name, area, notes and voice note text go as they are, so check them for anything that gives a spot away. Your recordings, what you spent, who came and your contacts are never sent.</p><p class="err" id="she" role="alert"></p><div class="row"><button class="main" data-a="makesend" data-id="${esc(id)}">Get it ready</button><button data-a="unsend">Cancel</button></div>`);
+  shBox(`<h2 id="sht">${toGroup?'Share with '+esc(crews().find(g=>g.id===toGroup)?.name||'your group'):'Send to '+esc(friend()?.name||'a friend')}</h2><p class="soft">${esc(t.name)}</p><fieldset class="pickw"><legend>How much should they see?</legend>${w('rough','Rough area only','Each spot shows as a 1 km square.',true)}${w('exact','Exact spots','They can be guided to every spot, your parking and your walk.')}${w('none','No locations','Leaves out every spot and grid reference.')}</fieldset>${n?`<label class="tick"><input type="checkbox" id="shp" checked>Include ${n} ${n===1?'photo':'photos'}</label>`:''}<label ${toGroup?'hidden':''}>Your name, so they know who it's from<input id="shn" maxlength="40" autocomplete="off" value="${esc((toGroup&&crews().find(g=>g.id===toGroup)?.me)||store.get('me')||'')}"></label><p class="soft" style="margin:12px 0">The trip name, area, notes and voice note text go as they are, so check them for anything that gives a spot away. Your recordings, what you spent, who came and your contacts are never sent.</p><p class="err" id="she" role="alert"></p><div class="row"><button class="main" data-a="makesend" data-id="${esc(id)}">${toGroup?'Share it':'Get it ready'}</button><button data-a="unsend">Cancel</button></div>`);
 }
 async function makeSend(b,id){
   const t=trips.find(t=>t.id===id),how=$('sh').querySelector('[name=shw]:checked')?.value||'rough',me=$('shn').value.trim(),pics=!!$('shp')?.checked;if(!t)return;
   if(!me){$('she').textContent='Add your name first.';return $('shn').focus()}
-  store.set('me',me);b.disabled=true;$('she').textContent='';b.textContent='Getting it ready…';
+  store.set('me',me);b.disabled=true;$('she').textContent='';b.textContent=toGroup?'Sharing…':'Getting it ready…';
   try{
     const at=x=>!hasPos(x)||how==='none'?{}:how==='rough'?{near:nearOf(x)}:{lat:x.lat,lng:x.lng,alt:x.alt??null,dir:x.dir??null,acc:x.acc??null},photos={};let lost=0;
     const pic=async p=>{if(!pics||!okId(p))return null;if(photos[p])return p;try{photos[p]=await toB64(await cleanPhoto(await vault.photo(p)));return p}catch{lost++;return null}};
@@ -246,12 +247,12 @@ async function makeSend(b,id){
     for(const f of of(id))o.finds.push({kind:f.kind,hole:f.hole,dug:f.dug,ground:f.ground,gold:f.gold,items:things(f),grams:f.grams,depth:f.depth,date:f.date,time:f.time,note:f.note,again:f.again,...exKeep(f),...at(f),photos:await all(f.photos)});
     if(pics)for(const p of shotsOf(id)){const q=await pic(p.photo);if(q)o.shots.push({photo:q,date:p.date,time:p.time,note:p.note,...at(p)})}
     for(const n of talksOf(id))if(n.text)o.says.push({date:n.date,time:n.time,text:n.text});
-    o.photos=photos;if(!$('sh').open)return;
+    o.photos=photos;if(!$('sh').open)return;if(toGroup)return await putShared(o,b);
     const words=`This is a trip from My Prospecting Journal, sent by ${me.replace(/\s+/g,' ')}.\r\nTo open it: save this file on your phone. Then open the app, tap the menu and choose "Add a friend's trip".\r\nTo get the app: ${location.origin+location.pathname}\r\n\r\n`;
     parcel={blob:new Blob([words+SENT+JSON.stringify(o)],{type:'text/plain'}),name:((t.name||'Trip').replace(/[^\p{L}\p{N} -]/gu,'').trim().slice(0,60)||'Trip')+' trip.txt'};
     const mb=parcel.blob.size/1048576,k=Object.keys(photos).length;
     shBox(`<h2 id="sht">Ready to send</h2><p>${esc(t.name)}: ${how==='exact'?'<b>shows your exact spots</b>':how==='rough'?'rough areas only':'no locations'}${k?`, with ${k} ${k===1?'photo':'photos'}`:''}. The file is ${mb<.1?'under 0.1':mb.toFixed(1)} MB.</p>${lost?`<p class="soft">${lost} ${lost===1?"photo couldn't":"photos couldn't"} be read, so ${lost===1?"it's":"they're"} left out.</p>`:''}<p class="soft" style="margin:10px 0">${friend()?`Tap <b>Send it</b>, choose WhatsApp, Mail or AirDrop, then pick ${esc(friend().name)}. They save the file, then open`:'Send it by WhatsApp, email or AirDrop. Your friend saves the file, then opens'} the menu in their app and ${friend()?'tap':'taps'} <b>Add a friend's trip</b>. Once it's sent, you can't take it back.</p>${friend()?.email?`<p class="mailto">Their email: <b>${esc(friend().email)}</b></p>`:''}<p class="err" id="she" role="alert"></p><div class="row"><button class="main" data-a="send">Send it</button><button data-a="sendthis" data-id="${esc(id)}">Change</button><button data-a="unsend">Close</button></div>`);
-  }catch{b.disabled=false;b.textContent='Get it ready';$('she').textContent="That didn't work. Your phone may be short of space."}
+  }catch(e){b.disabled=false;b.textContent=toGroup?'Share it':'Get it ready';if($('she'))$('she').textContent=toGroup?saidOf(e):"That didn't work. Your phone may be short of space."}
 }
 async function sendIt(b){if(!parcel)return;b.disabled=true;try{await vault.handOver(parcel.name,parcel.blob)}catch(e){if(e?.name!=='AbortError'&&$('she'))$('she').textContent="That didn't send. Try again."}b.disabled=false}
 function askFriend(){
@@ -260,7 +261,9 @@ function askFriend(){
 // The file comes from someone else, so every value is checked and anything unexpected is dropped
 const txt=(v,n)=>typeof v==='string'?v.slice(0,n):'',nbr=(v,a=0,b=1e7)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=b?v:null,date=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'',clock=v=>/^\d\d:\d\d(:\d\d)?$/.test(v)?v:'',arr=(v,n)=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object').slice(0,n):[];
 function readTrip(s){
-  const i=s.indexOf(SENT);if(i<0)throw Error('file');const o=JSON.parse(s.slice(i+SENT.length)),t=o?.trip;if(!t||typeof t!=='object')throw Error('file');
+  const i=s.indexOf(SENT);if(i<0)throw Error('file');return checkTrip(JSON.parse(s.slice(i+SENT.length)))}
+function checkTrip(o){
+  const t=o?.trip;if(!t||typeof t!=='object')throw Error('file');
   const pos=x=>{const a=nbr(x.lat,-90,90),b=nbr(x.lng,-180,180);return a!=null&&b!=null?{lat:a,lng:b,alt:nbr(x.alt,-500,9000),dir:nbr(x.dir,0,360),acc:nbr(x.acc)}:{lat:null,lng:null,alt:null,dir:null,acc:null,...(x.near?{near:txt(x.near,40)}:{})}};
   const photos={};for(const [k,v] of Object.entries(o.photos&&typeof o.photos==='object'?o.photos:{}).slice(0,300))if(okId(k)&&typeof v==='string'&&v.length<8e6&&/^[A-Za-z0-9+/]+=*$/.test(v))photos[k]=v;
   const pic=p=>typeof p==='string'&&Object.hasOwn(photos,p)?p:null,pics=l=>(Array.isArray(l)?l:[]).map(pic).filter(Boolean).slice(0,60);
@@ -275,9 +278,12 @@ function readTrip(s){
 async function openFriend(file){
   $('she').textContent='Opening…';
   try{
-    if(file.size>2e8)throw 0;const r=arrived=readTrip(await file.text()),t=r.trip,k=Object.keys(r.photos).length,had=trips.some(x=>x.src&&x.src===t.src),own=trips.some(x=>x.id===t.src);
-    shBox(`<h2 id="sht">Add this trip?</h2><div class="gift">${ic(t.type,50)}<div><h3>${esc(t.name)}</h3><p class="soft">${esc(['From '+t.from,t.area,when(t)].filter(Boolean).join(', '))}</p></div></div><p>${esc([foundAll(r.finds,' of gold').join(', '),k?k+(k===1?' photo':' photos'):'',r.how==='exact'?'exact spots':r.how==='rough'?'rough areas only':'no locations'].filter(Boolean).join(', '))}.</p><p class="soft" style="margin:10px 0">${own?'This is one of your own trips. Adding it makes a copy.':had?'You already have this trip. Adding it again makes a second copy.':"It goes in with your trips, marked with their name. It won't count towards your own totals."}</p><p class="err" id="she" role="alert"></p><div class="row"><button class="main" data-a="keepfriend">Add to my journal</button><button data-a="unsend">Cancel</button></div>`);
+    if(file.size>2e8)throw 0;showArrived(readTrip(await file.text()));
   }catch{if($('she'))$('she').textContent="That file isn't a trip from this app. Choose the file your friend sent."}
+}
+function showArrived(r){
+    arrived=r;const t=r.trip,k=Object.keys(r.photos).length,had=trips.some(x=>x.src&&x.src===t.src),own=trips.some(x=>x.id===t.src);
+    shBox(`<h2 id="sht">Add this trip?</h2><div class="gift">${ic(t.type,50)}<div><h3>${esc(t.name)}</h3><p class="soft">${esc(['From '+t.from,t.area,when(t)].filter(Boolean).join(', '))}</p></div></div><p>${esc([foundAll(r.finds,' of gold').join(', '),k?k+(k===1?' photo':' photos'):'',r.how==='exact'?'exact spots':r.how==='rough'?'rough areas only':'no locations'].filter(Boolean).join(', '))}.</p><p class="soft" style="margin:10px 0">${own?'This is one of your own trips. Adding it makes a copy.':had?'You already have this trip. Adding it again makes a second copy.':"It goes in with your trips, marked with their name. It won't count towards your own totals."}</p><p class="err" id="she" role="alert"></p><div class="row"><button class="main" data-a="keepfriend">Add to my journal</button><button data-a="unsend">Cancel</button></div>`);
 }
 async function keepFriend(b){
   const r=arrived;if(!r||!db)return;b.disabled=true;b.textContent='Adding…';const ids={},done=[],id=newId();
@@ -295,10 +301,167 @@ async function keepFriend(b){
   }
 }
 document.addEventListener('change',e=>{if(e.target.id==='shf'&&e.target.files[0])openFriend(e.target.files[0])});
-Object.assign(window,{fromOf,askSend:(id,keep)=>{if(!keep)sendTo=null;askSend(id)},pickTrip,makeSend,sendIt,askFriend,keepFriend});
+const HOMEB=`<button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button>`;
+// ---- Accounts and private groups. Names, trips and photos are locked on this phone with the group's key, which only travels in the invite ----
+const CL=window.CLOUD||null,FSD=CL&&`${CL.store||'https://firestore.googleapis.com'}/v1/projects/${CL.project}/databases/(default)/documents`;
+let pass=null,crew=null,crewBusy='',toGroup=null;
+const who=()=>CL?store.get('who'):null,crews=()=>groups.filter(g=>g.uid===who()?.uid).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+const oops=c=>Object.assign(Error(c),{code:c});
+async function call(u,o={}){
+  let r;try{r=await fetch(u,{...o,signal:AbortSignal.timeout?.(45000)})}catch{throw oops('offline')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw oops(r.status===429?'RESOURCE_EXHAUSTED':String((o.fsd?j.error?.status:j.error?.message)||r.status).split(' ')[0]);return j;
+}
+const SAID={offline:"You need signal for this. Check your connection and try again.",EMAIL_EXISTS:'That email already has an account. Sign in instead.',INVALID_LOGIN_CREDENTIALS:"That email and password don't match.",INVALID_PASSWORD:"That email and password don't match.",EMAIL_NOT_FOUND:"That email and password don't match.",INVALID_EMAIL:"That email address doesn't look right.",WEAK_PASSWORD:'Use a longer password.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes, then try again.',RESOURCE_EXHAUSTED:"Today's free sharing allowance is used up. Try again tomorrow.",USER_DISABLED:'This account has been switched off.',gone:'Please sign in again.',big:"That trip is too big to share. Try it without the walk or some of the notes."};
+const saidOf=(e,d)=>SAID[e?.code]||d||"That didn't work. Try again.";
+const keyed=(p,b)=>call(`${CL.auth||'https://identitytoolkit.googleapis.com'}/v1/accounts:${p}?key=${CL.key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const signedIn=j=>{pass={id:j.idToken,till:Date.now()+(+j.expiresIn-120)*1000};store.set('who',{uid:j.localId,email:j.email,refresh:j.refreshToken})};
+async function ticket(){
+  const w=who();if(!w)throw oops('gone');if(pass&&pass.till>Date.now())return pass.id;
+  try{const j=await call(`${CL.token||'https://securetoken.googleapis.com'}/v1/token?key=${CL.key}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:w.refresh})});pass={id:j.id_token,till:Date.now()+(+j.expires_in-120)*1000};store.set('who',{...w,refresh:j.refresh_token});return pass.id}
+  catch(e){if(/TOKEN|USER|INVALID/.test(e.code)){store.set('who',null);pass=null;render();throw oops('gone')}throw e}
+}
+const fsd=async(m,p,f,q='')=>call(FSD+'/'+p+q,{fsd:true,method:m,headers:{Authorization:'Bearer '+await ticket(),...(f?{'Content-Type':'application/json'}:{})},...(f?{body:JSON.stringify({fields:f})}:{})});
+const NEW='?currentDocument.exists=false',S=v=>({stringValue:v}),N=v=>({integerValue:String(v)}),Y=v=>({bytesValue:v});
+async function listAll(p){const o=[];let t='';do{const j=await fsd('GET',p,null,'?pageSize=200'+(t?'&pageToken='+encodeURIComponent(t):''));o.push(...j.documents||[]);t=j.nextPageToken}while(t);return o}
+const idOf=d=>d.name.split('/').pop();
+// Locking: AES-GCM with a fresh start value each time, tied to the place the data is kept
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)},un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const url64=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),unurl=s=>un64(s.replace(/-/g,'+').replace(/_/g,'/')),rand=n=>crypto.getRandomValues(new Uint8Array(n));
+const keyOf=g=>crypto.subtle.importKey('raw',unurl(g.key),'AES-GCM',false,['encrypt','decrypt']),bind=s=>new TextEncoder().encode(s);
+async function lock(g,at,data){const iv=rand(12),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:bind(g.id+'/'+at)},await keyOf(g),data)),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return b64(o)}
+async function unlock(g,at,s){const u=un64(s);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12),additionalData:bind(g.id+'/'+at)},await keyOf(g),u.subarray(12)))}
+const lockIt=(g,at,o)=>lock(g,at,bind(JSON.stringify(o))),openIt=async(g,at,s)=>{try{const o=JSON.parse(new TextDecoder().decode(await unlock(g,at,s)));return o&&typeof o==='object'?o:{}}catch{return null}};
+const newGid=()=>[...rand(20)].map(b=>'abcdefghijklmnopqrstuvwxyz234567'[b&31]).join(''),shareId=async(g,t)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',bind(g.key+who().uid+t)))].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('');
+const keepCrew=(g,x)=>wait(db.doc('groups/'+g.id).set({name:g.name,key:g.key,uid:g.uid,me:g.me,mine:!!g.mine,made:g.made||Date.now(),...x}));
+const dropCrew=g=>wait(db.doc('groups/'+g.id).delete());
+async function loadCrew(id){
+  const g=crews().find(g=>g.id===id);if(!g||!CL)return;if(crew?.id!==id)crew=null;crewBusy='Checking for new trips…';render();
+  try{
+    const [d,m,t]=await Promise.all([fsd('GET','groups/'+id),listAll(`groups/${id}/members`),listAll(`groups/${id}/trips`)]);
+    const name=(await openIt(g,'name',d.fields.box.bytesValue))?.n,who1={};if(name&&name!==g.name)await keepCrew(g,{name:txt(name,60)});
+    for(const x of m)who1[idOf(x)]=txt((await openIt(g,'m/'+idOf(x),x.fields.box.bytesValue))?.n,40)||'Someone';
+    const l=[];for(const x of t){const s=await openIt(g,'t/'+idOf(x),x.fields.box.bytesValue);if(s)l.push({id:idOf(x),by:x.fields.by.stringValue,made:+x.fields.made.integerValue,pics:+x.fields.pics.integerValue||0,name:txt(s.name,80)||'Trip',area:txt(s.area,100),start:date(s.start),end:date(s.end),type:Object.hasOwn(TYPES,s.type)?s.type:'gold',said:txt(s.said,120),how:txt(s.how,10),src:txt(s.src,40)})}
+    crew={id,door:d.fields.door.stringValue,owner:d.fields.owner.stringValue,people:who1,trips:l.sort((a,b)=>b.made-a.made)};crewBusy='';
+  }catch(e){
+    if(e.code==='PERMISSION_DENIED'||e.code==='NOT_FOUND'){await dropCrew(g).catch(()=>{});crew=null;crewBusy='';if(location.hash==='#g-'+id)go('groups');say(`You're no longer in ${g.name}. Trips you added to your journal are still here.`);return}
+    crewBusy=saidOf(e,"The group didn't load. Try again.");
+  }
+  if(location.hash==='#g-'+id)render();
+}
+const bandOf=(h,p,b)=>`<header class="band"><div class="wrap">${HOMEB}<h1>${h}</h1>${p?`<p>${p}</p>`:''}${b?`<div class="row">${b}</div>`:''}</div></header>`;
+function groupsView(){
+  const w=who(),l=crews();
+  if(!w){view.innerHTML=bandOf('Groups','Share trips with people you choose.')+`<main class="wrap" style="padding-block:20px 60px"><p id="msg" role="status">${esc(note)}</p><ul class="promise"><li><b>You choose what goes.</b> Nothing leaves this phone until you share a trip with a group.</li><li><b>Only the group can read it.</b> Trips are locked on your phone before they're sent. Only people you invite have the key.</li><li><b>Signing in is optional.</b> The rest of the app works without it.</li></ul><div class="row"><button class="main" data-a="gform" data-id="up">Create an account</button><button data-a="gform" data-id="in">Sign in</button></div><p style="margin-top:18px"><a href="privacy.html">How your information is used</a></p></main>`;return}
+  view.innerHTML=bandOf('Groups',l.length?l.length+(l.length===1?' group':' groups'):'Make a group, or join one with an invite.','<button class="main" data-a="gform" data-id="make">Make a group</button><button data-a="gform" data-id="join">Join a group</button>')+`<main class="wrap" style="padding-block:18px 60px"><p id="msg" role="status">${esc(note)}</p><div class="which">${l.map(g=>`<button data-a="crew" data-id="${esc(g.id)}"><span class="av" aria-hidden="true">${esc(inits(g.name))}</span><span><b>${esc(g.name)}</b><small>${g.mine?'You run this group':'You are a member'}</small></span></button>`).join('')||'<div class="empty" style="padding-bottom:8px"><h2>No groups yet</h2><p>Make one for your club or your panning friends, then send them the invite.</p></div>'}</div><section class="card"><h2>Your account</h2><p>Signed in as <b style="overflow-wrap:anywhere">${esc(w.email)}</b></p><p class="soft">Each group's key is kept on this phone and in your backups. On a new phone, restore a backup or ask for a new invite.</p><div class="row"><button data-a="gout">Sign out</button><button class="danger" data-a="gform" data-id="wipe">Delete my account</button></div><p><a href="privacy.html">How your information is used</a></p></section></main>`;
+}
+function crewView(id){
+  const g=crews().find(g=>g.id===id);if(!g){if(ready){location.hash='groups'}return}
+  const c=crew?.id===id?crew:null,me=who().uid;
+  const item=t=>{const mine=t.by===me,had=trips.find(x=>x.src&&x.src===t.src&&fromOf(x));return`<li class="who"><div class="gift" style="margin:0;padding:0">${ic(t.type,46)}<div><h3>${esc(t.name)}</h3><p class="soft">${esc([mine?'Shared by you':'From '+(c.people[t.by]||'someone who left'),t.area,when(t)].filter(Boolean).join(', '))}</p></div></div><p>${esc([t.said,t.how==='exact'?'exact spots':t.how==='rough'?'rough areas only':'no locations'].filter(Boolean).join(', '))}</p><div class="row">${mine?'':had?`<button class="main" data-a="open" data-id="${esc(had.id)}">Open in my journal</button>`:`<button class="main" data-a="gopen" data-id="${t.id}">See this trip</button>`}${mine||c.owner===me?`<button data-a="gunshare" data-id="${t.id}">${mine?'Stop sharing':'Remove'}</button>`:''}</div></li>`};
+  view.innerHTML=bandOf(esc(g.name),c?Object.keys(c.people).length+(Object.keys(c.people).length===1?' person':' people'):'','<button class="main" data-a="gshare">Share a trip</button><button data-a="ginvite">Invite someone</button><button data-a="crew" data-id="'+esc(id)+'">Check for new</button>')+`<main class="wrap" style="padding-block:18px 60px"><p id="msg" role="status">${esc(note)}</p>${crewBusy?`<p class="soft" role="status">${esc(crewBusy)}</p>`:''}${c?`<h2>Shared trips</h2>${c.trips.length?`<ul class="people" style="padding-bottom:26px">${c.trips.map(item).join('')}</ul>`:'<p class="soft" style="margin:8px 0 26px">Nothing shared yet. Tap Share a trip to add the first.</p>'}<h2>People</h2><ul class="folk">${Object.entries(c.people).map(([u,n])=>`<li><span class="av" aria-hidden="true">${esc(inits(n))}</span><span>${esc(n)}${u===me?' (you)':''}${u===c.owner?'<small>Runs the group</small>':''}</span>${c.owner===me&&u!==me?`<button data-a="gkick" data-id="${esc(u)}">Remove</button>`:''}</li>`).join('')}</ul><div class="row" style="margin-top:26px">${c.owner===me?'<button data-a="gdoor">Cancel old invites</button><button class="danger" data-a="gend">Delete this group</button>':'<button class="danger" data-a="gleave">Leave this group</button>'}</div>`:''}</main>`;
+}
+const inp=(id,l,at='')=>`<label>${l}<input id="${id}" ${at}></label>`;
+function groupForm(k){
+  const w=who(),em=inp('ge','Email address','type="email" autocomplete="username" autocapitalize="none" maxlength="200"'),pw=(l,a)=>inp('gp',l,`type="password" autocomplete="${a}" maxlength="100"`),nm=inp('gn','Your name, as the group will see it',`maxlength="40" autocomplete="off" value="${esc(store.get('me')||'')}"`);
+  const F={up:['Create an account',em+pw('Choose a password, 8 letters or more','new-password')+'<label class="tick"><input type="checkbox" id="g18">I am 18 or over</label><p class="soft">Your email is only used for signing in and resetting your password. <a href="privacy.html">How your information is used</a></p>','Create account'],
+    in:['Sign in',em+pw('Password','current-password')+'<button type="button" data-a="gforgot">I\'ve forgotten my password</button>','Sign in'],
+    make:['Make a group',inp('gg','Group name','maxlength="60" autocomplete="off" placeholder="Saturday panners"')+nm,'Make the group'],
+    join:['Join a group','<label>Paste the invite you were sent<textarea id="gc" rows="4" autocapitalize="none" autocomplete="off" spellcheck="false"></textarea><small>You can paste the whole message.</small></label>'+nm,'Join'],
+    wipe:['Delete your account',`<p>This deletes your account, every trip you've shared and any groups you run. Your journal on this phone stays as it is.</p><p class="soft">Friends keep any trips they've already added to their own journals.</p>`+pw('Your password','current-password'),'Delete my account']}[k];
+  if(!F||k!=='up'&&k!=='in'&&!w)return;
+  shBox(`<h2 id="sht">${F[0]}</h2><form novalidate style="margin-top:12px">${k==='wipe'?`<input type="email" autocomplete="username" value="${esc(w.email)}" hidden>`:''}${F[1]}<p class="err" id="she" role="alert"></p><div class="row"><button class="main ${k==='wipe'?'danger':''}" data-a="gdo" data-id="${k}">${F[2]}</button><button type="button" data-a="unsend">Cancel</button></div></form>`);
+}
+async function groupDo(b,k){
+  const v=i=>$(i)?.value.trim()||'',bad=(m,i)=>{$('she').textContent=m;$(i)?.focus()},t=b.textContent;$('she').textContent='';
+  if((k==='up'||k==='in')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('ge')))return bad(SAID.INVALID_EMAIL,'ge');
+  if(k==='up'&&$('gp').value.length<8)return bad('Use at least 8 letters, numbers or signs.','gp');if(k==='up'&&!$('g18').checked)return bad('Groups are for people aged 18 or over.','g18');
+  if((k==='in'||k==='wipe')&&!$('gp').value)return bad('Type your password.','gp');
+  const code=/PJ1\.([a-z0-9]{20})\.([\w-]{22})\.([\w-]{22})/.exec(v('gc'));
+  if(k==='make'&&!v('gg'))return bad('Give the group a name.','gg');if(k==='join'&&!code)return bad("That doesn't look like an invite. Copy the whole message you were sent.",'gc');if((k==='make'||k==='join')&&!v('gn'))return bad('Add your name.','gn');
+  b.disabled=true;b.textContent='One moment…';
+  try{
+    if(k==='up'||k==='in'){signedIn(await keyed(k==='up'?'signUp':'signInWithPassword',{email:v('ge'),password:$('gp').value,returnSecureToken:true}));$('sh').close();render();return}
+    if(k==='wipe'){
+      signedIn(await keyed('signInWithPassword',{email:who().email,password:$('gp').value,returnSecureToken:true}));
+      for(const g of crews())await (g.mine?endCrew(g):leaveCrew(g)).catch(e=>{if(!/PERMISSION|NOT_FOUND/.test(e.code))throw e});
+      await keyed('delete',{idToken:await ticket()});store.set('who',null);pass=null;$('sh').close();say('Your account and everything you shared are deleted.');go('groups');return;
+    }
+    store.set('me',v('gn'));const uid=(await ticket(),who().uid);let g;
+    if(k==='make'){
+      g={id:newGid(),name:v('gg'),key:url64(rand(16)),uid,me:v('gn'),mine:true};const door=url64(rand(16));
+      await fsd('PATCH','groups/'+g.id,{owner:S(uid),door:S(door),box:Y(await lockIt(g,'name',{n:g.name})),made:N(Date.now())},NEW);
+      await fsd('PATCH',`groups/${g.id}/members/${uid}`,{door:S(door),box:Y(await lockIt(g,'m/'+uid,{n:g.me})),made:N(Date.now())},NEW);
+    }else{
+      g={id:code[1],key:code[2],uid,me:v('gn'),name:'Group'};if(crews().some(x=>x.id===g.id)){$('sh').close();go('g-'+g.id);return loadCrew(g.id)}
+      try{await fsd('PATCH',`groups/${g.id}/members/${uid}`,{door:S(code[3]),box:Y(await lockIt(g,'m/'+uid,{n:g.me})),made:N(Date.now())},NEW)}
+      catch(e){if(e.code==='PERMISSION_DENIED'||e.code==='NOT_FOUND')throw oops('door');if(!/ALREADY_EXISTS|FAILED_PRECONDITION/.test(e.code))throw e}
+      const d=await fsd('GET','groups/'+g.id),n=await openIt(g,'name',d.fields.box.bytesValue);if(!n){await fsd('DELETE',`groups/${g.id}/members/${uid}`).catch(()=>{});throw oops('door')}
+      g.name=txt(n.n,60)||'Group';g.mine=d.fields.owner.stringValue===uid;
+    }
+    await keepCrew(g,{});if(!groups.some(x=>x.id===g.id))groups.push(g);$('sh').close();go('g-'+g.id);await loadCrew(g.id);
+  }catch(e){if($('she'))$('she').textContent=e.code==='door'?'That invite no longer works. Ask for a new one.':saidOf(e);b.disabled=false;b.textContent=t}
+}
+async function forgot(b){
+  const e=$('ge').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){$('she').textContent='Type your email address first.';return $('ge').focus()}
+  b.disabled=true;try{await keyed('sendOobCode',{requestType:'PASSWORD_RESET',email:e}).catch(x=>{if(x.code!=='EMAIL_NOT_FOUND')throw x});$('she').textContent="If that email has an account, a link to choose a new password is on its way. Check your junk mail too."}catch(x){$('she').textContent=saidOf(x)}b.disabled=false;
+}
+const sure=(b,w)=>{if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent=w;return false};
+const inviteText=(g,door)=>`Join my group "${g.name}" on My Prospecting Journal.\n\n1. Get the app: ${location.origin+location.pathname}\n2. In the app, open the menu, tap Groups and sign in.\n3. Tap Join a group and paste this whole message.\n\nPJ1.${g.id}.${g.key}.${door}\n\nKeep this private. Anyone with it can join and see the group's trips.`;
+function askInvite(){
+  const g=crews().find(g=>g.id===crew?.id);if(!g)return;
+  shBox(`<h2 id="sht">Invite someone</h2><p>Send this message to people you trust. Anyone who has it can join and see everything shared with <b>${esc(g.name)}</b>.</p><label style="margin-top:12px">The invite<textarea id="gi" rows="8" readonly>${esc(inviteText(g,crew.door))}</textarea></label><p class="err" id="she" role="alert"></p><div class="row">${navigator.share?'<button class="main" data-a="gsend">Send invite</button>':''}<button class="${navigator.share?'':'main'}" data-a="gcopy">Copy it</button><button data-a="unsend">Close</button></div>`);
+}
+// Removes a shared trip and its photos. Photos go first, because the trip is what says whose they are
+async function unshare(gid,t){const l=[...Array(Math.min(t.pics,60)+1).keys()];for(let i=0;i<l.length;i+=6)await Promise.all(l.slice(i,i+6).map(n=>fsd('DELETE',`groups/${gid}/trips/${t.id}/pics/${n}`)));await fsd('DELETE',`groups/${gid}/trips/${t.id}`)}
+const sharedIn=async id=>(await listAll(`groups/${id}/trips`)).map(x=>({id:idOf(x),by:x.fields.by.stringValue,pics:+x.fields.pics.integerValue||0}));
+async function leaveCrew(g){const u=who().uid;for(const t of (await sharedIn(g.id)).filter(t=>t.by===u))await unshare(g.id,t);await fsd('DELETE',`groups/${g.id}/members/${u}`);await dropCrew(g)}
+async function endCrew(g){const u=who().uid;for(const t of await sharedIn(g.id))await unshare(g.id,t);for(const m of await listAll(`groups/${g.id}/members`))if(idOf(m)!==u)await fsd('DELETE',`groups/${g.id}/members/${idOf(m)}`);await fsd('DELETE',`groups/${g.id}/members/${u}`);await fsd('DELETE','groups/'+g.id);await dropCrew(g)}
+async function crewDo(b,k,id){
+  const g=crews().find(g=>g.id===crew?.id);if(!g)return;const c=crew,door=()=>url64(rand(16));
+  const ask={gunshare:'Tap again to remove it',gkick:'Tap again to remove them',gleave:'Tap again to leave, and remove the trips you shared',gend:'Tap again to delete the group for everyone',gdoor:'Tap again to cancel them'}[k];if(ask&&!sure(b,ask))return;b.disabled=true;
+  try{
+    if(k==='gunshare')await unshare(g.id,c.trips.find(t=>t.id===id));
+    if(k==='gkick')await fsd('DELETE',`groups/${g.id}/members/${id}`);
+    if(k==='gkick'||k==='gdoor')await fsd('PATCH','groups/'+g.id,{door:S(door())},'?updateMask.fieldPaths=door&currentDocument.exists=true');
+    if(k==='gleave'||k==='gend'){await(k==='gend'?endCrew(g):leaveCrew(g));crew=null;go('groups');say(k==='gend'?`${g.name} is deleted.`:`You've left ${g.name}.`);return}
+    await loadCrew(g.id);say(k==='gunshare'?'Removed. Anyone who already added it to their journal keeps their copy.':k==='gkick'?"Removed. Old invites don't work any more.":"Old invites don't work any more.");
+  }catch(e){b.disabled=false;say(saidOf(e))}
+}
+function pickShare(){
+  const g=crews().find(g=>g.id===crew?.id);if(!g)return;const l=trips.filter(t=>!fromOf(t)).sort((a,b)=>(b.start||'').localeCompare(a.start||'')||(b.made||0)-(a.made||0));
+  shBox(`<h2 id="sht">Share with ${esc(g.name)}</h2>${l.length?`<p class="soft">Which trip?</p><div class="which">${l.map(t=>`<button data-a="gwith" data-g="${esc(g.id)}" data-id="${esc(t.id)}">${ic(typeOf(t),38)}<span><b>${esc(t.name)}</b><small>${esc([t.area,when(t),total(t)].filter(Boolean).join(', '))}</small></span></button>`).join('')}</div>`:'<p>You have no trips to share yet. Start one, then come back here.</p>'}<div class="row" style="margin-top:14px"><button data-a="unsend">Cancel</button></div>`);
+}
+function pickCrew(id){const t=trips.find(t=>t.id===id);if(!t)return;shBox(`<h2 id="sht">Share with a group</h2><p class="soft">${esc(t.name)}</p><div class="which">${crews().map(g=>`<button data-a="gwith" data-g="${esc(g.id)}" data-id="${esc(id)}"><span class="av" aria-hidden="true">${esc(inits(g.name))}</span><span><b>${esc(g.name)}</b></span></button>`).join('')}</div><div class="row" style="margin-top:14px"><button data-a="unsend">Cancel</button></div>`)}
+async function putShared(o,b){
+  const g=crews().find(g=>g.id===toGroup);if(!g)throw oops('gone');const {photos,...rest}=o,keys=Object.keys(photos).slice(0,60),id=await shareId(g,o.src),body=bind(JSON.stringify({...rest,keys}));if(body.length>1e6)throw oops('big');
+  const old=await fsd('GET',`groups/${g.id}/trips/${id}`).catch(e=>{if(e.code==='NOT_FOUND')return null;throw e});if(old)await unshare(g.id,{id,pics:+old.fields.pics.integerValue||0});
+  const t=o.trip,sum1={name:t.name,area:t.area,start:t.start,end:t.end,type:t.type,how:o.how,src:o.src,said:[foundAll(o.finds,' of gold').join(', '),keys.length?keys.length+(keys.length===1?' photo':' photos'):''].filter(Boolean).join(', ')},by=S(who().uid),at=`groups/${g.id}/trips/${id}`;
+  await fsd('PATCH',at,{by,box:Y(await lockIt(g,'t/'+id,sum1)),made:N(Date.now()),pics:N(keys.length)},NEW);
+  try{
+    await fsd('PATCH',at+'/pics/0',{by,pic:Y(await lock(g,`p/${id}/0`,body))},NEW);let n=0;
+    const one=async i=>{let u=un64(photos[keys[i]]);if(u.length>9e5)u=new Uint8Array(await(await cleanPhoto(new Blob([u],{type:'image/jpeg'}),800)).arrayBuffer());await fsd('PATCH',`${at}/pics/${i+1}`,{by,pic:Y(await lock(g,`p/${id}/${i+1}`,u))},NEW);b.textContent=`Sharing photo ${++n} of ${keys.length}…`};
+    for(let i=0;i<keys.length;i+=3)await Promise.all(keys.slice(i,i+3).map((_,j)=>one(i+j)));
+  }catch(e){await unshare(g.id,{id,pics:keys.length}).catch(()=>{});throw e}
+  $('sh').close();go('g-'+g.id);await loadCrew(g.id);say(`Shared with ${g.name}.`);
+}
+async function openShared(b,id){
+  const g=crews().find(g=>g.id===crew?.id),t=crew?.trips.find(t=>t.id===id);if(!t)return;b.disabled=true;b.textContent='Opening…';
+  try{
+    const get=async n=>unlock(g,`p/${id}/${n}`,(await fsd('GET',`groups/${g.id}/trips/${id}/pics/${n}`)).fields.pic.bytesValue),o=JSON.parse(new TextDecoder().decode(await get(0))),k=Array.isArray(o.keys)?o.keys.slice(0,60):[],ph={};
+    for(let i=0;i<k.length;i+=4){await Promise.all(k.slice(i,i+4).map(async(x,j)=>{try{ph[x]=b64(await get(i+j+1))}catch(e){if(e.code==='offline')throw e}}));b.textContent=`Opening… ${Math.min(i+4,k.length)} of ${k.length}`}
+    showArrived(checkTrip({...o,photos:ph,from:crew.people[t.by]||o.from}));
+  }catch(e){say(e.code==='NOT_FOUND'?"That trip isn't ready yet, or it's no longer shared. Tap Check for new.":saidOf(e))}
+  b.disabled=false;b.textContent='See this trip';
+}
+const groupActs=(b,id)=>({groups(){say('');go('groups')},crew(){say('');go('g-'+id);loadCrew(id)},gform:()=>groupForm(id),gdo:()=>groupDo(b,id),gforgot:()=>forgot(b),
+  gout(){if(!sure(b,'Tap again to sign out'))return;pass=null;crew=null;store.set('who',null);render()},ginvite:askInvite,gshare:pickShare,gtrip:()=>pickCrew(id),gwith(){sendTo=null;toGroup=b.dataset.g;askSend(id)},gopen:()=>openShared(b,id),
+  gsend:()=>navigator.share({text:$('gi').value}).catch(()=>{}),async gcopy(){try{await navigator.clipboard.writeText($('gi').value);b.textContent='Copied'}catch{$('gi').select()}},
+  ...Object.fromEntries(['gunshare','gkick','gleave','gend','gdoor'].map(k=>[k,()=>crewDo(b,k,id)]))});
+Object.assign(window,{groupsView,crewView,groupActs,loadCrew,crewsOn:()=>!!CL,crewsOf:crews});
+Object.assign(window,{fromOf,askSend:(id,keep)=>{if(!keep){sendTo=null}if(keep?.group||!keep)toGroup=keep?.group||null;askSend(id)},pickTrip,makeSend,sendIt,askFriend,keepFriend});
 })();
 // ---- Contacts ----
-let people=[],cf='',cq='';
+let groups=[],people=[],cf='',cq='';
 const likes=c=>Array.isArray(c.likes)?c.likes.filter(k=>TYPES[k]):[];
 const site=u=>{u=String(u||'').trim();if(!u)return'';try{const x=new URL(/^https?:\/\//i.test(u)?u:'https://'+u);return/^https?:$/.test(x.protocol)&&x.hostname.includes('.')?x.href:''}catch{return''}};
 const dial=p=>String(p||'').replace(/\(0\)/g,'').replace(/[^\d+]/g,'');
@@ -311,7 +474,7 @@ function cards(){
 }
 function peopleView(){
   const had=KEYS.filter(k=>people.some(c=>likes(c).includes(k)));if(!had.includes(cf))cf='';const keep=document.activeElement?.id==='cq';
-  view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>Contacts</h1><p>${people.length?people.length+(people.length===1?' person':' people'):'The people you go out with, and the people who let you.'}</p><div class="row"><button class="main" data-a="newperson" ${ready?'':'disabled'}>Add a contact</button></div></div></header><main class="wrap" style="padding-top:18px"><p id="msg" role="status">${esc(note)}</p>${had.length?chips('likes',cf,had):''}${people.length>5||cq?`<input id="cq" type="search" placeholder="Search contacts" aria-label="Search contacts" value="${esc(cq)}">`:''}${people.length?`<ul class="people" id="people">${cards()}</ul>`:ready?`<div class="empty"><h2>Nobody here yet</h2><p>Add a detecting friend, a club, a landowner or the person who knows every fossil on the beach. Give each one an interest or several, then find them by it.</p></div>`:''}</main>`;
+  view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>Contacts</h1><p>${people.length?people.length+(people.length===1?' person':' people'):'The people you go out with, and the people who let you.'}</p><div class="row"><button class="main" data-a="newperson" ${ready?'':'disabled'}>Add a contact</button>${crewsOn()?'<button data-a="groups">Groups</button>':''}</div></div></header><main class="wrap" style="padding-top:18px"><p id="msg" role="status">${esc(note)}</p>${had.length?chips('likes',cf,had):''}${people.length>5||cq?`<input id="cq" type="search" placeholder="Search contacts" aria-label="Search contacts" value="${esc(cq)}">`:''}${people.length?`<ul class="people" id="people">${cards()}</ul>`:ready?`<div class="empty"><h2>Nobody here yet</h2><p>Add a detecting friend, a club, a landowner or the person who knows every fossil on the beach. Give each one an interest or several, then find them by it.</p></div>`:''}</main>`;
   if(keep&&$('cq')){$('cq').focus();$('cq').setSelectionRange(cq.length,cq.length)}
 }
 const personForm=f=>fld('name','Name','required maxlength="80" autocomplete="off"')+typePick(f.v.likes||[],'likes',true)+fld('phone','Phone','type="tel" maxlength="40" autocomplete="off"')+fld('email','Email address','type="email" maxlength="200" autocomplete="off" autocapitalize="none"')+fld('club','Club or group','maxlength="100"')+fld('place','Town or area','maxlength="100"')+fld('web','Website or social page','maxlength="300" autocapitalize="none" inputmode="url"')+`<label>Notes<textarea id="f-notes" data-k="notes" maxlength="5000" placeholder="Where you met, land they can get you on, what they know"></textarea></label>`;
@@ -712,12 +875,13 @@ async function findOnMap(id){
 $('pk').addEventListener('close',()=>{picker?.end();$('pk').innerHTML=''});
 function render(){
   document.querySelectorAll('#menu button').forEach(b=>{if(b.dataset.a==='newtrip'||b.dataset.a==='spot')b.disabled=!ready;b.dataset.h&&b.dataset.h===location.hash?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
-  $('mu').textContent=unit==='g'?'Show in ounces':'Show in grams';$('mc').hidden=!downloads||!trips.length;
+  $('mu').textContent=unit==='g'?'Show in ounces':'Show in grams';$('mc').hidden=!downloads||!trips.length;$('mg').hidden=!crewsOn();
   const t=cur(),keep=document.activeElement?.id==='q';ro.disconnect();
   if(location.hash==='#map')return mapView();if(map){unlive?.();unlive=null;over=null;map.remove();map=null}
   if(location.hash!=='#back'){unback?.();unback=null}
   if(location.hash==='#calendar')return calView();
   if(location.hash==='#contacts')return peopleView();
+  if(crewsOn()){if(location.hash==='#groups')return groupsView();const m=/^#g-([a-z0-9]{20})$/.exec(location.hash);if(m)return crewView(m[1])}
   if(!usedTypes().includes(kf))kf='';
   if(location.hash==='#back')return backView();
   if(location.hash==='#backup'){view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>Backup</h1></div></header><main class="wrap"><p id="msg" role="status">${esc(note)}</p>${keepSafe()}</main>`;return}
@@ -736,7 +900,7 @@ function render(){
 function trip(t){
   const f=of(t.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.made||0)-(a.made||0)),g=sum(f),h=num(t.hours),c=num(t.cost);
   const k=typeOf(t),n=tally(f),st=[...(k==='gold'?[[wt(g),'gold found'],[f.filter(x=>num(x.grams)>0).length,'finds with gold']]:[]),...KEYS.filter(x=>x==='gold'?k!=='gold'&&g>0:x===k||n[x]>0).map(x=>x==='gold'?[wt(g),'gold found']:[n[x],n[x]===1?TYPES[x].one:TYPES[x].many]),holesOf(t.id).length?[holesOf(t.id).length,holesOf(t.id).length===1?'hole dug':'holes dug']:0,h?[h,'hours worked']:0,h&&g?[wt(g/h),'per hour']:0,c!=null?[c.toLocaleString(),'spent']:0].filter(Boolean);
-  view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>${esc(t.name)}</h1><p>${esc([fromOf(t)?'Sent by '+fromOf(t):'',t.area,when(t),...kindOf(t)].filter(Boolean).join(', '))}</p><div class="row">${digs(0,k)?'<button class="main" data-a="newhole">Add a hole</button>':''}<button data-a="spot" data-id="${esc(t.id)}">Save this spot</button><button data-a="newfind" ${digs(0,k)?'':'class="main"'}>${TYPES[k].add||'Add a find'}</button><button data-a="newnote">${clipsOf(store.get('draft-note-'+t.id)).length||store.get('draft-note-'+t.id)?.v?.text?'Finish voice note':'Voice note'}</button><button data-a="newphotos">${store.get('draft-photos-'+t.id)?.items?.length?'Finish adding photos':'Add photos'}</button><button data-a="edittrip">Edit trip</button><button data-a="report" data-id="${esc(t.id)}">Trip report</button>${fromOf(t)?'':`<button data-a="asksend" data-id="${esc(t.id)}">Send to a friend</button>`}</div></div></header>
+  view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>${esc(t.name)}</h1><p>${esc([fromOf(t)?'Sent by '+fromOf(t):'',t.area,when(t),...kindOf(t)].filter(Boolean).join(', '))}</p><div class="row">${digs(0,k)?'<button class="main" data-a="newhole">Add a hole</button>':''}<button data-a="spot" data-id="${esc(t.id)}">Save this spot</button><button data-a="newfind" ${digs(0,k)?'':'class="main"'}>${TYPES[k].add||'Add a find'}</button><button data-a="newnote">${clipsOf(store.get('draft-note-'+t.id)).length||store.get('draft-note-'+t.id)?.v?.text?'Finish voice note':'Voice note'}</button><button data-a="newphotos">${store.get('draft-photos-'+t.id)?.items?.length?'Finish adding photos':'Add photos'}</button><button data-a="edittrip">Edit trip</button><button data-a="report" data-id="${esc(t.id)}">Trip report</button>${fromOf(t)?'':`<button data-a="asksend" data-id="${esc(t.id)}">Send to a friend</button>${crewsOn()&&crewsOf().length?`<button data-a="gtrip" data-id="${esc(t.id)}">Share with a group</button>`:''}`}</div></div></header>
   <main class="wrap"><p id="msg" role="status">${esc(note)}</p><section class="stats">${st.map(s=>`<div><div class="num">${esc(s[0])}</div><div class="soft">${s[1]}</div></div>`).join('')}</section>
   ${baseUI(t)}
   ${walkUI(t)}
@@ -1055,7 +1219,7 @@ async function csv(){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;if(b.tagName==='A')e.preventDefault();const id=b.dataset.id,t=cur();if(b.closest('#menu'))$('menu').close();
-  ({findmap:()=>findOnMap(id),usepick:()=>picker?.use(),unpick:()=>$('pk').close(),menu:()=>$('menu').showModal(),unmenu(){},unwalk:()=>dropWalk(b,id),back:()=>go('back'),open:()=>go('t-'+id),cal(){calM=today().slice(0,7);calD='';go('calendar')},day(){calD=calD===id?'':id;render()},month(){calM=shiftM(calM,+id);calD='';render()},jump(){calM=id;calD='';render()},
+  ({...groupActs(b,id),findmap:()=>findOnMap(id),usepick:()=>picker?.use(),unpick:()=>$('pk').close(),menu:()=>$('menu').showModal(),unmenu(){},unwalk:()=>dropWalk(b,id),back:()=>go('back'),open:()=>go('t-'+id),cal(){calM=today().slice(0,7);calD='';go('calendar')},day(){calD=calD===id?'':id;render()},month(){calM=shiftM(calM,+id);calD='';render()},jump(){calM=id;calD='';render()},
     tripon(){const s=store.get('draft-trip-')||{};open({kind:'trip',...s,v:{...s.v,start:id,end:''}})},map(){mt=id||'';fitted=false;go('map')},fit(){fit()},home:()=>go(''),unit(){unit=unit==='g'?'oz':'g';store.set('unit',unit);render()},csv,
     contacts:()=>go('contacts'),asksend:()=>askSend(id),sendthis:()=>askSend(id,true),picktrip:()=>pickTrip(id),makesend:()=>makeSend(b,id),send:()=>sendIt(b),unsend:()=>$('sh').close(),askfriend:()=>askFriend(),keepfriend:()=>keepFriend(b),kind(){kf=id;render()},likes(){cf=id;render()},newperson(){open({kind:'contact',...store.get('draft-contact-')})},editperson(){const c=people.find(x=>x.id===id);if(c)open({kind:'contact',id,made:c.made,v:{...c,likes:likes(c)}})},
     newtrip(){open({kind:'trip',...store.get('draft-trip-')})},
@@ -1193,7 +1357,7 @@ async function start(d){
     f(s.docs.map(x=>({...x.data(),id:x.id})));if(!s.metadata.fromCache)got[c]=1;
     if(got.trips&&got.finds&&got.photos&&got.notes){clearTimeout(lag);if(note)say('');if(!ready){ready=true;files.then(()=>{if(d?.form&&!form)open(d.form)})}}render();
   },()=>{clearTimeout(lag);ready=false;say('The connection to your logbook was lost. Reload the page to carry on.')});
-  sub('trips',l=>trips=l);sub('finds',l=>finds=l.map(oldKind));sub('photos',l=>snaps=l);sub('notes',l=>talks=l);sub('contacts',l=>people=l);
+  sub('trips',l=>trips=l);sub('finds',l=>finds=l.map(oldKind));sub('photos',l=>snaps=l);sub('notes',l=>talks=l);sub('contacts',l=>people=l);sub('groups',l=>groups=l);
 }
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>{grab();return{query,form:form?{kind:form.kind,id:form.id,trip:form.trip,made:form.made,newId:form.newId,v:form.v,photos:form.photos,gone:form.gone,items:form.items,meta:form.meta,time:form.time,rows:form.rows,again:form.again,clips:form.clips,shots:form.shots,slots:form.slots,same:form.same}:null}});

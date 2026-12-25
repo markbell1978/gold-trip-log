@@ -1,0 +1,49 @@
+rules_version = '2';
+// My Prospecting Journal: private groups.
+// Everything inside "box" and "pic" is locked on the phone before it is sent, so this service can't read it.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /groups/{g} {
+      function me() { return request.auth.uid; }
+      function group() { return get(/databases/$(db)/documents/groups/$(g)).data; }
+      function inGroup() { return request.auth != null && exists(/databases/$(db)/documents/groups/$(g)/members/$(me())); }
+      function runs() { return request.auth != null && group().owner == me(); }
+
+      // Only someone in the group can open it. Nobody can list groups.
+      allow get: if inGroup() || (request.auth != null && resource != null && resource.data.owner == me());
+      allow create: if request.auth != null && g.matches('^[a-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['owner','door','box','made']) && request.resource.data.keys().hasAll(['owner','door','box','made'])
+        && request.resource.data.owner == me() && request.resource.data.door is string && request.resource.data.door.size() == 22
+        && request.resource.data.box is bytes && request.resource.data.box.size() < 2000 && request.resource.data.made is int;
+      allow update: if request.auth != null && resource.data.owner == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['door','box'])
+        && request.resource.data.door is string && request.resource.data.door.size() == 22
+        && request.resource.data.box is bytes && request.resource.data.box.size() < 2000;
+      allow delete: if request.auth != null && resource.data.owner == me();
+
+      match /members/{u} {
+        allow read: if inGroup() || runs();
+        // Joining needs the current door code, which is part of the invite
+        allow create: if request.auth != null && u == me()
+          && request.resource.data.keys().hasOnly(['door','box','made']) && request.resource.data.door == group().door
+          && request.resource.data.box is bytes && request.resource.data.box.size() < 2000 && request.resource.data.made is int;
+        allow delete: if request.auth != null && (u == me() || runs());
+      }
+      match /trips/{t} {
+        allow read: if inGroup();
+        allow create: if inGroup() && request.resource.data.by == me()
+          && request.resource.data.keys().hasOnly(['by','box','made','pics']) && request.resource.data.box is bytes && request.resource.data.box.size() < 4000
+          && request.resource.data.made is int && request.resource.data.pics is int && request.resource.data.pics >= 0 && request.resource.data.pics <= 60;
+        allow delete: if request.auth != null && (resource.data.by == me() || runs());
+        match /pics/{p} {
+          allow read: if inGroup();
+          allow create: if inGroup() && p.matches('^[0-9]{1,2}$') && request.resource.data.by == me()
+            && request.resource.data.keys().hasOnly(['by','pic']) && request.resource.data.pic is bytes
+            && get(/databases/$(db)/documents/groups/$(g)/trips/$(t)).data.by == me();
+          allow delete: if request.auth != null && (resource.data.by == me() || runs());
+        }
+      }
+    }
+  }
+}
+
