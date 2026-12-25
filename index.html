@@ -121,6 +121,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 .trips .rep{display:inline-grid;margin-right:0;padding-inline:13px}
 .who .sendto{width:100%;min-height:48px;border-radius:12px;background:var(--gold);border-color:var(--gold);color:#2a130c;font-weight:600}.which{display:grid;gap:9px;margin-top:10px}.which button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;align-items:center;text-align:left;border:0;border-radius:12px;background:light-dark(#fff7ea,#2a1b11);padding:11px 13px;font-weight:400;min-height:64px}.which small{display:block;font-size:14px;color:var(--soft)}.which b{overflow-wrap:anywhere}.mailto{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 .promise{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:12px;max-width:62ch}.promise li{border-radius:12px;background:light-dark(#eef3e2,#2b3520);padding:13px 15px}.folk{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.folk li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-weight:600}.folk small{display:block;font-weight:400;color:var(--soft);font-size:14px}.folk .av,.which .av{width:44px;height:44px;font-size:18px}#sh form label{margin-bottom:14px}#sh form .tick{margin-bottom:10px}#sh textarea{min-height:0;font-size:15px;margin-bottom:8px}#sh label[hidden]{display:none}
+#ly{position:absolute;z-index:801;right:10px;top:60px;background:var(--bg);box-shadow:0 1px 6px #0004}.ios #ly{right:16px}#gh{max-width:calc(100% - 184px)}#gh span{display:block;margin:1px 0}.mapbox:has(.leaflet-popup) :is(#gh,#ly){display:none}#gh i,.lay i,.leaflet-popup-content h3 i{font-style:normal}.lay{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:9px 0}.lay input{width:24px;height:24px;min-height:0;margin:2px 0 0;accent-color:light-dark(#3f5f28,#a9cc88)}.lay b{display:block;font-weight:600}.lay small{display:block;font-weight:400;color:var(--soft);font-size:14.5px;line-height:1.4}#sh h3{margin:18px 0 4px}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>My Prospecting Journal</h1><p>Opening your logbook…</p></div></div>
 <button id="mnu" data-a="menu" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -458,7 +459,7 @@ const groupActs=(b,id)=>({groups(){say('');go('groups')},crew(){say('');go('g-'+
   gsend:()=>navigator.share({text:$('gi').value}).catch(()=>{}),async gcopy(){try{await navigator.clipboard.writeText($('gi').value);b.textContent='Copied'}catch{$('gi').select()}},
   ...Object.fromEntries(['gunshare','gkick','gleave','gend','gdoor'].map(k=>[k,()=>crewDo(b,k,id)]))});
 Object.assign(window,{groupsView,crewView,groupActs,loadCrew,crewsOn:()=>!!CL,crewsOf:crews});
-Object.assign(window,{fromOf,askSend:(id,keep)=>{if(!keep){sendTo=null}if(keep?.group||!keep)toGroup=keep?.group||null;askSend(id)},pickTrip,makeSend,sendIt,askFriend,keepFriend});
+Object.assign(window,{fromOf,shBox,askSend:(id,keep)=>{if(!keep){sendTo=null}if(keep?.group||!keep)toGroup=keep?.group||null;askSend(id)},pickTrip,makeSend,sendIt,askFriend,keepFriend});
 })();
 // ---- Contacts ----
 let groups=[],people=[],cf='',cq='';
@@ -798,27 +799,81 @@ function rocks(k){
   g.getTileUrl=c=>{const R=20037508.342789244,z=g._getZoomForUrl(),w=2*R/2**z,px=z<12?1024:512;return ask4({request:'GetMap',layers:GEO[k],width:px,height:px,format:'image/png',transparent:'TRUE'},[-R+c.x*w,R-(c.y+1)*w,-R+(c.x+1)*w,R-c.y*w])};
   return g;
 }
-const geoHint=()=>{const e=$('gh');if(!e||!map)return;const on=GEO[store.get('base')];e.hidden=!on;if(on)e.textContent=map.getZoom()<GEOZ?'Zoom in to see the geology':'Tap for rock type'};
+// ---- Map layers that sit on top of any background. Each covers up to three nations, drawn in one colour ----
+const EA='https://environment.data.gov.uk/spatialdata/',CYM='https://datamap.gov.wales/geoserver/ows?',MIN='https://map.bgs.ac.uk/arcgis/services/GeoIndex_Onshore/minerals_wms/MapServer/WMSServer?',NHLE='https://services-eu1.arcgis.com/ZOdPfBS3aqqDYPUQ/arcgis/rest/services/National_Heritage_List_for_England_NHLE_v02_VIEW/FeatureServer/6/query?';
+const ENG=[-6.5,49.8,1.9,55.9],SCO=[-9,54.6,-.5,61],WAL=[-5.8,51.3,-2.6,53.5],GB=[-9,49.8,2,61],GJ='application/geo+json',AJ='application/json',OGL='Open Government Licence';
+const LAYS={
+  mon:{n:'Protected monuments',k:'Monuments',mark:'■',c:'#c4161c',o:.6,by:'Historic England, Historic Environment Scotland, Cadw',about:"Scheduled monuments. It's an offence to use a metal detector here without official consent.",
+    from:[{box:ENG,arc:1},{box:SCO,u:'https://inspire.hes.scot/arcgis/services/HES/Scheduled_Monuments/MapServer/WMSServer?',l:'0',f:GJ},{box:WAL,u:CYM,l:'inspire-wg:Cadw_SAM',f:AJ,s:'polygon'}],
+    say:x=>[x.Name||x.DESIGNATION_TITLE,'Protected monument. Detecting or digging here without official consent is an offence.',x.hyperlink||x.LINK]},
+  sssi:{n:'Protected nature and rock sites',k:'Nature sites',mark:'■',c:'#7b2fbe',o:.5,by:'Natural England, NatureScot, Natural Resources Wales',about:'SSSIs. Collecting fossils or minerals, digging or disturbing the ground may need consent.',
+    from:[{box:ENG,u:EA+'sites-of-special-scientific-interest-england/wms?',l:'Sites_of_Special_Scientific_Interest_England',f:AJ},{box:SCO,u:'https://ogc.nature.scot/geoserver/protectedareas/wms?',l:'sssi',f:AJ},{box:WAL,u:CYM,l:'inspire-nrw:NRW_SSSI',f:AJ}],
+    say:x=>[x.name||x.NAME||x.sssi_name,'Site of Special Scientific Interest. Check before you collect, dig or disturb the ground.']},
+  land:{n:'Open access land',k:'Open access',mark:'■',c:'#00897b',o:.42,by:'Natural England, Natural Resources Wales',about:'Where you can walk freely in England and Wales. Scotland has its own right to roam, so nothing is marked there.',
+    from:[{box:ENG,u:EA+'crow-act-2000-access-layer/wms?',l:'Countryside_and_Rights_of_Way_Act_2000_Access_Layer_England',f:AJ},{box:WAL,u:CYM,l:['OPEN_COUNTRY_2014','COMMON_LAND_2014','OTHER_STATUTORY_LAND_2014','OTHER_DEDICATED_LAND'].map(x=>'inspire-nrw:NRW_'+x).join(),f:AJ,s:'polygon,polygon,polygon,polygon'}],
+    say:()=>['Open access land',"You can walk here. That doesn't cover detecting, panning or digging, so ask the landowner first."]},
+  occ:{n:'Known mineral finds',k:'Minerals',mark:'▲',c:'#1a1aff',o:1,own:1,by:'British Geological Survey',about:'Where gold, lead, copper and other minerals have been recorded. Tap one to see which.',from:[{box:GB,u:MIN,l:'Mineral.Occurrences',f:GJ}],say:x=>[x.OCCURRENCE||'Mineral find',x.COMMODITY&&!/^null$/i.test(x.COMMODITY)?'Found here: '+String(x.COMMODITY).toLowerCase():'']},
+  mq:{n:'Old mines and quarries',k:'Mines',mark:'●',c:'#c77f00',o:1,own:1,by:'British Geological Survey',about:'Working and closed mines, pits and quarries. Never go into old workings.',from:[{box:GB,u:MIN,l:'Mines.and.quarries',f:GJ}],say:x=>[x.PIT_NAME||'Mine or quarry',({C:'Closed',A:'Working',I:'Not working at the moment',D:'Dormant',H:'Historic'})[x.PIT_STATUS]||'']}
+};
+const HALF=20037508.342789244,laysOn=()=>(store.get('lays')||[]).filter(k=>LAYS[k]);let laid={},laidOn=null;
+const wms=(f,q,b)=>f.u+new URLSearchParams({service:'WMS',version:'1.3.0',styles:f.s||'',crs:'EPSG:3857',bbox:b.join(','),layers:f.l,...q});
+const nhle=(b,off,out)=>NHLE+new URLSearchParams({f:'json',where:'1=1',geometry:b.join(','),geometryType:'esriGeometryEnvelope',inSR:3857,outSR:3857,spatialRel:'esriSpatialRelIntersects',outFields:out,returnGeometry:!!off,...(off?{maxAllowableOffset:off,geometryPrecision:1}:{resultRecordCount:5})});
+const meets=(f,b)=>{const s=L.CRS.EPSG3857.unproject(L.point(b[0],b[1])),n=L.CRS.EPSG3857.unproject(L.point(b[2],b[3])),q=f.box;return s.lng<q[2]&&n.lng>q[0]&&s.lat<q[3]&&n.lat>q[1]};
+async function askMap(u){const a=await fetch(u,{signal:AbortSignal.timeout?.(25000)});if(!a.ok)throw 0;const j=await a.json();if(j.error)throw 0;return j}
+const mapPic=u=>new Promise((y,n)=>{const i=new Image;i.crossOrigin='anonymous';i.onload=()=>y(i);i.onerror=n;i.src=u});
+function layOf(k){
+  const s=LAYS[k],G=L.GridLayer.extend({createTile(c,done1){
+    const e=document.createElement('canvas'),S=512,w=2*HALF/2**c.z,b=[-HALF+c.x*w,HALF-(c.y+1)*w,-HALF+(c.x+1)*w,HALF-c.y*w];e.width=e.height=S;const x=e.getContext('2d');
+    Promise.allSettled(s.from.filter(f=>meets(f,b)).map(async f=>{
+      if(!f.arc){const m=await mapPic(wms(f,{request:'GetMap',width:S,height:S,format:'image/png',transparent:'TRUE'},b));for(const [i,j] of s.own?[[-4,0],[4,0],[0,-4],[0,4],[-3,-3],[3,-3],[-3,3],[3,3],[0,0]]:[[0,0]])x.drawImage(m,i,j,S,S);return}
+      const j=await askMap(nhle(b,w/S,'ListEntry'));x.lineWidth=5;x.lineJoin='round';for(const q of j.features||[]){x.beginPath();for(const r of q.geometry?.rings||[]){r.forEach((p,i)=>x[i?'lineTo':'moveTo']((p[0]-b[0])/w*S,(b[3]-p[1])/w*S));x.closePath()}x.fill('evenodd');x.stroke()}if(j.exceededTransferLimit)throw 0;
+    })).then(r=>{if(!s.own){x.globalCompositeOperation='source-in';x.fillStyle=s.c;x.fillRect(0,0,S,S)}if(r.some(q=>q.status==='rejected')){g.bad=true;geoHint()}done1(null,e)});
+    return e;
+  }}),g=new G({minZoom:GEOZ,maxNativeZoom:17,maxZoom:20,opacity:s.o,zIndex:6+Object.keys(LAYS).indexOf(k),attribution:'Layers: official sources, listed under Layers'});
+  g.on('loading',()=>{g.bad=false;geoHint()});return g;
+}
+function setLays(){if(!map)return;if(laidOn!==map){laid={};laidOn=map}const on=laysOn();for(const k in laid)if(!on.includes(k)){laid[k].remove();delete laid[k]}for(const k of on)laid[k]??=layOf(k).addTo(map);geoHint()}
+const layRow=k=>`<label class="lay"><input type="checkbox" data-lay="${k}" ${laysOn().includes(k)?'checked':''}><span><b><i style="color:${LAYS[k].c}" aria-hidden="true">${LAYS[k].mark}</i> ${LAYS[k].n}</b><small>${LAYS[k].about}</small></span></label>`;
+function askLays(){
+  const c=map.getCenter().wrap(),z=Math.max(10,Math.min(17,Math.round(map.getZoom())));
+  shBox(`<h2 id="sht">Map layers</h2><p class="soft">Tick any you want on top of your map. They need signal.</p><h3>Check before you go</h3>${['mon','sssi','land'].map(layRow).join('')}<p class="soft">These are a guide. Unmarked land can still be off limits, so always get the landowner's permission.</p><h3>Where to look</h3>${['occ','mq'].map(layRow).join('')}<h3>Old maps</h3><p class="soft">See this same place on Victorian maps. It opens the National Library of Scotland's website.</p><div class="row"><a class="btn" href="https://maps.nls.uk/geo/explore/#zoom=${z}&lat=${c.lat.toFixed(5)}&lon=${c.lng.toFixed(5)}&layers=6&b=1" target="_blank" rel="noopener">Open old maps here</a></div><div class="row" style="margin-top:18px"><button class="main" data-a="unsend">Done</button></div><p class="soft" style="margin-top:18px;font-size:13.5px">Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a> from Historic England, Historic Environment Scotland, Cadw, Natural England, NatureScot, Natural Resources Wales and the Environment Agency. Contains British Geological Survey materials &copy; UKRI ${new Date().getFullYear()}. Contains Ordnance Survey data &copy; Crown copyright and database right ${new Date().getFullYear()}.</p>`);
+}
+document.addEventListener('change',e=>{const k=e.target.dataset?.lay;if(!k)return;store.set('lays',Object.keys(LAYS).filter(x=>x===k?e.target.checked:laysOn().includes(x)));setLays()});
+async function whatHere(ll){
+  const q=L.CRS.EPSG3857.project(ll),px=2*HALF/2**map.getZoom()/256;let bad=false;
+  const got=await Promise.all(laysOn().map(async k=>{
+    const s=LAYS[k],d=px*(s.own?150:50),b=[q.x-d,q.y-d,q.x+d,q.y+d],e=px*5,all=(await Promise.all(s.from.filter(f=>meets(f,b)).map(async f=>{
+      try{const j=await askMap(f.arc?nhle([q.x-e,q.y-e,q.x+e,q.y+e],0,'Name,ListEntry,hyperlink'):wms(f,{request:'GetFeatureInfo',query_layers:f.l,width:101,height:101,i:50,j:50,info_format:f.f,feature_count:5},b));return(j.features||[]).map(x=>x.attributes||x.properties||{})}catch{bad=true;return[]}
+    }))).flat(),seen=new Set;
+    return all.map(x=>s.say(x).map(v=>/^null$/i.test(v??'')?'':String(v??'').trim())).filter(([n])=>!seen.has(n)&&seen.add(n)).slice(0,4).map(([n,t,u])=>`<h3><i style="color:${s.c}" aria-hidden="true">${s.mark}</i> ${esc(n||s.n)}</h3>${t?`<p>${esc(t)}</p>`:''}${/^https:\/\/(historicengland\.org\.uk|portal\.historicenvironment\.scot)\//.test(u||'')?`<p><a href="${esc(u)}" target="_blank" rel="noopener">Official record</a></p>`:''}`).join('');
+  }));
+  return got.join('')+(bad?"<p>Some layers didn't answer, so something may be missing. Check your signal and tap again.</p>":got.some(Boolean)?'':'<p>Nothing from your layers is marked here. You still need the landowner\'s permission.</p>');
+}
+const geoHint=()=>{
+  const e=$('gh');if(!e||!map)return;const b=store.get('base'),g=GEO[b],l=laysOn(),far=map.getZoom()<GEOZ,n=$('lyn');e.hidden=!(g||b==='scan'||l.length);if(n)n.textContent=l.length?` (${l.length})`:'';if(e.hidden)return;
+  const h=far?`Zoom in to see the ${l.length?'layers':g?'geology':'laser scan'}`:l.map(k=>`<span><i style="color:${LAYS[k].c}" aria-hidden="true">${LAYS[k].mark}</i>&nbsp;${LAYS[k].k}${laid[k]?.bad?" (some didn't load)":''}</span>`).join('')+(l.length?'<span class="tap">Tap for details</span>':g?'Tap for rock type':'Laser scan, England only');if(e.innerHTML!==h)e.innerHTML=h;
+};
 async function whatRock(e){
-  const k=store.get('base');if(!GEO[k]||map.getZoom()<GEOZ)return;
-  const M=map,pop=L.popup({maxWidth:270,minWidth:220}).setLatLng(e.latlng).setContent('<p>Asking the British Geological Survey…</p>').openOn(M),q=L.CRS.EPSG3857.project(e.latlng),d=40;let h;
-  try{
+  const k=store.get('base'),G=GEO[k],any=laysOn().length;if(!G&&!any||map.getZoom()<GEOZ)return;
+  const M=map,pop=L.popup({maxWidth:270,minWidth:220,maxHeight:300}).setLatLng(e.latlng).setContent('<p>Looking this up…</p>').openOn(M),q=L.CRS.EPSG3857.project(e.latlng),d=40,more=any?whatHere(e.latlng):'';let h='';
+  if(G)try{
     const a=await fetch(ask4({request:'GetFeatureInfo',layers:GEO[k],query_layers:GEO[k],width:101,height:101,i:50,j:50,info_format:'application/geo+json',feature_count:3},[q.x-d,q.y-d,q.x+d,q.y+d]),{signal:AbortSignal.timeout?.(15000)});if(!a.ok)throw 0;
     const say=v=>{v=String(v??'').trim();return/^(|not (defined|applicable)|no parent|null)$/i.test(v)?'':v},f=(await a.json()).features||[];
     h=f.map(({properties:x})=>{const old=[...new Set([say(x.MAX_PERIOD),say(x.MIN_PERIOD)].filter(Boolean))].join(' to '),web=say(x.LEX_WEB);return`<h3>${esc(say(x.LEX_D)||say(x.LEX_RCS_D)||'Unnamed')}</h3><p>${esc(say(x.RCS_D))}</p>${old?`<p>Age: ${esc(old)}</p>`:''}${say(x.SETTING_D)?`<p>Setting: ${esc(say(x.SETTING_D))}</p>`:''}${/^https:\/\/webapps\.bgs\.ac\.uk\//.test(web)?`<p><a href="${esc(web)}" target="_blank" rel="noopener">More from the BGS</a></p>`:''}`}).join('')||(k==='drift'?'<h3>No superficial deposits mapped here</h3><p>Switch to Bedrock geology to see the rock beneath.</p>':'<h3>No bedrock mapped here</h3><p>This map covers Great Britain.</p>');
   }catch{h="<p>The geology didn't load. Check your signal and tap again.</p>"}
-  if(map===M&&M.hasLayer(pop))pop.setContent(h);
+  h=await more+h;if(map===M&&M.hasLayer(pop))pop.setContent(h);
 }
 function sheet(k){
   let o=null;
   if(k==='sat')o=L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',{maxNativeZoom:14,maxZoom:20,attribution:'<a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'});
   if(k==='topo')o=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxNativeZoom:17,maxZoom:20,attribution:'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM. Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>)'});
   if(GEO[k])return L.layerGroup([sheet('osm'),rocks(k)]);
+  if(k==='scan'){const g=L.tileLayer('',{minZoom:GEOZ,maxNativeZoom:17,maxZoom:20,opacity:.85,zIndex:5,attribution:'Laser scan: Environment Agency ('+OGL+')'}),f={u:EA+'lidar-composite-digital-terrain-model-dtm-1m/wms?',l:'Lidar_Composite_Hillshade_DTM_1m'};g.getTileUrl=c=>{const w=2*HALF/2**g._getZoomForUrl();return wms(f,{request:'GetMap',width:512,height:512,format:'image/png',transparent:'TRUE'},[-HALF+c.x*w,HALF-(c.y+1)*w,-HALF+(c.x+1)*w,HALF-c.y*w])};return L.layerGroup([sheet('osm'),g])}
   if(k==='osm')o=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:20,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
   if(k==='sat')o.on('tileerror',e=>{if(e.coords.z===14&&navigator.onLine&&o.options.maxNativeZoom===14){o.options.maxNativeZoom=13;setTimeout(()=>o._map&&o.redraw())}});
   return o;
 }
-function backdrop(){if(!map)return;geoHint();over?.remove();over=sheet(store.get('base'))?.addTo(map)||null}
+function backdrop(){if(!map)return;geoHint();over?.remove();over=sheet(store.get('base'))?.addTo(map)||null;setLays()}
 function live(){
   const M=map;let dot,ring;unlive?.();
   unlive=gps((p,e)=>{
@@ -837,7 +892,7 @@ function canvasBase(){
 async function mapView(){
   const opts=()=>`<option value="">All trips</option>`+trips.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
   if($('gmap')){const o=opts();if($('mt').dataset.o!==o){$('mt').innerHTML=o;$('mt').dataset.o=o;$('mt').value=mt}return pins()}
-  const o=opts();view.innerHTML=`<div class="mapv"><header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>Finds map</h1><p id="mn" role="status">Loading the map…</p></div></header><div class="wrap row filters"><select id="mt" aria-label="Which trip">${o}</select><select id="mb" aria-label="Map background"><option value="">Simple map</option><option value="topo">Contours</option><option value="sat">Satellite</option><option value="osm">Streets and tracks</option><option value="rock">Bedrock geology (solid)</option><option value="drift">Superficial geology</option></select><label><input type="checkbox" id="mp" ${mp?'checked':''}>Photos</label><label><input type="checkbox" id="me" ${mh?'checked':''}>Other spots</label></div><p id="msg" class="wrap" role="status">${esc(note)}</p><div class="mapbox"><div id="gmap" aria-label="Interactive map of your finds"></div><p id="gh" role="status" hidden></p><div class="mapgo"><button data-a="me">Where am I</button><button data-a="fit">Show all spots</button></div></div></div>`;
+  const o=opts();view.innerHTML=`<div class="mapv"><header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>Finds map</h1><p id="mn" role="status">Loading the map…</p></div></header><div class="wrap row filters"><select id="mt" aria-label="Which trip">${o}</select><select id="mb" aria-label="Map background"><option value="">Simple map</option><option value="topo">Contours</option><option value="sat">Satellite</option><option value="osm">Streets and tracks</option><option value="rock">Bedrock geology (solid)</option><option value="drift">Superficial geology</option><option value="scan">Laser ground scan (England)</option></select><label><input type="checkbox" id="mp" ${mp?'checked':''}>Photos</label><label><input type="checkbox" id="me" ${mh?'checked':''}>Other spots</label></div><p id="msg" class="wrap" role="status">${esc(note)}</p><div class="mapbox"><div id="gmap" aria-label="Interactive map of your finds"></div><p id="gh" role="status" hidden></p><button id="ly" data-a="lays">Layers<span id="lyn"></span></button><div class="mapgo"><button data-a="me">Where am I</button><button data-a="fit">Show all spots</button></div></div></div>`;
   $('mt').dataset.o=o;$('mt').value=mt;const box=$('gmap');
   try{await loadLibs()}catch{if($('mn'))$('mn').textContent="The map didn't load. Go back and open it again.";return}
   if($('gmap')!==box||map)return;
@@ -856,7 +911,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>map?.re
 let picker=null;
 async function findOnMap(id){
   stopHere?.();const F=form,inp=$(id?'l-'+id:'f-pos'),out=$(id?'g-'+id:'gs'),box=$('pk');if(!F||!inp)return;grab();
-  box.innerHTML=`<div class="bar2"><h2 id="pkt">Find the spot on the map</h2><div class="row"><select id="pkb" aria-label="Map background"><option value="topo">Contours (needs signal)</option><option value="osm">Streets and tracks (needs signal)</option><option value="sat">Satellite (needs signal)</option><option value="rock">Bedrock geology (solid) (needs signal)</option><option value="drift">Superficial geology (needs signal)</option><option value="">Simple map (works offline)</option></select><button data-a="pickme">Where am I</button></div></div><div class="pkwrap"><div id="pkm" aria-label="Map. Move it until the pin is on your spot."></div><svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 50C12 36 6 29 6 20a16 16 0 0 1 32 0c0 9-6 16-16 30Z" fill="#3f5f28" stroke="#fff" stroke-width="3"/><circle cx="22" cy="20" r="6" fill="#fff"/></svg></div><div class="bar2"><p id="pks" role="status">Loading the map…</p><div class="two2"><button class="main" data-a="usepick" disabled>Use this spot</button><button data-a="unpick">Cancel</button></div></div>`;
+  box.innerHTML=`<div class="bar2"><h2 id="pkt">Find the spot on the map</h2><div class="row"><select id="pkb" aria-label="Map background"><option value="topo">Contours (needs signal)</option><option value="osm">Streets and tracks (needs signal)</option><option value="sat">Satellite (needs signal)</option><option value="rock">Bedrock geology (solid) (needs signal)</option><option value="drift">Superficial geology (needs signal)</option><option value="scan">Laser ground scan, England (needs signal)</option><option value="">Simple map (works offline)</option></select><button data-a="pickme">Where am I</button></div></div><div class="pkwrap"><div id="pkm" aria-label="Map. Move it until the pin is on your spot."></div><svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 50C12 36 6 29 6 20a16 16 0 0 1 32 0c0 9-6 16-16 30Z" fill="#3f5f28" stroke="#fff" stroke-width="3"/><circle cx="22" cy="20" r="6" fill="#fff"/></svg></div><div class="bar2"><p id="pks" role="status">Loading the map…</p><div class="two2"><button class="main" data-a="usepick" disabled>Use this spot</button><button data-a="unpick">Cancel</button></div></div>`;
   box.showModal();const el=$('pkm');
   try{await loadLibs()}catch{if(el.isConnected)$('pks').textContent="The map didn't load. Check your signal and try again.";return}
   if(!el.isConnected||!box.open||form!==F)return;
@@ -1219,7 +1274,7 @@ async function csv(){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;if(b.tagName==='A')e.preventDefault();const id=b.dataset.id,t=cur();if(b.closest('#menu'))$('menu').close();
-  ({...groupActs(b,id),findmap:()=>findOnMap(id),usepick:()=>picker?.use(),unpick:()=>$('pk').close(),menu:()=>$('menu').showModal(),unmenu(){},unwalk:()=>dropWalk(b,id),back:()=>go('back'),open:()=>go('t-'+id),cal(){calM=today().slice(0,7);calD='';go('calendar')},day(){calD=calD===id?'':id;render()},month(){calM=shiftM(calM,+id);calD='';render()},jump(){calM=id;calD='';render()},
+  ({...groupActs(b,id),lays:askLays,findmap:()=>findOnMap(id),usepick:()=>picker?.use(),unpick:()=>$('pk').close(),menu:()=>$('menu').showModal(),unmenu(){},unwalk:()=>dropWalk(b,id),back:()=>go('back'),open:()=>go('t-'+id),cal(){calM=today().slice(0,7);calD='';go('calendar')},day(){calD=calD===id?'':id;render()},month(){calM=shiftM(calM,+id);calD='';render()},jump(){calM=id;calD='';render()},
     tripon(){const s=store.get('draft-trip-')||{};open({kind:'trip',...s,v:{...s.v,start:id,end:''}})},map(){mt=id||'';fitted=false;go('map')},fit(){fit()},home:()=>go(''),unit(){unit=unit==='g'?'oz':'g';store.set('unit',unit);render()},csv,
     contacts:()=>go('contacts'),asksend:()=>askSend(id),sendthis:()=>askSend(id,true),picktrip:()=>pickTrip(id),makesend:()=>makeSend(b,id),send:()=>sendIt(b),unsend:()=>$('sh').close(),askfriend:()=>askFriend(),keepfriend:()=>keepFriend(b),kind(){kf=id;render()},likes(){cf=id;render()},newperson(){open({kind:'contact',...store.get('draft-contact-')})},editperson(){const c=people.find(x=>x.id===id);if(c)open({kind:'contact',id,made:c.made,v:{...c,likes:likes(c)}})},
     newtrip(){open({kind:'trip',...store.get('draft-trip-')})},
