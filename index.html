@@ -202,6 +202,18 @@ function riverArt(W){
   o+=`<path fill="var(--bank2)" d="M${W*.55} 113C${W*.66} 126 ${W*.24} 138 ${W*.2} 162S${x0-16} 214 ${x0-26} ${G+2}H${x1+20}C${x1-4} 214 ${W*.36} 188 ${W*.4} 166S${W*.68} 132 ${W*.57} 113Z"/>`
    +`<path fill="var(--water)" d="M${W*.555} 113C${W*.65} 126 ${W*.27} 138 ${W*.23} 162S${x0+4} 214 ${x0} ${G+2}H${x1}C${x1-20} 214 ${W*.33} 188 ${W*.37} 166S${W*.665} 132 ${W*.565} 113Z"/>`;
   for(const [x,y,w] of [[.42,137,.09],[.27,160,.07],[.2,182,.11],[.29,196,.06],[.13,210,.1],[.27,222,.12],[.11,236,.13],[.35,240,.07]])o+=`<path d="M${W*x} ${y}q${W*w/4}-4 ${W*w/2} 0t${W*w/2} 0" fill="none" stroke="var(--water2)" stroke-width="2.5" stroke-linecap="round"/>`;
+  // Metal detectorist, far off on the left bank
+  o+=`<g transform="translate(${W*.1} 163) scale(.3)"><ellipse cx="8" cy="1" rx="38" ry="5" fill="#22300f" opacity=".4"/><ellipse cx="86" cy="1" rx="22" ry="4" fill="#22300f" opacity=".3"/>
+<path d="M-3-58L-13-32-22-5" fill="none" stroke="#33302c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M-26-2H-12" stroke="#3c2415" stroke-width="9" stroke-linecap="round"/>
+<path d="M3-58L15-32 13-5" fill="none" stroke="#4b463f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M11-2H26" stroke="#5d3720" stroke-width="9" stroke-linecap="round"/>
+<path d="M-24-98C-31-90-31-70-25-62L-12-62-10-100Z" fill="#6d6a3a"/>
+<path d="M-12-102C-4-110 12-108 15-98 19-82 17-66 16-52 6-47-8-47-15-52-17-70-18-90-12-102Z" fill="#b4532c"/><path d="M-12-102C-8-105-4-107 0-107-6-90-6-68-3-48.500-8-49-12-50-15-52-17-70-18-90-12-102Z" fill="#8c3c1d"/>
+<path d="M2-108L12-106 12-114 3-116Z" fill="#c98a63"/><circle cx="9" cy="-121" r="12" fill="#e0a27c"/>
+<path d="M-4-124C-4-137 18-139 21-126L31-123C30-120 26-120 21-121L-4-121Z" fill="#24364f"/><circle cx="17" cy="-119" r="1.600" fill="#2a130c"/>
+<path d="M3-119C1-128 3-133 7-135.500" fill="none" stroke="#1d1a18" stroke-width="3.500" stroke-linecap="round"/><rect x="-1" y="-125" width="9" height="13" rx="4" fill="#1d1a18"/>
+<path d="M4-73L34-64 80-8" fill="none" stroke="#2f3438" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="25" y="-79" width="16" height="11" rx="3" fill="#2f3438" transform="rotate(16 33 -73)"/><path d="M29-76l9 2.600" stroke="#a9dbe6" stroke-width="3"/>
+<ellipse cx="86" cy="-5" rx="21" ry="6" fill="#2f3438"/><ellipse cx="86" cy="-6" rx="12" ry="3" fill="#6c757b"/>
+<path d="M0-94L4-74 27-65" fill="none" stroke="#8c3c1d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M2-94L6-75 25-67" fill="none" stroke="#b4532c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="-65" r="5.500" fill="#e0a27c"/></g>`;
   for(const [x,y,q] of [[.03,238,11],[.07,226,7],[.62,240,8],[.86,232,12],[.89,238,8]])o+=`<g transform="translate(${W*x} ${y})"><ellipse rx="${q*1.5}" ry="${q}" fill="#8b7468"/><path d="M${-q*1.2} ${-q*.3}Q${-q*.4} ${-q*1.1} ${q*.7} ${-q*.7} 0 ${-q*.7} ${-q*1.2} ${-q*.3}Z" fill="#c9b5a6"/></g>`;
   o+=`<rect y="${G-1}" width="${W}" height="${H}" fill="#5a7a30"/>`;
   o+=`<path fill="var(--water)" d="M${x0} ${G-2}H${x1}C${x1-26} ${G+16} ${x0+34} ${G+18} ${x0} ${G-2}Z"/>`;
