@@ -71,6 +71,6 @@ async function hear(id,tell){
     w.onerror=()=>{end();no(fail('other'))};w.postMessage(a,[a.buffer]);
   });
 }
-window.vault={backup,restore,handOver,canRecord,record,hear:window.Worker&&window.WebAssembly&&window.OfflineAudioContext?hear:null,heard:heard1};
+window.vault={photo:async id=>{const b=await run('blobs','readonly',s=>s.get(id));if(!b)throw Error('gone');return new Blob([b.buf],{type:b.type})},backup,restore,handOver,canRecord,record,hear:window.Worker&&window.WebAssembly&&window.OfflineAudioContext?hear:null,heard:heard1};
 window.claude={use:async n=>({db,assets,downloads,dictation}[n]||null)};
 }

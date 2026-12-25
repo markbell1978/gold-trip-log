@@ -117,12 +117,14 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 .tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles button{grid-column:span 2}.tiles.five button:nth-child(n+4){grid-column:span 3}
 .people{list-style:none;margin:16px 0 0;padding:0 0 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;align-items:start}.who{border-radius:14px;background:light-dark(#fff7ea,#2a1b11);padding:14px;display:grid;gap:11px}.who .hd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}.av{width:52px;height:52px;border-radius:50%;background:#3f5f28;color:#fff;display:grid;place-items:center;font:700 21px "Zilla Slab",Rockwell,Georgia,serif}.into{display:flex;flex-wrap:wrap;gap:7px}.into span{display:flex;align-items:center;gap:6px;background:#fff;color:#2a130c;border-radius:20px;padding:4px 12px 4px 6px;font-weight:600;font-size:14px}.who p{margin:0}.det{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}.ways4{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:8px}.ways4 .btn{display:grid;justify-items:center;gap:4px;padding:9px 4px;font-size:14px;font-weight:600;background:light-dark(#eef3e2,#2b3520);border:0;border-radius:12px;color:var(--ink);text-decoration:none}.ways4 svg{width:24px;height:24px;color:light-dark(#43692c,#b4d086)}
 .leaflet-popup-content a:not(.btn){color:var(--link)!important}#gh{position:absolute;left:66px;top:10px;z-index:800;margin:0;max-width:calc(100% - 200px);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 11px;font-size:14px;line-height:1.25;font-weight:600;pointer-events:none;box-shadow:0 1px 5px #0004}#gh[hidden]{display:none}
+#sh{width:min(520px,100vw - 20px)}#sh p{margin-block:6px}.pickw{border:0;padding:0;margin:14px 0;display:grid;gap:9px;min-width:0}.pickw legend{padding:0;margin-bottom:8px;font-weight:500}.pickw label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:0;border:2px solid var(--line);border-radius:12px;padding:11px 13px;cursor:pointer}.pickw input,.tick input{width:22px;height:22px;min-height:0;margin:0;accent-color:#3f5f28}.pickw small{display:block;font-size:14px}.pickw label:has(:checked){border-color:light-dark(#3f5f28,#b4d086);background:light-dark(#eef3e2,#2b3520)}.tick{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 12px}.steps{padding-left:22px;margin:14px 0;display:grid;gap:8px}.filebtn{position:relative;display:inline-grid;margin:4px 0 14px;background:var(--gold);border-color:var(--gold);color:#2a130c;cursor:pointer}.filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.filebtn:has(:focus-visible){outline:3px solid var(--link);outline-offset:2px}.gift{display:flex;gap:14px;align-items:center;margin:14px 0;border-radius:14px;background:light-dark(#fff7ea,#2a1b11);padding:14px}.gift svg{flex:none}
+.trips .rep{margin-right:0;padding-inline:13px}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>My Prospecting Journal</h1><p>Opening your logbook…</p></div></div>
 <button id="mnu" data-a="menu" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-<dialog id="pk" aria-labelledby="pkt"></dialog><dialog id="menu" aria-label="Menu"><button data-a="spot" disabled>Save this spot</button><button data-a="newtrip" disabled>Start a trip</button><button data-a="back" data-h="#back">Find my way back</button><button data-a="cal" data-h="#calendar">Calendar</button><button data-a="map" data-h="#map">Finds map</button><button data-a="contacts" data-h="#contacts">Contacts</button><button data-a="home">Home</button><button data-a="unit" id="mu">Show in ounces</button><button data-a="csv" id="mc">Export spreadsheet</button><button data-a="safe" data-h="#backup">Backup</button><button class="shut" data-a="unmenu">Close menu</button></dialog>
+<dialog id="pk" aria-labelledby="pkt"></dialog><dialog id="menu" aria-label="Menu"><button data-a="spot" disabled>Save this spot</button><button data-a="newtrip" disabled>Start a trip</button><button data-a="back" data-h="#back">Find my way back</button><button data-a="cal" data-h="#calendar">Calendar</button><button data-a="map" data-h="#map">Finds map</button><button data-a="contacts" data-h="#contacts">Contacts</button><button data-a="askfriend">Add a friend's trip</button><button data-a="home">Home</button><button data-a="unit" id="mu">Show in ounces</button><button data-a="csv" id="mc">Export spreadsheet</button><button data-a="safe" data-h="#backup">Backup</button><button class="shut" data-a="unmenu">Close menu</button></dialog>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
-<dialog id="gd" aria-label="Guide back to a spot"></dialog><dialog id="pv" aria-label="Photo"></dialog><dialog id="rp" aria-labelledby="rpt"></dialog><dialog id="gm" aria-labelledby="gmt"></dialog>
+<dialog id="gd" aria-label="Guide back to a spot"></dialog><dialog id="pv" aria-label="Photo"></dialog><dialog id="sh" aria-labelledby="sht"></dialog><dialog id="rp" aria-labelledby="rpt"></dialog><dialog id="gm" aria-labelledby="gmt"></dialog>
 <script src="local.js"></script><script src="report.js"></script>
 <script>{
 const $=i=>document.getElementById(i),view=$('view'),dlg=$('dlg');
@@ -184,12 +186,12 @@ const total=(t,l=of(t.id))=>amount(typeOf(t),tally(l));
 const foundAll=(l,a='')=>{const n=tally(l);return KEYS.filter(k=>n[k]>0).map(k=>amount(k,n)+(k==='gold'?a:''))};
 const catOf=f=>isGold(f)?'gold':(f.kind==='Hole'?things(f).map(i=>CAT[i.what]).find(c=>c&&c!=='gold'):CAT[f.kind])||'hole';
 let kf='';
-const usedTypes=()=>KEYS.filter(k=>trips.some(t=>typeOf(t)===k));
+const usedTypes=(l=trips)=>KEYS.filter(k=>l.some(t=>typeOf(t)===k));
 const chips=(act,on,l)=>`<div class="chips" role="group" aria-label="Show">${[['','All'],...l.map(k=>[k,TYPES[k].s])].map(([k,n])=>`<button data-a="${act}" data-id="${k}" aria-pressed="${k===on}">${n}</button>`).join('')}</div>`;
 function sums(){
-  if(!trips.length)return'';const n=tally(finds),tt=usedTypes(),u=KEYS.filter(k=>n[k]>0||tt.includes(k)),best=Math.max(0,...finds.map(f=>num(f.grams)||0));
-  if(u.length>1)return`<div class="tot">${u.map(k=>`<div>${ic(k,38)}<span class="num">${k==='gold'?wt(n.gold):n[k]}</span>${k==='gold'?'gold':n[k]===1?TYPES[k].one:TYPES[k].many}</div>`).join('')}</div>`;
-  const k=u[0];return`<div class="sums"><div><span class="num">${k==='gold'?wt(n.gold):n[k]}</span>${k==='gold'?'found so far':(n[k]===1?TYPES[k].one:TYPES[k].many)+' so far'}</div>${k==='gold'&&best?`<div><span class="num">${wt(best)}</span>best find</div>`:''}<div><span class="num">${trips.length}</span>${trips.length===1?'trip':'trips'}</div></div>`;
+  const own=trips.filter(t=>!fromOf(t)),mine=finds.filter(f=>own.some(t=>t.id===f.trip)),n=tally(mine),tt=usedTypes(own),u=KEYS.filter(k=>n[k]>0||tt.includes(k)),best=!own.length?0:Math.max(0,...mine.map(f=>num(f.grams)||0));
+  if(!own.length)return'';if(u.length>1)return`<div class="tot">${u.map(k=>`<div>${ic(k,38)}<span class="num">${k==='gold'?wt(n.gold):n[k]}</span>${k==='gold'?'gold':n[k]===1?TYPES[k].one:TYPES[k].many}</div>`).join('')}</div>`;
+  const k=u[0];return`<div class="sums"><div><span class="num">${k==='gold'?wt(n.gold):n[k]}</span>${k==='gold'?'found so far':(n[k]===1?TYPES[k].one:TYPES[k].many)+' so far'}</div>${k==='gold'&&best?`<div><span class="num">${wt(best)}</span>best find</div>`:''}<div><span class="num">${own.length}</span>${own.length===1?'trip':'trips'}</div></div>`;
 }
 const typePick=(on,name='type',many)=>`<fieldset class="kinds"><legend>${many?'What are they into? Pick as many as you like.':'What are you looking for?'}</legend>${KEYS.map(k=>`<label><input type="${many?'checkbox':'radio'}" name="${name}" value="${k}" ${on.includes(k)?'checked':''}>${ic(k,50)}${TYPES[k].n}</label>`).join('')}</fieldset>`;
 const wayUI=(k,v)=>{const w=TYPES[k].ways;return`<label>${TYPES[k].way}<select id="f-way" data-k="way">${[...w,...(v&&!w.includes(v)?[v]:[])].map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`};
@@ -204,6 +206,90 @@ function findEx(){
 }
 const fill=b=>b.querySelectorAll('[data-k]').forEach(e=>{if(form.v[e.dataset.k]!=null)e.value=form.v[e.dataset.k]});
 const freshEx=()=>{const b=$('ex');if(b){b.innerHTML=findEx();fill(b)}};
+// ---- Send a trip to a friend ----
+// Sends one trip to another person as a file, and adds a trip that someone has sent.
+// The file is made and read on the phone. Nothing goes to a server.
+(()=>{
+const SENT='PROSPECTING-TRIP-1 ';
+let parcel=null,arrived=null;
+const fromOf=t=>typeof t?.from==='string'&&t.from?t.from:'';
+const nearOf=x=>{const o=osRef(x.lat,x.lng);if(!o)return x.lat.toFixed(2)+', '+x.lng.toFixed(2);const p=o.split(' ');return`OS ${p[0]} ${p[1].slice(0,2)} ${p[2].slice(0,2)}`};
+const toB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+// Drawing the photo again drops everything hidden in the file, such as where it was taken
+async function cleanPhoto(b){
+  const m=await createImageBitmap(b),k=Math.min(1,1280/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.width*k));c.height=Math.max(1,Math.round(m.height*k));c.getContext('2d').drawImage(m,0,0,c.width,c.height);m.close?.();
+  const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));if(!o)throw Error('photo');return o;
+}
+const shBox=h=>{const b=$('sh');b.innerHTML=h;b.scrollTop=0;if(!b.open)b.showModal()};
+function askSend(id){
+  const t=trips.find(t=>t.id===id);if(!t||fromOf(t))return;parcel=null;
+  const w=(k,a,b,on)=>`<label><input type="radio" name="shw" value="${k}" ${on?'checked':''}><span><b>${a}</b><small>${b}</small></span></label>`,n=[...new Set([...shotsOf(id).map(p=>p.photo),...of(id).flatMap(f=>f.photos||[]).filter(okId)])].length;
+  shBox(`<h2 id="sht">Send to a friend</h2><p class="soft">${esc(t.name)}</p><fieldset class="pickw"><legend>How much should they see?</legend>${w('rough','Rough area only','Each spot shows as a 1 km square.',true)}${w('exact','Exact spots','They can be guided to every spot, your parking and your walk.')}${w('none','No locations','Leaves out every spot and grid reference.')}</fieldset>${n?`<label class="tick"><input type="checkbox" id="shp" checked>Include ${n} ${n===1?'photo':'photos'}</label>`:''}<label>Your name, so they know who it's from<input id="shn" maxlength="40" autocomplete="off" value="${esc(store.get('me')||'')}"></label><p class="soft" style="margin:12px 0">The trip name, area, notes and voice note text go as they are, so check them for anything that gives a spot away. Your recordings, what you spent, who came and your contacts are never sent.</p><p class="err" id="she" role="alert"></p><div class="row"><button class="main" data-a="makesend" data-id="${esc(id)}">Get it ready</button><button data-a="unsend">Cancel</button></div>`);
+}
+async function makeSend(b,id){
+  const t=trips.find(t=>t.id===id),how=$('sh').querySelector('[name=shw]:checked')?.value||'rough',me=$('shn').value.trim(),pics=!!$('shp')?.checked;if(!t)return;
+  if(!me){$('she').textContent='Add your name first.';return $('shn').focus()}
+  store.set('me',me);b.disabled=true;$('she').textContent='';b.textContent='Getting it ready…';
+  try{
+    const at=x=>!hasPos(x)||how==='none'?{}:how==='rough'?{near:nearOf(x)}:{lat:x.lat,lng:x.lng,alt:x.alt??null,dir:x.dir??null,acc:x.acc??null},photos={};let lost=0;
+    const pic=async p=>{if(!pics||!okId(p))return null;if(photos[p])return p;try{photos[p]=await toB64(await cleanPhoto(await vault.photo(p)));return p}catch{lost++;return null}};
+    const all=async l=>{const o=[];for(const p of l||[]){const q=await pic(p);if(q)o.push(q)}return o};
+    const slot=async x=>x&&how==='exact'&&hasPos(x)?{...at(x),note:x.note||'',photo:await pic(x.photo)}:null;
+    const o={from:me,how,src:t.id,at:today(),trip:{name:t.name,type:typeOf(t),area:t.area,start:t.start,end:t.end,way:t.way,hours:t.hours,notes:t.notes,same:t.same??null,park:await slot(t.park),camp:await slot(t.camp),walks:how==='exact'?walksOf(t):[]},finds:[],shots:[],says:[]};
+    for(const f of of(id))o.finds.push({kind:f.kind,hole:f.hole,dug:f.dug,ground:f.ground,gold:f.gold,items:things(f),grams:f.grams,depth:f.depth,date:f.date,time:f.time,note:f.note,again:f.again,...exKeep(f),...at(f),photos:await all(f.photos)});
+    if(pics)for(const p of shotsOf(id)){const q=await pic(p.photo);if(q)o.shots.push({photo:q,date:p.date,time:p.time,note:p.note,...at(p)})}
+    for(const n of talksOf(id))if(n.text)o.says.push({date:n.date,time:n.time,text:n.text});
+    o.photos=photos;if(!$('sh').open)return;
+    const words=`This is a trip from My Prospecting Journal, sent by ${me.replace(/\s+/g,' ')}.\r\nTo open it: save this file on your phone. Then open the app, tap the menu and choose "Add a friend's trip".\r\nTo get the app: ${location.origin+location.pathname}\r\n\r\n`;
+    parcel={blob:new Blob([words+SENT+JSON.stringify(o)],{type:'text/plain'}),name:((t.name||'Trip').replace(/[^\p{L}\p{N} -]/gu,'').trim().slice(0,60)||'Trip')+' trip.txt'};
+    const mb=parcel.blob.size/1048576,k=Object.keys(photos).length;
+    shBox(`<h2 id="sht">Ready to send</h2><p>${esc(t.name)}: ${how==='exact'?'<b>shows your exact spots</b>':how==='rough'?'rough areas only':'no locations'}${k?`, with ${k} ${k===1?'photo':'photos'}`:''}. The file is ${mb<.1?'under 0.1':mb.toFixed(1)} MB.</p>${lost?`<p class="soft">${lost} ${lost===1?"photo couldn't":"photos couldn't"} be read, so ${lost===1?"it's":"they're"} left out.</p>`:''}<p class="soft" style="margin:10px 0">Send it by WhatsApp, email or AirDrop. Your friend saves the file, then opens the menu in their app and taps <b>Add a friend's trip</b>. Once it's sent, you can't take it back.</p><p class="err" id="she" role="alert"></p><div class="row"><button class="main" data-a="send">Send it</button><button data-a="asksend" data-id="${esc(id)}">Change</button><button data-a="unsend">Close</button></div>`);
+  }catch{b.disabled=false;b.textContent='Get it ready';$('she').textContent="That didn't work. Your phone may be short of space."}
+}
+async function sendIt(b){if(!parcel)return;b.disabled=true;try{await vault.handOver(parcel.name,parcel.blob)}catch(e){if(e?.name!=='AbortError'&&$('she'))$('she').textContent="That didn't send. Try again."}b.disabled=false}
+function askFriend(){
+  arrived=null;shBox(`<h2 id="sht">Add a friend's trip</h2><ol class="steps"><li>In WhatsApp or your email, open the file they sent.</li><li>Tap the share button, then <b>Save to Files</b>.</li><li>Come back here and choose that file.</li></ol><label class="btn main filebtn">Choose the file<input type="file" id="shf"></label><p class="err" id="she" role="alert"></p><div class="row"><button data-a="unsend">Cancel</button></div>`);
+}
+// The file comes from someone else, so every value is checked and anything unexpected is dropped
+const txt=(v,n)=>typeof v==='string'?v.slice(0,n):'',nbr=(v,a=0,b=1e7)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=b?v:null,date=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'',clock=v=>/^\d\d:\d\d(:\d\d)?$/.test(v)?v:'',arr=(v,n)=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object').slice(0,n):[];
+function readTrip(s){
+  const i=s.indexOf(SENT);if(i<0)throw Error('file');const o=JSON.parse(s.slice(i+SENT.length)),t=o?.trip;if(!t||typeof t!=='object')throw Error('file');
+  const pos=x=>{const a=nbr(x.lat,-90,90),b=nbr(x.lng,-180,180);return a!=null&&b!=null?{lat:a,lng:b,alt:nbr(x.alt,-500,9000),dir:nbr(x.dir,0,360),acc:nbr(x.acc)}:{lat:null,lng:null,alt:null,dir:null,acc:null,...(x.near?{near:txt(x.near,40)}:{})}};
+  const photos={};for(const [k,v] of Object.entries(o.photos&&typeof o.photos==='object'?o.photos:{}).slice(0,300))if(okId(k)&&typeof v==='string'&&v.length<8e6&&/^[A-Za-z0-9+/]+=*$/.test(v))photos[k]=v;
+  const pic=p=>typeof p==='string'&&Object.hasOwn(photos,p)?p:null,pics=l=>(Array.isArray(l)?l:[]).map(pic).filter(Boolean).slice(0,60);
+  const ex=x=>{const e={};for(const k of ['exact','metal','age','signal','rock','where','colour','host'])if(x[k])e[k]=typeof x[k]==='number'?String(x[k]):txt(x[k],120);for(const k of ['many','size','mass'])if(nbr(x[k])!=null)e[k]=x[k];return e};
+  const slot=x=>{if(!x||typeof x!=='object')return null;const p=pos(x);return p.lat==null?null:{...p,note:txt(x.note,5000),photo:pic(x.photo)}};
+  const walks=arr(t.walks,30).map(w=>({id:newId(),name:txt(w.name,120),date:date(w.date),m:nbr(w.m)||0,secs:nbr(w.secs)||0,up:nbr(w.up)||0,line:(Array.isArray(w.line)?w.line:[]).filter(l=>typeof l==='string'&&l.length<2e5&&/^[\x3f-\x7e]*$/.test(l)).slice(0,60)})).filter(w=>w.line.length);
+  const park=slot(t.park),camp=slot(t.camp),start=date(t.start);
+  return{photos,how:['exact','rough','none'].includes(o.how)?o.how:'none',trip:{name:txt(t.name,80).trim()||'Trip',type:Object.hasOwn(TYPES,t.type)?t.type:'gold',area:txt(t.area,100),start:start||date(o.at)||today(),end:date(t.end),way:txt(t.way,60),hours:nbr(t.hours),cost:null,people:'',notes:txt(t.notes,5000),from:txt(o.from,40).trim()||'A friend',src:txt(o.src,40),...(park||camp?{park,same:typeof t.same==='boolean'?t.same:null,camp}:{}),...(walks.length?{walks}:{})},
+    finds:arr(o.finds,2000).map(f=>{const d={kind:txt(f.kind,60)||'Just a spot',grams:nbr(f.grams),depth:nbr(f.depth),date:date(f.date),time:clock(f.time),note:txt(f.note,5000),again:f.again===true,photos:pics(f.photos),...ex(f),...pos(f)};if(f.kind==='Hole')Object.assign(d,{hole:txt(String(f.hole??''),20),dug:nbr(f.dug),ground:txt(f.ground,200),gold:f.gold===true,items:arr(f.items,100).map(i=>({what:txt(i.what,60)||'Nothing',grams:nbr(i.grams),depth:nbr(i.depth),note:txt(i.note,300),...ex(i)}))});return d}),
+    shots:arr(o.shots,300).map(p=>({photo:pic(p.photo),date:date(p.date)||start,time:clock(p.time),note:txt(p.note,5000),own:null,...pos(p)})).filter(p=>p.photo),says:arr(o.says,500).map(n=>({date:date(n.date)||start,time:clock(n.time),text:txt(n.text,20000)})).filter(n=>n.text)};
+}
+async function openFriend(file){
+  $('she').textContent='Opening…';
+  try{
+    if(file.size>2e8)throw 0;const r=arrived=readTrip(await file.text()),t=r.trip,k=Object.keys(r.photos).length,had=trips.some(x=>x.src&&x.src===t.src),own=trips.some(x=>x.id===t.src);
+    shBox(`<h2 id="sht">Add this trip?</h2><div class="gift">${ic(t.type,50)}<div><h3>${esc(t.name)}</h3><p class="soft">${esc(['From '+t.from,t.area,when(t)].filter(Boolean).join(', '))}</p></div></div><p>${esc([foundAll(r.finds,' of gold').join(', '),k?k+(k===1?' photo':' photos'):'',r.how==='exact'?'exact spots':r.how==='rough'?'rough areas only':'no locations'].filter(Boolean).join(', '))}.</p><p class="soft" style="margin:10px 0">${own?'This is one of your own trips. Adding it makes a copy.':had?'You already have this trip. Adding it again makes a second copy.':"It goes in with your trips, marked with their name. It won't count towards your own totals."}</p><p class="err" id="she" role="alert"></p><div class="row"><button class="main" data-a="keepfriend">Add to my journal</button><button data-a="unsend">Cancel</button></div>`);
+  }catch{if($('she'))$('she').textContent="That file isn't a trip from this app. Choose the file your friend sent."}
+}
+async function keepFriend(b){
+  const r=arrived;if(!r||!db)return;b.disabled=true;b.textContent='Adding…';const ids={},done=[],id=newId();
+  try{
+    for(const [k,v] of Object.entries(r.photos)){let c;try{const s=atob(v),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);c=await cleanPhoto(new Blob([u],{type:'image/jpeg'}))}catch{continue}ids[k]=(await assets.upload(c)).id}
+    const p=x=>x?ids[x]||null:null,put=async(c,i,d)=>{done.push(c+'/'+i);await wait(db.doc(c+'/'+i).set(d))},t={...r.trip,made:Date.now()};let n=0;
+    for(const k of ['park','camp'])if(t[k])t[k]={...t[k],photo:p(t[k].photo)};
+    for(const f of r.finds)await put('finds',newId(),{...f,trip:id,photos:f.photos.map(p).filter(Boolean),made:t.made+n++});
+    for(const s of r.shots)if(p(s.photo))await put('photos',newId(),{...s,trip:id,photo:p(s.photo),made:t.made+n++});
+    for(const s of r.says)await put('notes',newId(),{...s,trip:id,clips:[],made:t.made+n++});
+    await put('trips',id,t);if(!trips.some(x=>x.id===id))trips.push({id,...t});arrived=null;$('sh').close();go('t-'+id);
+  }catch{
+    for(const q of done)await db.doc(q).delete().catch(()=>{});for(const q of Object.values(ids))assets.delete(q).catch(()=>{});
+    b.disabled=false;b.textContent='Add to my journal';if($('she'))$('she').textContent="That didn't save. Your phone may be short of space."
+  }
+}
+document.addEventListener('change',e=>{if(e.target.id==='shf'&&e.target.files[0])openFriend(e.target.files[0])});
+Object.assign(window,{fromOf,askSend,makeSend,sendIt,askFriend,keepFriend});
+})();
 // ---- Contacts ----
 let people=[],cf='',cq='';
 const likes=c=>Array.isArray(c.likes)?c.likes.filter(k=>TYPES[k]):[];
@@ -447,7 +533,7 @@ const cover=t=>[...shotsOf(t.id).sort((a,b)=>((a.date||'')+(a.time||'')).localeC
 const SCENE='<svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="var(--sky)" d="M0 0H320V170H0Z"/><path fill="var(--far)" d="M0 84C50 40 90 50 140 78 190 96 230 36 320 66V170H0Z"/><path fill="var(--hill)" d="M0 100C70 78 130 96 180 100 240 100 280 74 320 88V170H0Z"/><path fill="var(--bank)" d="M0 110C90 100 220 112 320 104V170H0Z"/><path fill="var(--water)" d="M182 106C214 116 128 124 122 138 116 152 84 162 70 170H196C186 156 168 148 176 136 188 122 216 116 188 106Z"/><path d="M118 156q10-5 20 0t20 0M140 138q6-4 12 0" fill="none" stroke="var(--water2)" stroke-width="2.5" stroke-linecap="round"/></svg>';
 // The date a new entry starts with: today while the trip is on, otherwise the day of the trip
 const tripDay=id=>{const t=trips.find(t=>t.id===id),n=today();return!t?.start||t.start<=n&&(t.end||t.start)>=n?n:t.start};
-const todays=()=>{const n=today();return trips.filter(t=>t.start<=n&&(t.end||t.start)>=n).sort((a,b)=>(b.made||0)-(a.made||0))[0]};
+const todays=()=>{const n=today();return trips.filter(t=>!fromOf(t)&&t.start<=n&&(t.end||t.start)>=n).sort((a,b)=>(b.made||0)-(a.made||0))[0]};
 // A note or photos added from the home page go to today's trip, or wait under 'new' until one is made on saving
 const homeDraft=k=>{const t=todays(),w=store.get(k+'new'),d=t&&store.get(k+t.id);if(t&&w&&!d){store.set(k+t.id,w);store.set(k+'new',null);return[t.id,w]}return[t?t.id:'new',t?d:w]};
 async function madeTrip(F){if(F.trip!=='new')return F.trip;const id=F.tripId??=newId(),d={name:'Trip on '+day(today()),area:'',start:today(),end:'',type:lastType(),way:lastType()==='gold'?'Scouting':'',hours:null,cost:null,people:'',notes:'',made:Date.now()};await wait(db.doc('trips/'+id).set(d));if(!trips.some(t=>t.id===id))trips.push({id,...d});return id}
@@ -457,7 +543,7 @@ function list(){
   const q=query.toLowerCase();
   const l=trips.filter(t=>(!kf||typeOf(t)===kf)&&(!q||[t.name,t.area,TYPES[typeOf(t)].n,t.way,t.people,t.notes,...of(t.id).map(f=>[f.note,nm(f),f.ground,...things(f).map(i=>i.what+' '+(i.exact||'')+' '+i.note)].join(' ')),...shotsOf(t.id).map(p=>p.note),...talksOf(t.id).map(n=>n.text)].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.start||'').localeCompare(a.start||'')||(b.made||0)-(a.made||0)),mix=usedTypes().length>1;
   return l.map(t=>{const f=of(t.id),g=sum(f),h=holesOf(t.id).length,o=f.length-h,s=shotsOf(t.id),n=s.length+f.reduce((a,x)=>a+(x.photos?.length||0),0),pic=cover(t),words=(t.notes||talksOf(t.id).map(x=>x.text).find(Boolean)||s.map(x=>x.note).find(Boolean)||f.map(x=>x.note).find(Boolean)||'').slice(0,240),many=(k,w,W)=>k?k+' '+(k===1?w:W||w+'s'):'';
-    return`<li><button data-a="open" data-id="${esc(t.id)}">${pic?`<img loading="lazy" src="_blob/${pic}" alt="">`:sceneOf(t)}${mix?`<span class="bdg">${ic(typeOf(t),24)}${TYPES[typeOf(t)].n}</span>`:''}<h3>${esc(t.name)}</h3><span class="soft">${esc([t.area,t.name.includes(day(t.start))&&!(t.end&&t.end!==t.start)?'':when(t)].filter(Boolean).join(', '))}</span>${words?`<p>${esc(words)}</p>`:''}<span class="foot"><span class="soft">${[many(h,'hole'),many(o,'find'),many(n,'photo'),many(talksOf(t.id).length,'note')].filter(Boolean).join(', ')||'Nothing logged yet'}</span><span class="num">${total(t,f)}</span></span></button><button class="rep" data-a="report" data-id="${esc(t.id)}">Trip report</button></li>`}).join('')||`<li class="none soft" style="padding:20px 0">No trips match that search.</li>`;
+    return`<li><button data-a="open" data-id="${esc(t.id)}">${pic?`<img loading="lazy" src="_blob/${pic}" alt="">`:sceneOf(t)}${mix?`<span class="bdg">${ic(typeOf(t),24)}${TYPES[typeOf(t)].n}</span>`:''}<h3>${esc(t.name)}</h3><span class="soft">${esc([fromOf(t)?'From '+fromOf(t):'',t.area,t.name.includes(day(t.start))&&!(t.end&&t.end!==t.start)?'':when(t)].filter(Boolean).join(', '))}</span>${words?`<p>${esc(words)}</p>`:''}<span class="foot"><span class="soft">${[many(h,'hole'),many(o,'find'),many(n,'photo'),many(talksOf(t.id).length,'note')].filter(Boolean).join(', ')||'Nothing logged yet'}</span><span class="num">${total(t,f)}</span></span></button><button class="rep" data-a="report" data-id="${esc(t.id)}">Trip report</button>${fromOf(t)?'':`<button class="rep" data-a="asksend" data-id="${esc(t.id)}">Send to a friend</button>`}</li>`}).join('')||`<li class="none soft" style="padding:20px 0">No trips match that search.</li>`;
 }
 const when=t=>day(t.start)+(t.end&&t.end!==t.start?' to '+day(t.end):'');
 // ---- Calendar ----
@@ -465,8 +551,8 @@ let calM=today().slice(0,7),calD='';
 const shiftM=(m,n)=>{const [y,k]=m.split('-').map(Number),d=new Date(y,k-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const place=t=>t.area||t.name;
 function onDay(d){
-  const f=finds.filter(x=>x.date===d),p=snaps.filter(x=>x.date===d&&okId(x.photo)),n=talks.filter(x=>x.date===d);
-  return{f,p,t:trips.filter(t=>t.start&&t.start<=d&&(t.end||t.start)>=d||f.some(x=>x.trip===t.id)||p.some(x=>x.trip===t.id)||n.some(x=>x.trip===t.id))};
+  const my=x=>!fromOf(trips.find(t=>t.id===x.trip)),f=finds.filter(x=>x.date===d&&my(x)),p=snaps.filter(x=>x.date===d&&my(x)&&okId(x.photo)),n=talks.filter(x=>x.date===d&&my(x));
+  return{f,p,t:trips.filter(t=>!fromOf(t)&&(t.start&&t.start<=d&&(t.end||t.start)>=d||f.some(x=>x.trip===t.id)||p.some(x=>x.trip===t.id)||n.some(x=>x.trip===t.id)))};
 }
 function calView(){
   const keep=document.activeElement?.dataset?.a,kid=document.activeElement?.dataset?.id;
@@ -476,7 +562,7 @@ function calView(){
   const heads=[...Array(7)].map((_,i)=>`<span>${new Date(2023,0,1+first+i).toLocaleDateString(undefined,{weekday:'short'})}</span>`).join('');
   const cells=days.map((d,i)=>{const x=info[i],g=sum(x.f),names=[...new Set(x.t.map(place))];return`<button data-a="day" data-id="${d}" class="${x.t.length?'went':''}${d===today()?' now':''}" aria-pressed="${d===calD}" aria-label="${esc(day(d)+(names.length?': '+names.join(', '):'')+(g?', '+wt(g):''))}">${i+1}<small>${esc(names.join(', '))}</small>${g?`<svg aria-hidden="true">${lump(9,8,8)}</svg>`:''}</button>`}).join('');
   const went=info.filter(x=>x.t.length).length,here=trips.filter(t=>info.some(x=>x.t.includes(t))).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
-  const lastDay=trips.map(t=>t.start||'').sort().pop(),got1=foundAll(info.flatMap(x=>x.f),' of gold').join(', ');
+  const lastDay=trips.filter(t=>!fromOf(t)).map(t=>t.start||'').sort().pop(),got1=foundAll(info.flatMap(x=>x.f),' of gold').join(', ');
   const row=(t,l,extra)=>`<li><button data-a="open" data-id="${esc(t.id)}"><h3>${esc(place(t))}</h3><span class="num">${total(t,l)}</span><span class="soft">${esc(extra)}</span></button></li>`;
   let below;
   if(calD){const x=onDay(calD);below=`<h2>${esc(day(calD))}</h2>${x.t.length?`<ul class="trips" style="padding-bottom:20px">${x.t.map(t=>{const l=x.f.filter(f=>f.trip===t.id),p=x.p.filter(q=>q.trip===t.id);return row(t,l,[t.area?t.name:'',l.length?l.length+(l.length===1?' entry':' entries'):'',p.length?p.length+(p.length===1?' photo':' photos'):''].filter(Boolean).join(', ')||'Trip day')}).join('')}</ul>${pics([...x.p.map(q=>q.photo),...x.f.flatMap(f=>f.photos||[])])}`:'<p class="soft" style="margin:8px 0 14px">Nothing logged on this day.</p>'}<button data-a="tripon" data-id="${calD}" style="margin-top:14px">Add a trip on this day</button>`}
@@ -643,7 +729,7 @@ function render(){
 function trip(t){
   const f=of(t.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.made||0)-(a.made||0)),g=sum(f),h=num(t.hours),c=num(t.cost);
   const k=typeOf(t),n=tally(f),st=[...(k==='gold'?[[wt(g),'gold found'],[f.filter(x=>num(x.grams)>0).length,'finds with gold']]:[]),...KEYS.filter(x=>x==='gold'?k!=='gold'&&g>0:x===k||n[x]>0).map(x=>x==='gold'?[wt(g),'gold found']:[n[x],n[x]===1?TYPES[x].one:TYPES[x].many]),holesOf(t.id).length?[holesOf(t.id).length,holesOf(t.id).length===1?'hole dug':'holes dug']:0,h?[h,'hours worked']:0,h&&g?[wt(g/h),'per hour']:0,c!=null?[c.toLocaleString(),'spent']:0].filter(Boolean);
-  view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>${esc(t.name)}</h1><p>${esc([t.area,when(t),...kindOf(t)].filter(Boolean).join(', '))}</p><div class="row">${digs(0,k)?'<button class="main" data-a="newhole">Add a hole</button>':''}<button data-a="spot" data-id="${esc(t.id)}">Save this spot</button><button data-a="newfind" ${digs(0,k)?'':'class="main"'}>${TYPES[k].add||'Add a find'}</button><button data-a="newnote">${clipsOf(store.get('draft-note-'+t.id)).length||store.get('draft-note-'+t.id)?.v?.text?'Finish voice note':'Voice note'}</button><button data-a="newphotos">${store.get('draft-photos-'+t.id)?.items?.length?'Finish adding photos':'Add photos'}</button><button data-a="edittrip">Edit trip</button><button data-a="report" data-id="${esc(t.id)}">Trip report</button></div></div></header>
+  view.innerHTML=`<header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>${esc(t.name)}</h1><p>${esc([fromOf(t)?'Sent by '+fromOf(t):'',t.area,when(t),...kindOf(t)].filter(Boolean).join(', '))}</p><div class="row">${digs(0,k)?'<button class="main" data-a="newhole">Add a hole</button>':''}<button data-a="spot" data-id="${esc(t.id)}">Save this spot</button><button data-a="newfind" ${digs(0,k)?'':'class="main"'}>${TYPES[k].add||'Add a find'}</button><button data-a="newnote">${clipsOf(store.get('draft-note-'+t.id)).length||store.get('draft-note-'+t.id)?.v?.text?'Finish voice note':'Voice note'}</button><button data-a="newphotos">${store.get('draft-photos-'+t.id)?.items?.length?'Finish adding photos':'Add photos'}</button><button data-a="edittrip">Edit trip</button><button data-a="report" data-id="${esc(t.id)}">Trip report</button>${fromOf(t)?'':`<button data-a="asksend" data-id="${esc(t.id)}">Send to a friend</button>`}</div></div></header>
   <main class="wrap"><p id="msg" role="status">${esc(note)}</p><section class="stats">${st.map(s=>`<div><div class="num">${esc(s[0])}</div><div class="soft">${s[1]}</div></div>`).join('')}</section>
   ${baseUI(t)}
   ${walkUI(t)}
@@ -658,7 +744,7 @@ const okId=i=>typeof i==='string'&&/^[\w.-]+$/.test(i);
 const pics=(p,ed)=>Array.isArray(p)&&p.length?`<div class="pics">${p.filter(okId).map(i=>`<div><a href="_blob/${i}" data-a="view" data-id="${i}"><img loading="lazy" src="_blob/${i}" alt="Photo of the find"></a>${ed?`<button type="button" data-a="unpic" data-id="${i}">Remove</button>`:''}</div>`).join('')}</div>`:'';
 
 const HOW='Use your location if you are at the spot now, find it on the map, or type an OS grid reference or latitude and longitude.';
-const link=x=>hasPos(x)?`<div class="row go"><button class="main" data-a="guide" data-ll="${x.lat},${x.lng}" data-n="${esc((num(x.grams)>0?wt(num(x.grams))+' ':'')+(x.kind?nm(x):'Photo spot'))}" data-note="${esc(String(x.note||'').slice(0,160))}">Guide me back</button>${x.id?.startsWith("park-")||x.id?.startsWith("camp-")?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}">Take me to the ${x.kind==='Parking and camp'?'parking and overnight spot':x.kind==='Camping spot'?'overnight spot':'parking spot'}</a>`:`<button data-a="gmaps" data-id="${esc(x.trip)}" data-ll="${x.lat},${x.lng}">Google Maps</button>`}</div><p class="soft">${osRef(x.lat,x.lng)?`<b class="os">OS ${osRef(x.lat,x.lng)}</b><br>`:''}${x.lat}, ${x.lng}${num(x.acc)?`, within about ${Math.round(num(x.acc))} m`:''}</p>`:'<p class="soft">No location saved. Tap Edit to add one.</p>';
+const link=x=>hasPos(x)?`<div class="row go"><button class="main" data-a="guide" data-ll="${x.lat},${x.lng}" data-n="${esc((num(x.grams)>0?wt(num(x.grams))+' ':'')+(x.kind?nm(x):'Photo spot'))}" data-note="${esc(String(x.note||'').slice(0,160))}">Guide me back</button>${x.id?.startsWith("park-")||x.id?.startsWith("camp-")?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}">Take me to the ${x.kind==='Parking and camp'?'parking and overnight spot':x.kind==='Camping spot'?'overnight spot':'parking spot'}</a>`:`<button data-a="gmaps" data-id="${esc(x.trip)}" data-ll="${x.lat},${x.lng}">Google Maps</button>`}</div><p class="soft">${osRef(x.lat,x.lng)?`<b class="os">OS ${osRef(x.lat,x.lng)}</b><br>`:''}${x.lat}, ${x.lng}${num(x.acc)?`, within about ${Math.round(num(x.acc))} m`:''}</p>`:x.near?`<p class="soft">Rough area: <b class="os">${esc(x.near)}</b>, a 1 km square</p>`:'<p class="soft">No location saved. Tap Edit to add one.</p>';
 function diary(id){
   const l=shotsOf(id).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.time||'').localeCompare(b.time||'')||(a.made||0)-(b.made||0));
   const says=talksOf(id).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||(a.made||0)-(b.made||0));
@@ -837,7 +923,7 @@ function newHole(trip,at){const s=store.get('draft-hole-'+trip)||{},v={wu:unit,.
 const fld=(k,l,at='',hint='')=>`<label>${l}<input id="f-${k}" data-k="${k}" ${at}>${hint?`<small>${hint}</small>`:''}</label>`;
 const pick=(k,l,o)=>`<label>${l}<select id="f-${k}" data-k="${k}">${o.map(x=>Array.isArray(x)?`<option value="${x[0]}">${x[1]}</option>`:`<option>${x}</option>`).join('')}</select></label>`;
 const yesNo=on=>`<fieldset class="yn"><legend>Place to revisit?</legend><div><label><input type="radio" name="again" id="f-again" ${on?'checked':''}>Yes</label><label><input type="radio" name="again" id="f-again-no" ${on?'':'checked'}>No</label></div></fieldset>`;
-const tripPick=f=>pick('trip','Which trip',[...(f.id?[]:[['new','A new trip for today']]),...[...trips].sort((a,b)=>(b.start||'').localeCompare(a.start||'')||(b.made||0)-(a.made||0)).map(t=>[esc(t.id),esc(t.name+(t.name.includes(day(t.start))?'':', '+day(t.start)))])]);
+const tripPick=f=>pick('trip','Which trip',[...(f.id?[]:[['new','A new trip for today']]),...trips.filter(t=>f.id||!fromOf(t)).sort((a,b)=>(b.start||'').localeCompare(a.start||'')||(b.made||0)-(a.made||0)).map(t=>[esc(t.id),esc(t.name+(t.name.includes(day(t.start))?'':', '+day(t.start)))])]);
 const dkey=()=>form&&!form.id&&!form.spot?'draft-'+form.kind+'-'+(form.trip||''):null;
 function open(f){
   form=f;f.v??={};if(!f.id&&['find','hole','note'].includes(f.kind)&&(!f.v.date||f.v.date===f.v.auto))f.v.date=f.v.auto=tripDay(f.trip);if(f.v.kind==='Place to revisit'){f.v.kind='Just a spot';f.again=true}f.photos??=[];if(f.kind==='photos'){f.items=(f.items||[]).filter(p=>okId(p.photo)&&okId(p.id))}if(f.kind==='trip')f.shots=(f.shots||[]).filter(p=>okId(p.photo)&&okId(p.id));if(f.kind==='hole')f.rows=f.rows?.length?f.rows:[{what:thingList(typeIn(f))[0]}];const O=f.kind==='hole',N=f.kind==='note',T=f.kind==='trip',P=f.kind==='photos',B=f.kind==='base',C=f.kind==='contact',Y=T||C?'':typeIn(f);if(T)f.v.type=f.id?typeOf(f.v):TYPES[f.v.type]?f.v.type:lastType();
@@ -875,7 +961,7 @@ async function save(){
   if(F.kind==='trip'){
     if(!v.name?.trim())return err('Give the trip a name.');
     const start=v.start||today();if(v.end&&v.end<start)return err('The last day is before the first day.');
-    col='trips';d={name:v.name.trim(),area:v.area.trim(),start,end:v.end||'',type:TYPES[v.type]?v.type:'gold',way:v.way||'',hours:num(v.hours),cost:num(v.cost),people:v.people.trim(),notes:v.notes.trim(),...baseOf(trips.find(t=>t.id===F.id))};{const w=walksOf(trips.find(t=>t.id===F.id));if(w.length)d.walks=w}
+    col='trips';d={name:v.name.trim(),area:v.area.trim(),start,end:v.end||'',type:TYPES[v.type]?v.type:'gold',way:v.way||'',hours:num(v.hours),cost:num(v.cost),people:v.people.trim(),notes:v.notes.trim(),...baseOf(trips.find(t=>t.id===F.id))};{const o=trips.find(t=>t.id===F.id);if(fromOf(o)){d.from=o.from;d.src=o.src||''}}{const w=walksOf(trips.find(t=>t.id===F.id));if(w.length)d.walks=w}
   }else{
     const pos=coords(v.pos);if(F.spot&&!v.pos.trim())return err('Still finding where you are. Wait a moment, or type the location.');if(v.pos.trim()&&!pos)return err('That location doesn\'t look right. Use an OS grid reference such as SN 6612 4032, or two numbers such as 52.04510, -3.95350.');
     if(F.rows){
@@ -885,7 +971,7 @@ async function save(){
       const bad=F.rows.map(x=>exBad(CAT[x.what],x)).find(Boolean);if(bad)return err(bad);
     }else{const k=typeIn(F),c=CAT[v.kind];if(!weighs(c,k))v.weight='';if(!digs(c,k))v.depth='';const bad=exBad(c,v);if(bad)return err(bad)}
     const g=num(v.weight);if(v.kind==='No gold'&&g>0)return err('This is marked "No gold" but has a weight. Change one of them.');
-    col='finds';const same=pos&&F.meta&&F.meta.lat===pos.lat&&F.meta.lng===pos.lng;d={trip:v.trip||F.trip,kind:v.kind,grams:g==null?null:+(g*UN[v.wu]).toFixed(4),depth:num(v.depth),date:v.date||tripDay(v.trip||F.trip),lat:pos?pos.lat:null,lng:pos?pos.lng:null,acc:pos&&F.gpsText===v.pos?F.acc:null,note:v.note.trim(),time:F.time&&F.time.date===(v.date||tripDay(v.trip||F.trip))?F.time.time||'':'',alt:same?F.meta.alt??null:null,dir:same?F.meta.dir??null:null,photos:F.photos,again:!!F.again,...(F.rows?{}:exOf(CAT[v.kind],v))};
+    col='finds';const same=pos&&F.meta&&F.meta.lat===pos.lat&&F.meta.lng===pos.lng;d={trip:v.trip||F.trip,kind:v.kind,grams:g==null?null:+(g*UN[v.wu]).toFixed(4),depth:num(v.depth),date:v.date||tripDay(v.trip||F.trip),lat:pos?pos.lat:null,lng:pos?pos.lng:null,acc:pos&&F.gpsText===v.pos?F.acc:null,note:v.note.trim(),time:F.time&&F.time.date===(v.date||tripDay(v.trip||F.trip))?F.time.time||'':'',alt:same?F.meta.alt??null:null,dir:same?F.meta.dir??null:null,photos:F.photos,again:!!F.again,...(F.rows?{}:exOf(CAT[v.kind],v))};{const o=finds.find(x=>x.id===F.id);if(!pos&&o?.near)d.near=o.near}
   }
   if(F.rows){
     const items=F.rows.map(x=>({what:x.what,grams:GOLD.includes(x.what)&&num(x.weight)!=null?+(num(x.weight)*UN[v.wu]).toFixed(4):null,depth:x.what==='Nothing'?null:num(x.depth),note:(x.note||'').trim(),...exOf(CAT[x.what],x)}));
@@ -956,15 +1042,15 @@ async function addPhotos(inp){
 }
 async function csv(){
   const q=v=>{v=String(v??'');if(/^[=+@\t\r-]/.test(v)&&!/^-?[\d.]+$/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
-  const rows=[['Trip','Area','Trip type','Trip start','Trip end','Method','Hours','Spent','Trip notes','Hole','Hole depth cm','Ground','Find','Grams','Depth cm','Date','Time','Latitude','Longitude','Elevation m','Facing degrees','Accuracy m','Notes','Place to revisit','What exactly','How many','Metal','Age or period','Detector number','Rock layer','Size mm','Where it was','Colour','Host rock','Mineral weight g']];
-  for(const t of trips){const a=[t.name,t.area,TYPES[typeOf(t)].n,t.start,t.end,t.way,t.hours,t.cost,t.notes],l=of(t.id);for(const h of l.length?l:[{}])for(const f of things(h).length?things(h).map(i=>({...h,...exKeep(i),kind:i.what,grams:i.grams,depth:i.depth,note:[i.note,h.note].filter(Boolean).join('. ')})):[h])rows.push([...a,h.hole,h.dug,h.ground,f.kind,f.grams,f.depth,f.date,f.time,f.lat,f.lng,f.alt,f.dir,f.acc,f.note,f.kind?(f.again?'Yes':'No'):'',f.exact,f.many,f.metal,f.age,f.signal,f.rock,f.size,f.where,f.colour,f.host,f.mass]);for(const n of talksOf(t.id))rows.push([...a,'','','','Diary note','','',n.date,n.time,'','','','','',n.text]);for(const x of bases().filter(x=>x.trip===t.id))rows.push([...a,'','','',x.kind,'','','','',x.lat,x.lng,'','',x.acc,x.note]);for(const w of walksOf(t))rows.push([...a,'','','','Walk','','',w.date,'','','','','','',[w.name,walkWords(w)].filter(Boolean).join('. ')]);for(const p of shotsOf(t.id))rows.push([...a,'','','','Photo','','',p.date,p.time,p.lat,p.lng,p.alt,p.dir,p.acc,p.note])}
+  const rows=[['Trip','Area','Trip type','Trip start','Trip end','Method','Hours','Spent','Trip notes','Hole','Hole depth cm','Ground','Find','Grams','Depth cm','Date','Time','Latitude','Longitude','Elevation m','Facing degrees','Accuracy m','Notes','Place to revisit','What exactly','How many','Metal','Age or period','Detector number','Rock layer','Size mm','Where it was','Colour','Host rock','Mineral weight g','Sent by']];
+  for(const t of trips){const a=[t.name,t.area,TYPES[typeOf(t)].n,t.start,t.end,t.way,t.hours,t.cost,t.notes],l=of(t.id);for(const h of l.length?l:[{}])for(const f of things(h).length?things(h).map(i=>({...h,...exKeep(i),kind:i.what,grams:i.grams,depth:i.depth,note:[i.note,h.note].filter(Boolean).join('. ')})):[h])rows.push([...a,h.hole,h.dug,h.ground,f.kind,f.grams,f.depth,f.date,f.time,f.lat,f.lng,f.alt,f.dir,f.acc,f.note,f.kind?(f.again?'Yes':'No'):'',f.exact,f.many,f.metal,f.age,f.signal,f.rock,f.size,f.where,f.colour,f.host,f.mass,fromOf(t)]);for(const n of talksOf(t.id))rows.push([...a,'','','','Diary note','','',n.date,n.time,'','','','','',n.text]);for(const x of bases().filter(x=>x.trip===t.id))rows.push([...a,'','','',x.kind,'','','','',x.lat,x.lng,'','',x.acc,x.note]);for(const w of walksOf(t))rows.push([...a,'','','','Walk','','',w.date,'','','','','','',[w.name,walkWords(w)].filter(Boolean).join('. ')]);for(const p of shotsOf(t.id))rows.push([...a,'','','','Photo','','',p.date,p.time,p.lat,p.lng,p.alt,p.dir,p.acc,p.note])}
   try{await downloads.save({filename:'prospecting-trips.csv',data:'\ufeff'+rows.map((r,i)=>{const k=rows[0].indexOf('Longitude'),la=r[k-1],lo=r[k],g=i?(typeof la==='number'&&typeof lo==='number'?osRef(la,lo):''):'OS grid reference';return[...r.slice(0,k+1),g,...r.slice(k+1)]}).map(r=>r.map(q).join(',')).join('\r\n')})}catch{}
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;if(b.tagName==='A')e.preventDefault();const id=b.dataset.id,t=cur();if(b.closest('#menu'))$('menu').close();
   ({findmap:()=>findOnMap(id),usepick:()=>picker?.use(),unpick:()=>$('pk').close(),menu:()=>$('menu').showModal(),unmenu(){},unwalk:()=>dropWalk(b,id),back:()=>go('back'),open:()=>go('t-'+id),cal(){calM=today().slice(0,7);calD='';go('calendar')},day(){calD=calD===id?'':id;render()},month(){calM=shiftM(calM,+id);calD='';render()},jump(){calM=id;calD='';render()},
     tripon(){const s=store.get('draft-trip-')||{};open({kind:'trip',...s,v:{...s.v,start:id,end:''}})},map(){mt=id||'';fitted=false;go('map')},fit(){fit()},home:()=>go(''),unit(){unit=unit==='g'?'oz':'g';store.set('unit',unit);render()},csv,
-    contacts:()=>go('contacts'),kind(){kf=id;render()},likes(){cf=id;render()},newperson(){open({kind:'contact',...store.get('draft-contact-')})},editperson(){const c=people.find(x=>x.id===id);if(c)open({kind:'contact',id,made:c.made,v:{...c,likes:likes(c)}})},
+    contacts:()=>go('contacts'),asksend:()=>askSend(id),makesend:()=>makeSend(b,id),send:()=>sendIt(b),unsend:()=>$('sh').close(),askfriend:()=>askFriend(),keepfriend:()=>keepFriend(b),kind(){kf=id;render()},likes(){cf=id;render()},newperson(){open({kind:'contact',...store.get('draft-contact-')})},editperson(){const c=people.find(x=>x.id===id);if(c)open({kind:'contact',id,made:c.made,v:{...c,likes:likes(c)}})},
     newtrip(){open({kind:'trip',...store.get('draft-trip-')})},
     newfind(){const s=store.get('draft-find-'+t.id);open({kind:'find',trip:t.id,...(s||{v:{wu:unit}})})},
     spot(){const t=trips.find(t=>t.id===id)||todays();open({kind:'find',spot:true,trip:t?t.id:'new',again:true,v:{wu:unit,kind:'Just a spot'}});here()},
