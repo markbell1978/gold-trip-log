@@ -116,6 +116,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 .exs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:end}.hrow .exs{row-gap:12px}.exs label:first-child{grid-column:1/-1}
 .tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles button{grid-column:span 2}.tiles.five button:nth-child(n+4){grid-column:span 3}
 .people{list-style:none;margin:16px 0 0;padding:0 0 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;align-items:start}.who{border-radius:14px;background:light-dark(#fff7ea,#2a1b11);padding:14px;display:grid;gap:11px}.who .hd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}.av{width:52px;height:52px;border-radius:50%;background:#3f5f28;color:#fff;display:grid;place-items:center;font:700 21px "Zilla Slab",Rockwell,Georgia,serif}.into{display:flex;flex-wrap:wrap;gap:7px}.into span{display:flex;align-items:center;gap:6px;background:#fff;color:#2a130c;border-radius:20px;padding:4px 12px 4px 6px;font-weight:600;font-size:14px}.who p{margin:0}.det{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}.ways4{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:8px}.ways4 .btn{display:grid;justify-items:center;gap:4px;padding:9px 4px;font-size:14px;font-weight:600;background:light-dark(#eef3e2,#2b3520);border:0;border-radius:12px;color:var(--ink);text-decoration:none}.ways4 svg{width:24px;height:24px;color:light-dark(#43692c,#b4d086)}
+.leaflet-popup-content a:not(.btn){color:var(--link)!important}#gh{position:absolute;left:66px;top:10px;z-index:800;margin:0;max-width:calc(100% - 200px);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 11px;font-size:14px;line-height:1.25;font-weight:600;pointer-events:none;box-shadow:0 1px 5px #0004}#gh[hidden]{display:none}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>My Prospecting Journal</h1><p>Opening your logbook…</p></div></div>
 <button id="mnu" data-a="menu" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -533,15 +534,35 @@ function pins(){
   trails();if(!fitted&&(l.length||trail.n))fit();
 }
 let over=null,unlive=null,want=false;
+// British Geological Survey 1:50,000 geology, drawn over the streets map. It appears once you are zoomed in to about a town.
+const GEO={rock:'BGS.50k.Bedrock',drift:'BGS.50k.Superficial.deposits'},BGS='https://map.bgs.ac.uk/arcgis/services/BGS_Detailed_Geology/MapServer/WMSServer?',GEOZ=11;
+const ask4=(q,b)=>BGS+new URLSearchParams({service:'WMS',version:'1.3.0',styles:'',crs:'EPSG:3857',bbox:b.join(','),...q});
+function rocks(k){
+  const g=L.tileLayer('',{minZoom:GEOZ,maxNativeZoom:16,maxZoom:20,opacity:.62,zIndex:5,attribution:'Contains British Geological Survey materials &copy; UKRI '+new Date().getFullYear()});
+  g.getTileUrl=c=>{const R=20037508.342789244,z=g._getZoomForUrl(),w=2*R/2**z,px=z<12?1024:512;return ask4({request:'GetMap',layers:GEO[k],width:px,height:px,format:'image/png',transparent:'TRUE'},[-R+c.x*w,R-(c.y+1)*w,-R+(c.x+1)*w,R-c.y*w])};
+  return g;
+}
+const geoHint=()=>{const e=$('gh');if(!e||!map)return;const on=GEO[store.get('base')];e.hidden=!on;if(on)e.textContent=map.getZoom()<GEOZ?'Zoom in to see the geology':'Tap for rock type'};
+async function whatRock(e){
+  const k=store.get('base');if(!GEO[k]||map.getZoom()<GEOZ)return;
+  const M=map,pop=L.popup({maxWidth:270,minWidth:220}).setLatLng(e.latlng).setContent('<p>Asking the British Geological Survey…</p>').openOn(M),q=L.CRS.EPSG3857.project(e.latlng),d=40;let h;
+  try{
+    const a=await fetch(ask4({request:'GetFeatureInfo',layers:GEO[k],query_layers:GEO[k],width:101,height:101,i:50,j:50,info_format:'application/geo+json',feature_count:3},[q.x-d,q.y-d,q.x+d,q.y+d]),{signal:AbortSignal.timeout?.(15000)});if(!a.ok)throw 0;
+    const say=v=>{v=String(v??'').trim();return/^(|not (defined|applicable)|no parent|null)$/i.test(v)?'':v},f=(await a.json()).features||[];
+    h=f.map(({properties:x})=>{const old=[...new Set([say(x.MAX_PERIOD),say(x.MIN_PERIOD)].filter(Boolean))].join(' to '),web=say(x.LEX_WEB);return`<h3>${esc(say(x.LEX_D)||say(x.LEX_RCS_D)||'Unnamed')}</h3><p>${esc(say(x.RCS_D))}</p>${old?`<p>Age: ${esc(old)}</p>`:''}${say(x.SETTING_D)?`<p>Setting: ${esc(say(x.SETTING_D))}</p>`:''}${/^https:\/\/webapps\.bgs\.ac\.uk\//.test(web)?`<p><a href="${esc(web)}" target="_blank" rel="noopener">More from the BGS</a></p>`:''}`}).join('')||(k==='drift'?'<h3>No superficial deposits mapped here</h3><p>Switch to Bedrock geology to see the rock beneath.</p>':'<h3>No bedrock mapped here</h3><p>This map covers Great Britain.</p>');
+  }catch{h="<p>The geology didn't load. Check your signal and tap again.</p>"}
+  if(map===M&&M.hasLayer(pop))pop.setContent(h);
+}
 function sheet(k){
   let o=null;
   if(k==='sat')o=L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',{maxNativeZoom:14,maxZoom:20,attribution:'<a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'});
   if(k==='topo')o=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxNativeZoom:17,maxZoom:20,attribution:'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM. Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>)'});
+  if(GEO[k])return L.layerGroup([sheet('osm'),rocks(k)]);
   if(k==='osm')o=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:20,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
   if(k==='sat')o.on('tileerror',e=>{if(e.coords.z===14&&navigator.onLine&&o.options.maxNativeZoom===14){o.options.maxNativeZoom=13;setTimeout(()=>o._map&&o.redraw())}});
   return o;
 }
-function backdrop(){if(!map)return;over?.remove();over=sheet(store.get('base'))?.addTo(map)||null}
+function backdrop(){if(!map)return;geoHint();over?.remove();over=sheet(store.get('base'))?.addTo(map)||null}
 function live(){
   const M=map;let dot,ring;unlive?.();
   unlive=gps((p,e)=>{
@@ -560,7 +581,7 @@ function canvasBase(){
 async function mapView(){
   const opts=()=>`<option value="">All trips</option>`+trips.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
   if($('gmap')){const o=opts();if($('mt').dataset.o!==o){$('mt').innerHTML=o;$('mt').dataset.o=o;$('mt').value=mt}return pins()}
-  const o=opts();view.innerHTML=`<div class="mapv"><header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>Finds map</h1><p id="mn" role="status">Loading the map…</p></div></header><div class="wrap row filters"><select id="mt" aria-label="Which trip">${o}</select><select id="mb" aria-label="Map background"><option value="">Simple map</option><option value="topo">Contours</option><option value="sat">Satellite</option><option value="osm">Streets and tracks</option></select><label><input type="checkbox" id="mp" ${mp?'checked':''}>Photos</label><label><input type="checkbox" id="me" ${mh?'checked':''}>Other spots</label></div><p id="msg" class="wrap" role="status">${esc(note)}</p><div class="mapbox"><div id="gmap" aria-label="Interactive map of your finds"></div><div class="mapgo"><button data-a="me">Where am I</button><button data-a="fit">Show all spots</button></div></div></div>`;
+  const o=opts();view.innerHTML=`<div class="mapv"><header class="band"><div class="wrap"><button class="back" data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><h1>Finds map</h1><p id="mn" role="status">Loading the map…</p></div></header><div class="wrap row filters"><select id="mt" aria-label="Which trip">${o}</select><select id="mb" aria-label="Map background"><option value="">Simple map</option><option value="topo">Contours</option><option value="sat">Satellite</option><option value="osm">Streets and tracks</option><option value="rock">Bedrock geology (solid)</option><option value="drift">Superficial geology</option></select><label><input type="checkbox" id="mp" ${mp?'checked':''}>Photos</label><label><input type="checkbox" id="me" ${mh?'checked':''}>Other spots</label></div><p id="msg" class="wrap" role="status">${esc(note)}</p><div class="mapbox"><div id="gmap" aria-label="Interactive map of your finds"></div><p id="gh" role="status" hidden></p><div class="mapgo"><button data-a="me">Where am I</button><button data-a="fit">Show all spots</button></div></div></div>`;
   $('mt').dataset.o=o;$('mt').value=mt;const box=$('gmap');
   try{await loadLibs()}catch{if($('mn'))$('mn').textContent="The map didn't load. Go back and open it again.";return}
   if($('gmap')!==box||map)return;
@@ -570,7 +591,7 @@ async function mapView(){
   map.attributionControl.setPrefix(false);$('mb').value=store.get('base')||'';backdrop();
   L.control.scale({maxWidth:130,position:'topright'}).addTo(map);towns=L.layerGroup().addTo(map);
   clus=L.markerClusterGroup({maxClusterRadius:42,showCoverageOnHover:false,iconCreateFunction:c=>{const m=c.getAllChildMarkers(),g=m.reduce((a,x)=>a+x.grams,0);return L.divIcon({className:'',iconSize:[62,62],html:`<div class="clus" style="width:62px;height:62px"><b>${m.length}</b>${g?`<span>${wt(g)}</span>`:''}</div>`})}}).addTo(map);
-  map.on('moveend',()=>label());pins();live();
+  map.on('moveend',()=>label());map.on('zoomend',geoHint);map.on('click',whatRock);geoHint();pins();live();
   for(const k of ['land','towns','lakes','states','rivers','roads']){try{geo[k]??=await shape(k)}catch{}if($('gmap')!==box||!map)return;k==='towns'?label():base.redraw()}
 }
 new MutationObserver(()=>map?.recolor?.()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -579,7 +600,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>map?.re
 let picker=null;
 async function findOnMap(id){
   stopHere?.();const F=form,inp=$(id?'l-'+id:'f-pos'),out=$(id?'g-'+id:'gs'),box=$('pk');if(!F||!inp)return;grab();
-  box.innerHTML=`<div class="bar2"><h2 id="pkt">Find the spot on the map</h2><div class="row"><select id="pkb" aria-label="Map background"><option value="topo">Contours (needs signal)</option><option value="osm">Streets and tracks (needs signal)</option><option value="sat">Satellite (needs signal)</option><option value="">Simple map (works offline)</option></select><button data-a="pickme">Where am I</button></div></div><div class="pkwrap"><div id="pkm" aria-label="Map. Move it until the pin is on your spot."></div><svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 50C12 36 6 29 6 20a16 16 0 0 1 32 0c0 9-6 16-16 30Z" fill="#3f5f28" stroke="#fff" stroke-width="3"/><circle cx="22" cy="20" r="6" fill="#fff"/></svg></div><div class="bar2"><p id="pks" role="status">Loading the map…</p><div class="two2"><button class="main" data-a="usepick" disabled>Use this spot</button><button data-a="unpick">Cancel</button></div></div>`;
+  box.innerHTML=`<div class="bar2"><h2 id="pkt">Find the spot on the map</h2><div class="row"><select id="pkb" aria-label="Map background"><option value="topo">Contours (needs signal)</option><option value="osm">Streets and tracks (needs signal)</option><option value="sat">Satellite (needs signal)</option><option value="rock">Bedrock geology (solid) (needs signal)</option><option value="drift">Superficial geology (needs signal)</option><option value="">Simple map (works offline)</option></select><button data-a="pickme">Where am I</button></div></div><div class="pkwrap"><div id="pkm" aria-label="Map. Move it until the pin is on your spot."></div><svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 50C12 36 6 29 6 20a16 16 0 0 1 32 0c0 9-6 16-16 30Z" fill="#3f5f28" stroke="#fff" stroke-width="3"/><circle cx="22" cy="20" r="6" fill="#fff"/></svg></div><div class="bar2"><p id="pks" role="status">Loading the map…</p><div class="two2"><button class="main" data-a="usepick" disabled>Use this spot</button><button data-a="unpick">Cancel</button></div></div>`;
   box.showModal();const el=$('pkm');
   try{await loadLibs()}catch{if(el.isConnected)$('pks').textContent="The map didn't load. Check your signal and try again.";return}
   if(!el.isConnected||!box.open||form!==F)return;
