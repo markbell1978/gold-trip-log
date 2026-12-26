@@ -23,7 +23,7 @@ const downloads={save:({filename,data})=>handOver(filename,new Blob([data],{type
 const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>no(r.error);r.readAsDataURL(b)});
 async function backup(){
   const out=[JSON.stringify({app:'gold-trip-log',v:1,at:new Date().toISOString()})+'\n'];
-  for(const c of ['trips','finds','photos','notes','contacts','groups'])for(const d of await list(c))out.push(JSON.stringify({doc:c+'/'+d.id,data:d.data()})+'\n');
+  for(const c of ['trips','finds','photos','notes','contacts','groups','kit'])for(const d of await list(c))out.push(JSON.stringify({doc:c+'/'+d.id,data:d.data()})+'\n');
   for(const id of await run('blobs','readonly',s=>s.getAllKeys())){const b=await run('blobs','readonly',s=>s.get(id));if(b)out.push(new Blob([JSON.stringify({blob:id,type:b.type,b64:await b64(new Blob([b.buf]))})+'\n']))}
   return new Blob(out,{type:'application/json'});
 }
@@ -32,12 +32,12 @@ async function restore(file){
   const line=async l=>{
     if(!l.trim())return;const o=JSON.parse(l);
     if(first){if(o.app!=='gold-trip-log')throw Error('not a backup');first=false;return}
-    if(typeof o.doc==='string'&&/^(trips|finds|photos|notes|contacts|groups)\/[a-z0-9]+$/.test(o.doc)&&o.data&&typeof o.data==='object'){await run('docs','readwrite',s=>s.put(o.data,o.doc));n++}
+    if(typeof o.doc==='string'&&/^(trips|finds|photos|notes|contacts|groups|kit)\/[a-z0-9]+$/.test(o.doc)&&o.data&&typeof o.data==='object'){await run('docs','readwrite',s=>s.put(o.data,o.doc));n++}
     else if(typeof o.blob==='string'&&/^[\w.-]+$/.test(o.blob)&&/^(image\/(jpeg|png|webp|gif)|audio\/(mp4|webm|ogg|aac)(;.*)?)$/.test(o.type)){const s=atob(o.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);await run('blobs','readwrite',t=>t.put({buf:u.buffer,type:o.type},o.blob))}
   };
   for(;;){const {done,value}=await rd.read();left+=value?dec.decode(value,{stream:true}):'';const p=left.split('\n');left=done?'':p.pop();for(const l of p)await line(l);if(done)break}
   if(first)throw Error('not a backup');
-  for(const c of ['trips','finds','photos','notes','contacts','groups'])await tell(c);return n;
+  for(const c of ['trips','finds','photos','notes','contacts','groups','kit'])await tell(c);return n;
 }
 // Sound recording. done resolves with the sound even if the phone cuts it short.
 const canRecord=!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
