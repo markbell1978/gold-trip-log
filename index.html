@@ -127,7 +127,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>My Prospecting Journal</h1><p>Opening your logbook…</p></div></div>
 <button id="mnu" data-a="menu" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-<dialog id="pk" aria-labelledby="pkt"></dialog><dialog id="menu" aria-label="Menu"><button data-a="spot" disabled>Save this spot</button><button data-a="newtrip" disabled>Start a trip</button><button data-a="back" data-h="#back">Find my way back</button><button data-a="cal" data-h="#calendar">Calendar</button><button data-a="map" data-h="#map">Finds map</button><button data-a="pack" data-h="#pack">Packing list</button><button data-a="contacts" data-h="#contacts">Contacts</button><button data-a="groups" data-h="#groups" id="mg" hidden>Groups</button><button data-a="askfriend">Add a friend's trip</button><button data-a="home">Home</button><button data-a="unit" id="mu">Show in ounces</button><button data-a="csv" id="mc">Export spreadsheet</button><button data-a="safe" data-h="#backup">Backup</button><button class="shut" data-a="unmenu">Close menu</button></dialog>
+<dialog id="pk" aria-labelledby="pkt"></dialog><dialog id="menu" aria-label="Menu"><button data-a="spot" disabled>Save this spot</button><button data-a="newtrip" disabled>Start a trip</button><button data-a="back" data-h="#back">Find my way back</button><button data-a="cal" data-h="#calendar">Calendar</button><button data-a="map" data-h="#map">Finds map</button><button data-a="pack" data-h="#pack">Packing list</button><button data-a="contacts" data-h="#contacts">Contacts</button><button data-a="groups" data-h="#groups" id="mg" hidden>Groups</button><button data-a="askfriend">Add a friend's trip</button><button data-a="home">Home</button><button data-a="csv" id="mc">Export spreadsheet</button><button data-a="safe" data-h="#backup">Backup</button><button class="shut" data-a="unmenu">Close menu</button></dialog>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <dialog id="gd" aria-label="Guide back to a spot"></dialog><dialog id="pv" aria-label="Photo"></dialog><dialog id="sh" aria-labelledby="sht"></dialog><dialog id="rp" aria-labelledby="rpt"></dialog><dialog id="gm" aria-labelledby="gmt"></dialog>
 <script src="local.js"></script><script src="report.js"></script><script src="cloud.js"></script>
@@ -136,7 +136,7 @@ const $=i=>document.getElementById(i),view=$('view'),dlg=$('dlg');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const OZ=31.1034768,UN={g:1,oz:OZ,dwt:OZ/20,gr:.06479891};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let unit=store.get('unit')==='oz'?'oz':'g',db=null,assets=null,downloads=null,trips=[],finds=[],snaps=[],talks=[],got={},note='Opening your logbook…',ready=false,query='',form=null;
+let unit='g',db=null,assets=null,downloads=null,trips=[],finds=[],snaps=[],talks=[],got={},note='Opening your logbook…',ready=false,query='',form=null;
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
 const wt=g=>unit==='g'?(+g.toFixed(g<10?2:1)).toLocaleString()+' g':(+(g/OZ).toFixed(3)).toLocaleString()+' oz';
 const pad=n=>String(n).padStart(2,'0');
@@ -932,7 +932,7 @@ async function findOnMap(id){
 $('pk').addEventListener('close',()=>{picker?.end();$('pk').innerHTML=''});
 function render(){
   document.querySelectorAll('#menu button').forEach(b=>{if(b.dataset.a==='newtrip'||b.dataset.a==='spot')b.disabled=!ready;b.dataset.h&&b.dataset.h===location.hash?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
-  $('mu').textContent=unit==='g'?'Show in ounces':'Show in grams';$('mc').hidden=!downloads||!trips.length;$('mg').hidden=!crewsOn();
+  $('mc').hidden=!downloads||!trips.length;$('mg').hidden=!crewsOn();
   const t=cur(),keep=document.activeElement?.id==='q';ro.disconnect();
   if(location.hash==='#map')return mapView();if(map){unlive?.();unlive=null;over=null;map.remove();map=null}
   if(location.hash!=='#back'){unback?.();unback=null}
@@ -1278,7 +1278,7 @@ async function csv(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;if(b.tagName==='A')e.preventDefault();const id=b.dataset.id,t=cur();if(b.closest('#menu'))$('menu').close();
   ({...groupActs(b,id),...kitActs(b,id),lays:askLays,findmap:()=>findOnMap(id),usepick:()=>picker?.use(),unpick:()=>$('pk').close(),menu:()=>$('menu').showModal(),unmenu(){},unwalk:()=>dropWalk(b,id),back:()=>go('back'),open:()=>go('t-'+id),cal(){calM=today().slice(0,7);calD='';go('calendar')},day(){calD=calD===id?'':id;render()},month(){calM=shiftM(calM,+id);calD='';render()},jump(){calM=id;calD='';render()},
-    tripon(){const s=store.get('draft-trip-')||{};open({kind:'trip',...s,v:{...s.v,start:id,end:''}})},map(){mt=id||'';fitted=false;go('map')},fit(){fit()},home:()=>go(''),unit(){unit=unit==='g'?'oz':'g';store.set('unit',unit);render()},csv,
+    tripon(){const s=store.get('draft-trip-')||{};open({kind:'trip',...s,v:{...s.v,start:id,end:''}})},map(){mt=id||'';fitted=false;go('map')},fit(){fit()},home:()=>go(''),csv,
     contacts:()=>go('contacts'),asksend:()=>askSend(id),sendthis:()=>askSend(id,true),picktrip:()=>pickTrip(id),makesend:()=>makeSend(b,id),send:()=>sendIt(b),unsend:()=>$('sh').close(),askfriend:()=>askFriend(),keepfriend:()=>keepFriend(b),kind(){kf=id;render()},likes(){cf=id;render()},newperson(){open({kind:'contact',...store.get('draft-contact-')})},editperson(){const c=people.find(x=>x.id===id);if(c)open({kind:'contact',id,made:c.made,v:{...c,likes:likes(c)}})},
     newtrip(){open({kind:'trip',...store.get('draft-trip-')})},
     newfind(){const s=store.get('draft-find-'+t.id);open({kind:'find',trip:t.id,...(s||{v:{wu:unit}})})},
