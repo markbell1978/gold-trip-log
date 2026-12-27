@@ -1,4 +1,4 @@
-# My Prospecting Journal
+# Prospector's Toolkit
 
 A logbook for gold prospecting trips that works offline: save a spot with GPS, get guided back to it, keep a photo diary and see everything on a map.
 

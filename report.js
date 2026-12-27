@@ -71,7 +71,7 @@ newPage();
   const art=await(async()=>{const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(m.scene);await i.decode();return i})().catch(()=>null);
   ops.push(()=>{const g=c.createLinearGradient(0,0,0,sh*.8);g.addColorStop(0,'#ffd9a8');g.addColorStop(1,'#fff0d6');c.fillStyle=g;c.fillRect(0,0,W,sh);if(art)c.drawImage(art,0,sh-266,W,280)});
   box(0,sh-22,W,H-sh+22,22,'#fff');
-  text('My Prospecting Journal',L,24,M(14),INK);let ty=46;for(const l of t){text(l,L,ty,Z(size),INK);ty+=lh}ty+=10;for(const l of sub){text(l,L,ty,B(15),INK);ty+=20}
+  text('Prospector\'s Toolkit',L,24,M(14),INK);let ty=46;for(const l of t){text(l,L,ty,Z(size),INK);ty+=lh}ty+=10;for(const l of sub){text(l,L,ty,B(15),INK);ty+=20}
   y=sh;const cols=m.stats.length,cw=CW/cols;m.stats.forEach((s,i)=>{const w=Math.max(width(s[0],Z(27)),width(s[1],B(14))),x=cols===1?L:L+(CW-w)*i/(cols-1);text(s[0],x,y,Z(27),INK);text(s[1],x,y+31,B(14),SOFT)});y+=64;
 }
 if(m.hero){photo(m.hero,L,y,CW,200);y+=212}
@@ -92,7 +92,7 @@ for(const [n,list] of pages.entries()){
   c.setTransform(1,0,0,1,0,0);c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.setTransform(S,0,0,S,0,0);
   for(const f of list)await f(p);
   c.fillStyle=GREEN;c.fillRect(0,H-38,W,38);if(icon){c.save();c.beginPath();c.roundRect(L,H-31,24,24,6);c.clip();c.drawImage(icon,L,H-31,24,24);c.restore()}
-  const last=[];text('My Prospecting Journal',L+(icon?33:0),H-27.5,B(13),'#fff',last);const no=`Page ${n+1} of ${pages.length}`;text(no,R-width(no,B(13)),H-27.5,B(13),'#fff',last);for(const f of last)f(p);
+  const last=[];text('Prospector\'s Toolkit',L+(icon?33:0),H-27.5,B(13),'#fff',last);const no=`Page ${n+1} of ${pages.length}`;text(no,R-width(no,B(13)),H-27.5,B(13),'#fff',last);for(const f of last)f(p);
   p.jpg=await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(Error('page')),'image/jpeg',.88));
   // Hidden words under the picture, so the PDF can be searched and copied from
   p.words.forEach(q=>{c.font=`${q.n}px Helvetica,Arial,sans-serif`;q.z=q.w/Math.max(1,c.measureText(q.t).width)*100});out.push(p);
@@ -107,7 +107,7 @@ async function pack(pages,[pw,ph],title){
   const esc=s=>s.replace(/[\\()]/g,'\\$&'),plain=s=>s.replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/[^\x20-\x7e\xa0-\xff]/g,'?'),f=v=>v.toFixed(2);
   put('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');
   obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>5+i*3+' 0 R').join(' ')}]>>`);obj(3,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>');
-  obj(4,`<</Title<FEFF${[...Array(title.length)].map((_,i)=>title.charCodeAt(i).toString(16).padStart(4,'0')).join('')}>/Creator(My Prospecting Journal)>>`);
+  obj(4,`<</Title<FEFF${[...Array(title.length)].map((_,i)=>title.charCodeAt(i).toString(16).padStart(4,'0')).join('')}>/Creator(Prospector's Toolkit)>>`);
   for(const [i,p] of pages.entries()){
     const n=5+i*3,j=new Uint8Array(await p.jpg.arrayBuffer());
     const s=`q ${A[0]} 0 0 ${A[1]} 0 0 cm /I Do Q BT 3 Tr ${p.words.map(q=>`/F ${f(q.n*k)} Tf ${f(q.z)} Tz 1 0 0 1 ${f(q.x*k)} ${f(A[1]-q.b*k)} Tm (${esc(plain(q.t))}) Tj`).join('\n')} ET`;
