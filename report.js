@@ -14,7 +14,9 @@ function wrap(text,f,w){
   while(out.length&&!out[out.length-1])out.pop();return out;
 }
 const pages=[];let y=0,ops;
-const newPage=()=>{ops=[];pages.push(ops);y=32};
+// Pages after the first carry a strip of the same hills
+const TOP=66,newPage=()=>{ops=[];pages.push(ops);y=32;if(pages.length>1){y=TOP;const t=wrap(m.title,M(13),CW-20)[0]||'';ops.push(()=>{const g=c.createLinearGradient(0,0,0,48);g.addColorStop(0,'#ffd9a8');g.addColorStop(1,'#fff0d6');c.fillStyle=g;c.fillRect(0,0,W,48);
+  for(const [f,d] of [['#e9b48f','M0 34C70 10 130 14 210 30S360 34 430 16 540 10 600 26V48H0Z'],['#dd9468','M0 42C90 24 170 30 260 39S450 40 600 28V48H0Z'],['#a3b95c','M0 45C150 39 380 47 600 41V48H0Z']]){c.fillStyle=f;c.fill(new Path2D(d))}});text(t,L,9,M(13),INK)}};
 const need=h=>{if(y+h>BOTTOM)newPage()};
 const box=(x,y,w,h,r,fill,o=ops)=>o.push(()=>{c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()});
 // y is the top of the line
@@ -25,8 +27,9 @@ const photo=(id,x,py,w,h,r=10)=>ops.push(async()=>{
   c.save();c.beginPath();c.roundRect(x,py,w,h,r);c.clip();c.fillStyle='#eef3e2';c.fillRect(x,py,w,h);
   try{const i=await load(id),k=Math.max(w/i.naturalWidth,h/i.naturalHeight),sw=w/k,sh=h/k;c.imageSmoothingQuality='high';c.drawImage(i,(i.naturalWidth-sw)/2,(i.naturalHeight-sh)/2,sw,sh,x,py,w,h);i.src=''}catch{c.fillStyle=SOFT;c.font=B(12);c.fillText('Photo not available',x+10,py+h/2)}
   c.restore()});
-const heading=(t,keep=60)=>{if(y>40)y+=16;need(30+keep);text(t,L,y,Z(23),INK);y+=33};
-const para=(t,f=B(14.5),color=INK,lh=21)=>{for(const l of wrap(t,f,CW)){need(lh);text(l,L,y,f,color);y+=lh}};
+const HI={book:'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 8h6M9 12h6',car:'M4 16v-4l2-6h12l2 6v4zM4 12h16M7 16v2.500M17 16v2.500',dig:'M14 4l6 6M17 7l-7 7M12 11l-6 2-2 7 7-2 2-6',pin:'M12 21c-5-6-7-8.500-7-12a7 7 0 0 1 14 0c0 3.500-2 6-7 12zM12 6.500a2.500 2.500 0 1 0 .01 0',map:'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'};
+const heading=(t,keep=60,icon='book')=>{if(y>TOP+4)y+=16;need(34+keep);const oy=y;ops.push(()=>{c.fillStyle=GREEN;c.beginPath();c.arc(L+14,oy+14,14,0,7);c.fill();c.save();c.translate(L+5.500,oy+5.500);c.scale(.71,.71);c.strokeStyle='#fff';c.lineWidth=2.200;c.lineCap=c.lineJoin='round';c.stroke(new Path2D(HI[icon]));c.restore()});text(t,L+37,y,Z(23),INK);y+=37};
+const para=(t,f=B(14.5),color=INK,lh=21)=>{const a=wrap(t,f,CW);a.forEach((l,i)=>{need(i===a.length-2&&i?lh*2:lh);if(l)text(l,L,y,f,color);y+=lh})};
 const ref=(a,href)=>a?{t:a,f:M(13),c:SOFT,lh:19,href}:null;
 // A tinted card with words on the left and photos beside and below. Falls back to plain text if it is longer than a page.
 function card(e,tint='#fff7ea'){
@@ -34,7 +37,7 @@ function card(e,tint='#fff7ea'){
   const add=(t,f,color,lh,href)=>wrap(t,f,tw).forEach(t=>lines.push({t,f,c:color,lh,href}));
   add(e.h,Z(18),INK,24);if(e.meta)add(e.meta,B(13.5),SOFT,19);for(const i of e.items||[])add(i,M(14),INK,20);if(e.note)add(e.note,B(14),INK,20);if(e.again)add('Place to revisit',M(13),GREEN,19);const r=ref(e.ref,e.href);if(r)add(r.t,r.f,r.c,r.lh,r.href);
   const th=lines.reduce((a,l)=>a+l.lh,0),more=pics.slice(1),pw=(CW-28-30)/4,rows=Math.ceil(more.length/4),top=Math.max(th,side?90:0),h=top+22+rows*(84+10);
-  if(h>BOTTOM-32){for(const l of lines)for(const t of wrap(l.t,l.f,CW)){need(l.lh);text(t,L,y,l.f,l.c,ops,l.href);y+=l.lh}y+=8;grid(pics.map(id=>({id})));return}
+  if(h>BOTTOM-TOP){for(const l of lines)for(const t of wrap(l.t,l.f,CW)){need(l.lh);text(t,L,y,l.f,l.c,ops,l.href);y+=l.lh}y+=8;grid(pics.map(id=>({id})));return}
   need(h);box(L,y,CW,h,12,tint);let ty=y+10;for(const l of lines){text(l.t,L+14,ty,l.f,l.c,ops,l.href);ty+=l.lh}
   if(side)photo(pics[0],R-10-130,y+11,130,88);
   more.forEach((id,i)=>photo(id,L+14+(i%4)*(pw+10),y+11+top+10+Math.floor(i/4)*94,pw,84,8));y+=h+9;
@@ -75,11 +78,11 @@ if(m.hero){photo(m.hero,L,y,CW,200);y+=212}
 if(m.people)para('With '+m.people,M(14.5));
 for(const w of m.walked)para('Walked '+w,M(14.5));
 if(m.notes){heading(m.about,40);para(m.notes)}
-if(m.bases.length){heading(m.bases.length>1?'Parking and camp':m.bases[0].h,90);for(const b of m.bases)card(b,'#eef3e2')}
-if(m.holes.length){heading('Hole by hole',110);m.holes.forEach(h=>card(h))}
-if(m.finds.length){heading(m.holes.length?'Other finds and spots':'Finds and spots',110);m.finds.forEach(h=>card(h))}
-if(m.spots.length>1||m.route.length){heading(m.route.length?'Your route':'Where they were',235);plot(m.spots,m.route)}
-if(m.days.length){heading('Trip diary',120);for(const d of m.days){need(130);if(m.days.length>1||m.dayTitles){text(d.h,L,y,Z(18),GREEN);y+=26}
+if(m.bases.length){heading(m.bases.length>1?'Parking and camp':m.bases[0].h,90,'car');for(const b of m.bases)card(b,'#eef3e2')}
+if(m.holes.length){heading('Hole by hole',110,'dig');m.holes.forEach(h=>card(h))}
+if(m.finds.length){heading(m.holes.length?'Other finds and spots':'Finds and spots',110,'pin');m.finds.forEach(h=>card(h))}
+if(m.spots.length>1||m.route.length){heading(m.route.length?'Your route':'Where they were',235,'map');plot(m.spots,m.route)}
+if(m.days.length){heading('Trip diary',120,'cal');for(const d of m.days){need(130);if(m.days.length>1||m.dayTitles){text(d.h,L,y,Z(18),GREEN);y+=26}
   for(const s of d.says){const f=B(14.5);need(21);if(s.time){text(s.time,L,y,M(14.5),INK)}const ind=s.time?52:0;for(const l of wrap(s.text,f,CW-ind)){need(21);text(l,L+ind,y,f,INK);y+=21}y+=6}
   if(d.shots.length){y+=4;grid(d.shots)}}}
 // ---- Paint, then pack ----
