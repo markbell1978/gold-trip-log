@@ -181,6 +181,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 .pop svg.rvs>g~*:not(#rvw),.pop svg.cs>g{animation:rise .6s cubic-bezier(.3,1.5,.6,1) backwards}.pop svg.rvs>g~*:nth-child(odd):not(#rvw),.pop svg.cs>g:nth-child(odd){animation-delay:.09s}.pop .sosh:not(.frh):not(.maph) svg.rvs>g{animation:flyin .9s cubic-bezier(.2,.9,.3,1) backwards}
 @media(prefers-reduced-motion:reduce){.pop svg *{animation:none!important}}
 .popd{font-weight:600;margin:6px 0 0}
+.kpb{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin:0;border:0;border-radius:12px;background:light-dark(#fdf0cb,#46370f);font-weight:600}.kpb[hidden]{display:none}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>My Prospecting Journal</h1><p>Opening your logbook…</p></div></div>
 
@@ -1185,9 +1186,13 @@ let undo=null;const locOf=x=>x&&hasPos(x)?{lat:x.lat,lng:x.lng,alt:x.alt??null,d
 const seen=id=>{const p=snaps.find(p=>p.photo===id);if(p)return{col:'photos',d:p,what:'photo'};const f=finds.find(f=>f.photos?.includes(id));return f&&{col:'finds',d:f,what:f.kind==='Hole'?'hole':'find'}};
 function viewer(id,said=''){
   if(!okId(id))return;const o=!form&&seen(id),d=o&&o.d,has=d&&hasPos(d),own=d&&locOf(d.own),v=$('pv');if(!v.open)undo=null;
-  v.innerHTML=`<img src="_blob/${id}" alt="${esc(d&&d.note||'Photo')}"><div class="set">${o?`<p id="pvs" role="status">${esc(said||(has?'Location of this '+o.what+': '+spotText(d.lat,d.lng):'No location saved for this '+o.what+'.'))}</p>${undo?`<button data-a="undospot" data-id="${id}">Undo</button>`:own&&!sameLoc(own,d)?`<button class="gold" data-a="ownspot" data-id="${id}">Set location to where this photo was taken</button>`:own?'<p><small>This is where the photo was taken.</small></p>':`<label class="pick gold">Set location to where this photo was taken<input type="file" accept="image/*" data-spot="${id}"></label><small>Choose the same photo again so its GPS can be read. On iPhone, tap Photo Library, then Options, and switch Location on.</small>`}`:''}<button data-a="unview">Close</button></div>`;
+  v.innerHTML=`<img src="_blob/${id}" alt="${esc(d&&d.note||'Photo')}"><div class="set">${o?`<p id="pvs" role="status">${esc(said||(has?'Location of this '+o.what+': '+spotText(d.lat,d.lng):'No location saved for this '+o.what+'.'))}</p>${undo?`<button data-a="undospot" data-id="${id}">Undo</button>`:own&&!sameLoc(own,d)?`<button class="gold" data-a="ownspot" data-id="${id}">Set location to where this photo was taken</button>`:own?'<p><small>This is where the photo was taken.</small></p>':`<label class="pick gold">Set location to where this photo was taken<input type="file" accept="image/*" data-spot="${id}"></label><small>Choose the same photo again so its GPS can be read. On iPhone, tap Photo Library, then Options, and switch Location on.</small>`}`:''}<button data-a="keeppic" data-id="${id}">Save to my Photos</button><button data-a="unview">Close</button></div>`;
   if(!v.open)v.showModal();
 }
+// A web app can't put a photo in the phone's library by itself, so these hand it to the share menu, which has Save Image
+const picName=()=>'prospecting-'+today()+'-'+clock().replace(':','')+'.jpg';
+async function keepPic(id,btn){if(!okId(id)||!window.vault?.photo)return;const was=btn.textContent;try{const f=await vault.photo(id);await vault.handOver(picName(),f);btn.textContent=was}catch(e){btn.textContent=e?.name==='AbortError'?was:"Couldn't save it. Try again."}}
+async function keepShot(btn){const F=form,f=F?.shot;if(!f)return;const say=t=>{if(btn.isConnected)btn.lastChild.textContent=t};try{await vault.handOver(/\.\w+$/.test(f.name||'')?f.name:picName(),f);F.shot=null;say('Saved or shared');btn.disabled=true}catch(e){if(e?.name!=='AbortError')say("Couldn't save it. Tap to try again.")}}
 async function setSpot(id,g,back){
   const o=seen(id);if(!o||!g||!db)return;const was=locOf(o.d)||{lat:null,lng:null,alt:null,dir:null,acc:null},{id:key,...d}=o.d;Object.assign(d,locOf(g)||{lat:null,lng:null,alt:null,dir:null,acc:null});if(o.col==='photos'&&g.own)d.own=locOf(g);
   const tell=m=>{if($('pv').open)viewer(id,m)};
@@ -1357,7 +1362,7 @@ const FI={car:'<path d="M4 16v-4l2-6h12l2 6v4zM4 12h16M7 16v2.500M17 16v2.500"/>
 const fi=(k,z=24)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FI[k]}</svg>`;
 const fold=(id,icon,title,sub,body,on)=>`<details class="fd" id="${id}" ${on?'open':''}><summary>${fi(icon)}<span><b>${title}</b><small id="${id}s">${sub}</small></span></summary><div class="fdb">${body}</div></details>`;
 const flick=(id,icon,title,sub,on)=>`<label class="fk">${fi(icon)}<span><b>${title}</b><small id="${id}s">${sub}</small></span><input type="checkbox" role="switch" id="${id}" ${on?'checked':''}></label>`;
-const snapBtns=many=>assets?`<div class="two snap"><label class="main">${fi('cam',28)}Take a photo<input id="f-cam" type="file" accept="image/*" capture="environment"></label><label>${fi('pic',28)}Choose ${many?'photos':'a photo'}<input id="f-file" type="file" accept="image/*" multiple></label></div>`:'';
+const snapBtns=many=>assets?`<div class="two snap"><label class="main">${fi('cam',28)}Take a photo<input id="f-cam" type="file" accept="image/*" capture="environment"></label><label>${fi('pic',28)}Choose ${many?'photos':'a photo'}<input id="f-file" type="file" accept="image/*" multiple></label></div><button type="button" class="kpb" id="kpb" data-a="keepshot" ${form?.shot?'':'hidden'}>${fi('pic',22)}Save that photo to my Photos too</button>`:'';
 const rTree=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-2 0Q1-16-1-30M0-16L9-28" stroke="#6b3d26" stroke-width="4" fill="none" stroke-linecap="round"/><path fill="var(--leaf)" d="M-20-30C-24-42-12-50-4-46 0-58 18-56 19-44 28-40 24-26 14-27 6-20-14-20-20-30Z"/><path fill="var(--leaf2)" d="M-16-34C-18-42-8-47-3-42 2-52 14-50 14-42 6-44 0-38-4-37-8-34-13-32-16-34Z"/></g>`;
 const plank=(id,x,y,w,t,z)=>`<g transform="translate(${x} ${y}) rotate(-2)"><path d="M${-w/2}-21H${w/2-15}L${w/2} 0 ${w/2-15} 21H${-w/2}Z" fill="#3d2112" transform="translate(0 4)"/><path d="M${-w/2}-21H${w/2-15}L${w/2} 0 ${w/2-15} 21H${-w/2}Z" fill="#b97a48"/><path d="M${8-w/2}-13H${w/4}M${-w/4} 14H${w/3}" stroke="#96592f" stroke-width="2" stroke-linecap="round"/><text id="${id}" data-w="${w-34}" data-z="${z}" x="-5" y="8" text-anchor="middle" font-size="${z}">${esc(t)}</text></g>`;
 const dayland=(h,art,sx=318,sy=h-196)=>`<svg class="rvs" viewBox="0 0 390 ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="${sx}" cy="${sy}" r="36" fill="#ffe9a8" opacity=".55"/><circle cx="${sx}" cy="${sy}" r="21" fill="#f5b921"/><g transform="translate(0 ${h-300})"><path fill="var(--far)" d="M0 192C60 110 110 130 165 170S260 166 300 126 360 112 390 148V300H0Z"/><path fill="var(--hill)" d="M0 222C60 172 130 186 190 212S320 200 390 178V300H0Z"/><path fill="var(--bank)" d="M0 240C120 226 260 238 390 228V300H0Z"/><path d="M162 236C190 252 74 262 34 300H140C120 276 214 264 176 235Z" fill="var(--water)"/><path d="M104 268q10-5 20 0t20 0M70 288q10-5 20 0t20 0" fill="none" stroke="var(--water2)" stroke-width="2.500" stroke-linecap="round"/>${rTree(22,250,.7)}${rTree(364,262,.95)}</g>${art}</svg>`;
@@ -1570,7 +1575,7 @@ function tripDates(F,d){
   const from=a.value&&a.value<d?a.value:d,last=[a.value,b.value,d].sort().pop();a.value=from;b.value=last>from?last:'';F.auto=a.value+'|'+b.value;
 }
 async function addPhotos(inp){
-  const F=form,files=[...inp.files],ins=['f-file','f-cam'].map($).filter(Boolean),lock=v=>ins.forEach(x=>x.disabled=v);lock(true);$('save').disabled=true;err('');
+  const F=form,files=[...inp.files],ins=['f-file','f-cam'].map($).filter(Boolean);if(inp.id==='f-cam'&&files[0]){F.shot=files[0];if($('kpb')){$('kpb').hidden=false;$('kpb').disabled=false;$('kpb').lastChild.textContent='Save that photo to my Photos too'}}const lock=v=>ins.forEach(x=>x.disabled=v);lock(true);$('save').disabled=true;err('');
   for(const file of files){
     try{
       $('ph').insertAdjacentHTML('beforeend','<p class="hint">Adding photo…</p>');
@@ -1601,7 +1606,7 @@ document.addEventListener('click',e=>{
     spothere(){const [la,ln]=b.dataset.ll.split(',').map(Number),t=trips.find(t=>t.id===mt&&!fromOf(t))||todays();map?.closePopup();open({kind:'find',spot:true,trip:t?t.id:'new',again:true,v:{wu:unit,kind:'Just a spot',pos:la+', '+ln}})},
     spot(){const t=trips.find(t=>t.id===id)||todays();open({kind:'find',spot:true,trip:t?t.id:'new',again:true,v:{wu:unit,kind:'Just a spot'}});here()},
     here:()=>here(id),pickme:()=>picker?.me(),guide:()=>guide(b.dataset.ll.split(',').map(Number),b.dataset.n,b.dataset.note,b.dataset.pic),unguide:()=>$('gd').close(),me(){centre()},
-    view(){viewer(id)},ownspot(){const p=seen(id);if(p)setSpot(id,p.d.own)},undospot(){const u=undo;undo=null;if(u)setSpot(id,u,true)},unview:()=>$('pv').close(),
+    view(){viewer(id)},ownspot(){const p=seen(id);if(p)setSpot(id,p.d.own)},undospot(){const u=undo;undo=null;if(u)setSpot(id,u,true)},unview:()=>$('pv').close(),keeppic(){keepPic(id,b)},keepshot(){keepShot(b)},
     hideinstall(){store.set('noinstall',1);render()},install(){ask?.prompt();ask=null},
     safe:()=>go('backup'),backup:()=>backup(b),handover:()=>vault.handOver('prospecting-backup-'+today()+'.json',ready2).then(()=>{store.set('backed',Date.now());ready2=null;render()}).catch(()=>{}),
     gmaps:()=>askDrive(id,b.dataset.ll),nogmaps:()=>$('gm').close(),addbase(){$('gm').close();const w=trips.find(x=>x.id===id);if(w)openBase(w)},
