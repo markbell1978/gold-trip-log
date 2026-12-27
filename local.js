@@ -41,11 +41,13 @@ async function restore(file){
 }
 // Sound recording. done resolves with the sound even if the phone cuts it short.
 const canRecord=!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
-async function record(tick){
+async function record(tick,level){
   const st=await navigator.mediaDevices.getUserMedia({audio:true}),type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t));
   const m=new MediaRecorder(st,{...(type?{mimeType:type}:{}),audioBitsPerSecond:48000}),bits=[],t0=Date.now();m.ondataavailable=e=>{if(e.data.size)bits.push(e.data)};
+  // How loud it is, for the picture on screen. The recording works without it
+  let ac=null,lt=0;try{ac=new(window.AudioContext||webkitAudioContext)();ac.resume?.();const an=ac.createAnalyser(),d=new Uint8Array(an.fftSize=512);ac.createMediaStreamSource(st).connect(an);lt=setInterval(()=>{an.getByteTimeDomainData(d);let q=0;for(const x of d)q+=((x-128)/128)**2;level?.(Math.min(1,Math.sqrt(q/d.length)*5))},100)}catch{}
   const timer=setInterval(()=>tick((Date.now()-t0)/1000),500);
-  const done=new Promise(ok=>{m.onstop=()=>{clearInterval(timer);st.getTracks().forEach(t=>t.stop());ok({blob:new Blob(bits,{type:(m.mimeType||type||'audio/mp4').split(';')[0]}),secs:(Date.now()-t0)/1000})}});
+  const done=new Promise(ok=>{m.onstop=()=>{clearInterval(timer);clearInterval(lt);ac?.close().catch(()=>{});st.getTracks().forEach(t=>t.stop());ok({blob:new Blob(bits,{type:(m.mimeType||type||'audio/mp4').split(';')[0]}),secs:(Date.now()-t0)/1000})}});
   st.getAudioTracks()[0].onended=()=>{if(m.state!=='inactive')m.stop()};m.start(1000);tick(0);
   return{stop(){if(m.state!=='inactive')m.stop()},done};
 }
