@@ -177,9 +177,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 .bhb,.tell1{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;border-radius:14px;padding:11px 14px;text-align:left;line-height:1.3}.bhb{background:light-dark(#fdf0cb,#46370f)}.bhb[hidden]{display:none}.bhb svg{color:light-dark(#8a5a00,#f5b921)}.tell1{width:100%;border:0;background:light-dark(#eef3e2,#2b3520);color:var(--ink);min-height:64px;font-weight:400}.tell1 svg{color:light-dark(#43692c,#b4d086)}:is(.bhb,.tell1) b{display:block;font:700 18px "Zilla Slab",Georgia,serif}:is(.bhb,.tell1) small{display:block;font-size:14.500px;color:var(--soft)}#tgs:empty{display:none}.cwho{display:flex;flex-wrap:wrap;gap:7px;margin:-2px 0 4px}.cwb{border:2px solid transparent;border-radius:22px;background:light-dark(#eef3e2,#2b3520);min-height:42px;padding:0 13px;font-weight:600;font-size:15px}.cwb[aria-pressed=true]{background:var(--gold);color:#2a130c}
 .ttl{font-weight:600}.ttl input{margin-top:6px;font-weight:400}
 .frt{margin:10px 0 12px}#frhow{margin-bottom:26px}
-@keyframes rise{from{translate:0 90px}}@keyframes flyin{from{translate:150px -50px}}
-.pop svg.rvs>g~*:not(#rvw),.pop svg.cs>g{animation:rise .6s cubic-bezier(.3,1.5,.6,1) backwards}.pop svg.rvs>g~*:nth-child(odd):not(#rvw),.pop svg.cs>g:nth-child(odd){animation-delay:.09s}.pop .sosh:not(.frh):not(.maph) svg.rvs>g{animation:flyin .9s cubic-bezier(.2,.9,.3,1) backwards}
-@media(prefers-reduced-motion:reduce){.pop svg *{animation:none!important}}
 .popd{font-weight:600;margin:6px 0 0}
 .kpb{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin:0;border:0;border-radius:12px;background:light-dark(#fdf0cb,#46370f);font-weight:600}.kpb[hidden]{display:none}
 .band.tpa{background:none;color:inherit;padding:0}.tpa>p{margin:0 0 12px;color:var(--soft)}.tpt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0}.tpt button{border:0;border-radius:14px;background:#3f5f28;color:#fff;min-height:88px;padding:10px 4px;margin:0;display:grid;justify-items:center;align-content:center;gap:6px;font-size:14.500px;font-weight:600;line-height:1.2;text-align:center}.tpt button>svg{color:#f5d06a}.tpt .main{background:#f5b921;color:#2a130c}.tpt .main>svg{color:#2a130c}
@@ -1124,10 +1121,7 @@ async function findOnMap(id){
   show();for(const k of ['land','towns','lakes','states','rivers','roads']){try{geo[k]??=await shape(k)}catch{}if(picker?.m!==m)return;k==='towns'?label(m,names):g.layer.redraw()}
 }
 $('pk').addEventListener('close',()=>{picker?.end();$('pk').innerHTML=''});
-// The picture at the top of a page springs up when you arrive, not on every redraw
-let popAt='',popT=0;const springUp=()=>{const c=document.documentElement.classList;c.add('pop');clearTimeout(popT);popT=setTimeout(()=>c.remove('pop'),1100)};
 function render(){
-  if(popAt!==location.hash){popAt=location.hash;springUp()}
   const t=cur(),keep=document.activeElement?.id==='q';ro.disconnect();
   if(location.hash==='#map')return mapView();if(map){unlive?.();unlive=null;over=null;map.remove();map=null}
   if(location.hash!=='#back'){unback?.();unback=null}
@@ -1488,7 +1482,7 @@ let lvls=[];
 const flames=v=>{lvls=v==null?[]:[...lvls,v].slice(-WAVES);const w=$('rvw'),f=$('rvf');if(!w)return;w.setAttribute('opacity',v==null?0:1);const n=w.children.length;[...w.children].forEach((r,i)=>{const h=4+(lvls[lvls.length-n+i]||0)*44,y=+(r.dataset.y??=r.getAttribute('y'))+2;r.setAttribute('height',h.toFixed(1));r.setAttribute('y',(y-h/2).toFixed(1))});if(f&&!matchMedia('(prefers-reduced-motion:reduce)').matches)f.setAttribute('transform',`scale(${(1+(v||0)*.18).toFixed(2)} ${(1+(v||0)*.5).toFixed(2)})`)};
 const recUI=()=>{const b=$('rc');if(!b)return;const on=!!rec;b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Stop recording':form?.clips?.length?'Record another':'Record')};
 function open(f){
-  if(form!==f)springUp();form=f;f.v??={};if(!f.id&&['find','hole','note'].includes(f.kind)&&(!f.v.date||f.v.date===f.v.auto))f.v.date=f.v.auto=tripDay(f.trip);if(f.v.kind==='Place to revisit'){f.v.kind='Just a spot';f.again=true}f.photos??=[];if(f.kind==='photos'){f.items=(f.items||[]).filter(p=>okId(p.photo)&&okId(p.id))}if(f.kind==='trip'||f.kind==='note'&&!f.id)f.shots=(f.shots||[]).filter(p=>okId(p.photo)&&okId(p.id));if(f.kind==='hole')f.rows=f.rows?.length?f.rows:[{what:thingList(typeIn(f))[0]}];const O=f.kind==='hole',N=f.kind==='note',T=f.kind==='trip',P=f.kind==='photos',B=f.kind==='base',C=f.kind==='contact',Y=T||C?'':typeIn(f);if(T)f.v.type=f.id?typeOf(f.v):TYPES[f.v.type]?f.v.type:lastType();
+  form=f;f.v??={};if(!f.id&&['find','hole','note'].includes(f.kind)&&(!f.v.date||f.v.date===f.v.auto))f.v.date=f.v.auto=tripDay(f.trip);if(f.v.kind==='Place to revisit'){f.v.kind='Just a spot';f.again=true}f.photos??=[];if(f.kind==='photos'){f.items=(f.items||[]).filter(p=>okId(p.photo)&&okId(p.id))}if(f.kind==='trip'||f.kind==='note'&&!f.id)f.shots=(f.shots||[]).filter(p=>okId(p.photo)&&okId(p.id));if(f.kind==='hole')f.rows=f.rows?.length?f.rows:[{what:thingList(typeIn(f))[0]}];const O=f.kind==='hole',N=f.kind==='note',T=f.kind==='trip',P=f.kind==='photos',B=f.kind==='base',C=f.kind==='contact',Y=T||C?'':typeIn(f);if(T)f.v.type=f.id?typeOf(f.v):TYPES[f.v.type]?f.v.type:lastType();
   if(f.kind==='find'&&(f.spot||f.id))f.v.trip??=f.trip;
   const R=T||N||C||f.kind==='find';dlg.className=R?'rv':'';dlg.style.setProperty('--rh',T||C?'236px':N?'286px':'272px');
   dlg.innerHTML=R?rvForm(f):`<h2 id="dt">${B?'Parking and camp':P?(f.id?'Edit photo':'Add photos'):f.id?'Edit hole':'Add a hole'}</h2>${f.home?`<p class="soft">Saving to ${esc(trips.find(t=>t.id===f.trip)?.name||'a new trip for today')}</p>`:''}<form id="fm" novalidate>`+(B?baseForm(f):P?
