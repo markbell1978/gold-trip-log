@@ -196,6 +196,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 .rfa{display:flex;align-items:center;gap:10px;padding:10px 0;text-decoration:none;color:inherit;border-top:1px solid var(--line);min-height:48px}.rfc h3+.rfa{border-top:0}.rfa>span{flex:1;min-width:0;display:grid;gap:2px}.rfa b{font-weight:600;overflow-wrap:anywhere}a.rfa b{text-decoration:underline;text-decoration-color:light-dark(#b9a898,#6d5a4c);text-underline-offset:3px}.rfa small{color:var(--soft);font-size:14px;line-height:1.35;overflow-wrap:anywhere}.rfa em{font-style:normal;font-size:12px;font-weight:700;border-radius:10px;padding:3px 8px;background:light-dark(#eef3e2,#2b3520);color:light-dark(#3f5f28,#b4d086);white-space:nowrap}.rfa>svg{flex:none;color:var(--soft)}.rfp>#rfo{padding-bottom:60px}
 .rfmq{width:100%;border-radius:22px;min-height:48px;padding:0 16px;margin:10px 0 0}
 .sosl{display:grid;gap:4px;font-size:14px;color:var(--soft);margin:10px 0 4px}.sosl select{min-height:44px}
+.tdel{text-align:center;margin:26px 0 70px}.tdel button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:22px;border:1.5px solid currentColor;background:none;font-weight:600}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>Prospector's Toolkit</h1><p>Opening your logbook…</p></div></div>
 
@@ -1180,7 +1181,7 @@ function trip(t){
   ${f.filter(hasPos).length>1?`<section style="padding-top:26px"><div class="row" style="justify-content:space-between"><h2>Where they were</h2><button data-a="map" data-id="${esc(t.id)}">Open on the map</button></div><svg id="plot" role="img" aria-label="Plot of find locations, north up"></svg></section>`:''}
   <section class="days" style="padding-top:28px"><div class="row" style="justify-content:space-between"><h2>Trip diary</h2><button data-a="newnote">${talksOf(t.id).length?'Add another voice note':'Add a voice note'}</button></div>${diary(t.id)}</section>
   ${f.some(isPlace)?`<section style="padding-top:36px"><h2 style="margin-bottom:14px">Places worth knowing</h2>${f.filter(isPlace).map(foundCard).join('')}</section>`:''}
-  <section style="padding-block:36px 60px"><h2 style="margin-bottom:14px">${k==='gold'?'Other finds and samples':k==='detect'?'Other finds':k==='fossil'?'Fossils you found':'Minerals you found'}</h2>${f.filter(x=>x.kind!=='Hole'&&!isPlace(x)).map(foundCard).join('')||`<p class="soft">${k==='gold'?"Nothing here. Use Save this spot for gold that didn't come from a hole, such as panning.":k==='detect'?"Nothing here. Use Save this spot for anything you didn't log with a hole.":`Nothing here yet. Tap Save this spot to log your first.`}</p>`}</section></main></div>`;
+  <section style="padding-block:36px 26px"><h2 style="margin-bottom:14px">${k==='gold'?'Other finds and samples':k==='detect'?'Other finds':k==='fossil'?'Fossils you found':'Minerals you found'}</h2>${f.filter(x=>x.kind!=='Hole'&&!isPlace(x)).map(foundCard).join('')||`<p class="soft">${k==='gold'?"Nothing here. Use Save this spot for gold that didn't come from a hole, such as panning.":k==='detect'?"Nothing here. Use Save this spot for anything you didn't log with a hole.":`Nothing here yet. Tap Save this spot to log your first.`}</p>`}</section><p class="tdel"><button class="danger" data-a="deltrip"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>Delete this trip</button></p></main></div>`;
   for(const x of ['sg1','sg2'])paintSign(x,$(x).textContent);
   if($('plot'))ro.observe($('plot'));
 }
@@ -2166,7 +2167,19 @@ async function refMapOn(){
 }
 // STORE VERSION: when the app goes on the App Store, change this link to the store page (see README, 'Before the store version')
 const APPURL='https://markbell1978.github.io/gold-trip-log/';
-const refActs=(b,id)=>({async shareapp(){const text="Prospector's Toolkit: a free logbook for gold panning, detecting, fossil and mineral trips. Open the link, then add it to your home screen.";try{if(navigator.share){await navigator.share({title:"Prospector's Toolkit",text,url:APPURL});return}await navigator.clipboard.writeText(text+' '+APPURL);say('Link copied. Paste it into a message to a friend.')}catch(e){if(e?.name!=='AbortError')say('Send your friend this link: '+APPURL)}},refs(){say('');go('refs')},refkind(){refK=id;refDraw()},refpick(){const x=refHits?.[+id];if(x){if($('rq'))$('rq').value=x.name;refSet(x.lat,x.lng,x.name,true,x.zone)}},
+// Deleting a whole trip: say exactly what goes, and ask first
+async function delTrip(t){
+  if(!t)return;const fs=of(t.id),ps=snaps.filter(p=>p.trip===t.id),ns=talks.filter(n=>n.trip===t.id),n=(c,w)=>c?`${c} ${w}${c===1?'':'s'}`:'',what=[n(fs.length,'find or hole').replace('find or holes','finds and holes'),n(ps.length,'photo'),n(ns.length,'note')].filter(Boolean);
+  if(!confirm(`Are you sure you want to delete "${t.name||'this trip'}"?\n\n${what.length?'This also deletes its '+what.join(', ').replace(/, ([^,]*)$/,' and $1')+'. ':''}This cannot be undone.`))return;
+  try{
+    for(const x of [t.park,t.camp])if(okId(x?.photo))assets?.delete(x.photo).catch(()=>{});
+    for(const x of ns){await wait(db.doc('notes/'+x.id).delete());for(const c of clipsOf(x))assets?.delete(c.id).catch(()=>{})}
+    for(const x of ps){await wait(db.doc('photos/'+x.id).delete());assets?.delete(x.photo).catch(()=>{})}
+    for(const x of fs){await wait(db.doc('finds/'+x.id).delete());for(const q of x.photos||[])assets?.delete(q).catch(()=>{})}
+    await wait(db.doc('trips/'+t.id).delete());go('');say(`Deleted "${t.name||'the trip'}".`);
+  }catch{say("That didn't finish deleting. Check the trip and try again.")}
+}
+const refActs=(b,id)=>({deltrip(){return delTrip(cur())},async shareapp(){const text="Prospector's Toolkit: a free logbook for gold panning, detecting, fossil and mineral trips. Open the link, then add it to your home screen.";try{if(navigator.share){await navigator.share({title:"Prospector's Toolkit",text,url:APPURL});return}await navigator.clipboard.writeText(text+' '+APPURL);say('Link copied. Paste it into a message to a friend.')}catch(e){if(e?.name!=='AbortError')say('Send your friend this link: '+APPURL)}},refs(){say('');go('refs')},refkind(){refK=id;refDraw()},refpick(){const x=refHits?.[+id];if(x){if($('rq'))$('rq').value=x.name;refSet(x.lat,x.lng,x.name,true,x.zone)}},
   refme(){const s=$('rfms'),use=p=>{refSet(p.lat,p.lng,'Where I am now',true);if(s)s.textContent='Showing sources for where you are.'};if(fix&&Date.now()-fix.at<120000)return use(fix);if(s)s.textContent='Finding where you are…';let off;off=gps((p,e)=>{if(!p){if(s)s.textContent=e||"Couldn't find where you are.";off?.();return}off?.();if(location.hash==='#refs')use(p)})}});
 function sosView(){
   if(!$('sos')){
