@@ -188,6 +188,12 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 .trips{display:block;padding:2px 12px;margin-bottom:60px;border-radius:16px;background:light-dark(#fdf6ea,#26170f)}.trips li:not(.soft){background:none;border-radius:0}.trips>li+li{border-top:1px solid var(--line)}.trips>li{contain-intrinsic-size:auto 76px}
 .trips button{display:flex;align-items:center;gap:11px;padding:10px 0;border-radius:0;min-height:74px}.trips button>img,.trips button>svg:not(.chv){width:54px;height:54px;flex:none;border-radius:12px;margin:0}.trips .tw{flex:1;min-width:0;display:grid;gap:2px}.trips h3{font-size:18px;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.trips .tw .soft{font-size:14px;line-height:1.3;overflow-wrap:anywhere}.trips .num{font-size:17px}.trips button>svg.chv{width:18px;height:18px;flex:none;margin:0;background:none;border-radius:0;color:var(--soft);opacity:.6}
 .trips{margin-bottom:0}.more3{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:14px;background:light-dark(#eef3e2,#2b3520);font-weight:600}.emg{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin:18px 0 26px;border:0;border-radius:14px;background:#a3271c;color:#fff;font-weight:600;font-size:16px}
+.rfq{display:flex;gap:8px;margin:4px 0 0}.rfq input{flex:1;min-width:0;border-radius:22px;min-height:48px;padding:0 16px;margin:0}.rfq button{min-height:48px;border-radius:22px;padding:0 18px;margin:0}
+.rhl{list-style:none;margin:8px 0 0;padding:2px 12px;border-radius:14px;background:light-dark(#fdf6ea,#26170f)}.rhl li+li{border-top:1px solid var(--line)}.rhl button{width:100%;text-align:left;border:0;background:none;padding:10px 0;display:grid;gap:2px;min-height:48px;border-radius:0}.rhl small{color:var(--soft);font-weight:400}
+.rfmw{margin-top:12px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}#rfm{height:min(46vh,300px);background:var(--field)}.rfb{margin-top:8px;align-items:center;gap:10px}.rfb button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:22px;background:light-dark(#eef3e2,#2b3520);min-height:44px;font-weight:600;white-space:nowrap}.rfb .soft{flex:1;min-width:140px;font-size:14px}
+.rfh{margin-top:18px}.rfh h2{font-size:26px}.rfp .pchips{margin-top:10px}.rft{font-size:21px;margin:22px 0 2px}.rfs{font-size:14px;margin:6px 0 0}
+.rfc{background:light-dark(#fdf6ea,#26170f);border-radius:16px;padding:12px 14px 4px;margin-top:10px}.rfc h3{font-size:18px;margin-bottom:2px}.rfc>.soft{padding-bottom:10px}
+.rfa{display:flex;align-items:center;gap:10px;padding:10px 0;text-decoration:none;color:inherit;border-top:1px solid var(--line);min-height:48px}.rfc h3+.rfa{border-top:0}.rfa>span{flex:1;min-width:0;display:grid;gap:2px}.rfa b{font-weight:600;overflow-wrap:anywhere}a.rfa b{text-decoration:underline;text-decoration-color:light-dark(#b9a898,#6d5a4c);text-underline-offset:3px}.rfa small{color:var(--soft);font-size:14px;line-height:1.35;overflow-wrap:anywhere}.rfa em{font-style:normal;font-size:12px;font-weight:700;border-radius:10px;padding:3px 8px;background:light-dark(#eef3e2,#2b3520);color:light-dark(#3f5f28,#b4d086);white-space:nowrap}.rfa>svg{flex:none;color:var(--soft)}.rfp>#rfo{padding-bottom:60px}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>Prospector's Toolkit</h1><p>Opening your logbook…</p></div></div>
 
@@ -869,7 +875,7 @@ const todays=()=>{const n=today();return trips.filter(t=>!fromOf(t)&&t.start<=n&
 // A note or photos added from the home page go to today's trip, or wait under 'new' until one is made on saving
 const homeDraft=k=>{const t=todays(),w=store.get(k+'new'),d=t&&store.get(k+t.id);if(t&&w&&!d){store.set(k+t.id,w);store.set(k+'new',null);return[t.id,w]}return[t?t.id:'new',t?d:w]};
 async function madeTrip(F){if(F.trip!=='new')return F.trip;const id=F.tripId??=newId(),d={name:'Trip on '+day(today()),area:'',start:today(),end:'',type:lastType(),way:lastType()==='gold'?'Scouting':'',hours:null,cost:null,people:'',notes:'',made:Date.now()};await wait(db.doc('trips/'+id).set(d));if(!trips.some(t=>t.id===id))trips.push({id,...d});return id}
-const ICON={gift:'<circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 3-6.500 6.500-6.500 1.700 0 3.200.6 4.400 1.600M18 13v8M14 17h8"/>',comp:'<circle cx="12" cy="12" r="9"/><path d="m15.800 8.200-2.300 5.300-5.300 2.300 2.300-5.300z"/>',bag:'<path d="M6 20V10a6 6 0 0 1 12 0v10zM9.500 4.500V3h5v1.500M9 20v-5h6v5M9 10.500h6"/>',sos:'<path d="M6.600 3 9.500 3.500l1.400 4.300L8.700 9.600c1 2.300 3.300 4.700 5.700 5.700l1.800-2.200 4.300 1.400.5 2.900c0 2-1.600 3.600-3.600 3.600C9.500 21 3 14.500 3 6.600 3 4.600 4.600 3 6.600 3ZM14 3.500a7 7 0 0 1 6.500 6.500"/>',who:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6.500 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.300 3.300 0 0 1 0 6.400M18 14.200c2.200.9 3.500 3 3.500 5.800"/>',pin:'<path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12Z"/><circle cx="12" cy="9" r="2.500"/>',map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14M15 6v14"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',cam:'<path d="M4 8h4l2-3h4l2 3h4v11H4Z"/><circle cx="12" cy="13" r="3.500"/>'};
+const ICON={refs:'<path d="M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2ZM20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2ZM7 7h1.500M7 10.500h1.500M15.500 7H17M15.500 10.500H17"/>',gift:'<circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 3-6.500 6.500-6.500 1.700 0 3.200.6 4.400 1.600M18 13v8M14 17h8"/>',comp:'<circle cx="12" cy="12" r="9"/><path d="m15.800 8.200-2.300 5.300-5.300 2.300 2.300-5.300z"/>',bag:'<path d="M6 20V10a6 6 0 0 1 12 0v10zM9.500 4.500V3h5v1.500M9 20v-5h6v5M9 10.500h6"/>',sos:'<path d="M6.600 3 9.500 3.500l1.400 4.300L8.700 9.600c1 2.300 3.300 4.700 5.700 5.700l1.800-2.200 4.300 1.400.5 2.900c0 2-1.600 3.600-3.600 3.600C9.500 21 3 14.500 3 6.600 3 4.600 4.600 3 6.600 3ZM14 3.500a7 7 0 0 1 6.500 6.500"/>',who:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6.500 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.300 3.300 0 0 1 0 6.400M18 14.200c2.200.9 3.500 3 3.500 5.800"/>',pin:'<path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12Z"/><circle cx="12" cy="9" r="2.500"/>',map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14M15 6v14"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',cam:'<path d="M4 8h4l2-3h4l2 3h4v11H4Z"/><circle cx="12" cy="13" r="3.500"/>'};
 const tile=(a,i,w,off)=>`<button data-a="${a}" ${off?'disabled':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[i]}</svg>${w}</button>`;
 let allTrips=false,listN=0;
 const moreBtn=()=>!query&&!kf&&listN>3?`<button class="more3" data-a="alltrips" aria-expanded="${allTrips}">${allTrips?'Show fewer trips':`Show all ${listN} trips`}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${allTrips?'m6 15 6-6 6 6':'m6 9 6 6 6-6'}"/></svg></button>`:'';
@@ -1136,6 +1142,8 @@ function render(){
   if(location.hash==='#calendar')return calView();
   if(location.hash==='#contacts')return peopleView();
   if(location.hash==='#pack')return kitView();
+  if(location.hash!=='#refs'&&refMap){refOff?.();refOff=null;refMap.remove();refMap=null;refDot=null}
+  if(location.hash==='#refs')return refsView();
   if(location.hash==='#sos')return sosView();
   if(location.hash==='#friends')return friendsView();
   if(location.hash==='#packlist')return kitListView();
@@ -1148,7 +1156,7 @@ function render(){
     const on=todays();
     view.innerHTML=`<header class="hero"><div class="wrap top"><h1 class="wm"><span>Prospector's</span> <b>Toolkit</b><svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C40 2 70 12 105 7S170 3 197 8" fill="none" stroke="#f5b921" stroke-width="5" stroke-linecap="round"/></svg></h1></div><svg id="ground" role="img" aria-label="A prospector panning beside a river"></svg></header>
     <div class="sheet"><main class="wrap"><p id="msg" role="status">${esc(note)}</p>${sums()}
-    <button class="main start" ${on?`data-a="open" data-id="${esc(on.id)}">Carry on with today's trip`:`data-a="newtrip" ${ready?'':'disabled'}>Start a trip`}</button><div class="tiles t8">${tile('spot','pin','Save this spot',!ready)}${tile('homenote','mic','Voice note',!ready)}${tile('askfriend','gift',"Add a friend's trip",!ready)}${tile('map','map','Map')}${tile('contacts','who','Contacts')}${tile('back','comp','Find my way back')}${tile('pack','bag','Packing list')}${tile('cal','cal','Calendar')}</div>${ready&&trips.length?`<div class="twin"><button class="main start" data-a="safe">Backup</button>${downloads?'<button class="main start" data-a="csv">Export spreadsheet</button>':''}</div>`:''}${backupDue()}${install()}
+    <button class="main start" ${on?`data-a="open" data-id="${esc(on.id)}">Carry on with today's trip`:`data-a="newtrip" ${ready?'':'disabled'}>Start a trip`}</button><div class="tiles">${tile('spot','pin','Save this spot',!ready)}${tile('homenote','mic','Voice note',!ready)}${tile('askfriend','gift',"Add a friend's trip",!ready)}${tile('map','map','Map')}${tile('contacts','who','Contacts')}${tile('back','comp','Find my way back')}${tile('pack','bag','Packing list')}${tile('cal','cal','Calendar')}${tile('refs','refs','References')}</div>${ready&&trips.length?`<div class="twin"><button class="main start" data-a="safe">Backup</button>${downloads?'<button class="main start" data-a="csv">Export spreadsheet</button>':''}</div>`:''}${backupDue()}${install()}
     ${trips.length?`<div class="row bar"><h2>Your trips</h2>${on?'<button data-a="newtrip">New trip</button>':''}${trips.length>4||query?`<input id="q" type="search" placeholder="Search trips and notes" aria-label="Search trips and notes" value="${esc(query)}">`:''}</div>${usedTypes().length>1?chips('kind',kf,usedTypes()):''}<ul class="trips" id="list">${list()}</ul><div id="more3">${moreBtn()}</div>`
     :ready?`<div class="empty"><h2>Your journal starts here</h2><p>Tap Start a trip and add your finds, photos and notes as you go. Each trip becomes a page here. It all works without signal.</p><button data-a="safe">Restore a backup</button></div>`:''}<button class="emg" data-a="sos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON.sos}</svg>Call emergency services</button>${ready&&crewsOn()?'<div class="row ends"><button data-a="groups">Groups</button></div>':''}${ready?'<p class="pvl"><a href="privacy.html">Privacy: how your information is used</a></p>':''}</main></div>`;
     if(keep&&$('q')){$('q').focus();$('q').setSelectionRange(query.length,query.length)}
@@ -1608,7 +1616,7 @@ async function csv(){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;if(b.tagName==='A')e.preventDefault();const id=b.dataset.id,t=cur();
-  ({...groupActs(b,id),...kitActs(b,id),...guideActs(b),lays:askLays,mstyle:mapStyle,findmap:()=>findOnMap(id),usepick:()=>picker?.use(),unpick:()=>$('pk').close(),unwalk:()=>dropWalk(b,id),back:()=>go('back'),sos:()=>go('sos'),sossend:()=>sosSend(),sosme(){const d=$('sosd');d.open=true;d.scrollIntoView({block:'start'})},open:()=>go('t-'+id),cal(){calM=today().slice(0,7);calD='';go('calendar')},day(){calD=calD===id?'':id;render()},month(){calM=shiftM(calM,+id);calD='';render()},jump(){calM=id;calD='';render()},
+  ({...groupActs(b,id),...kitActs(b,id),...refActs(b,id),...guideActs(b),lays:askLays,mstyle:mapStyle,findmap:()=>findOnMap(id),usepick:()=>picker?.use(),unpick:()=>$('pk').close(),unwalk:()=>dropWalk(b,id),back:()=>go('back'),sos:()=>go('sos'),sossend:()=>sosSend(),sosme(){const d=$('sosd');d.open=true;d.scrollIntoView({block:'start'})},open:()=>go('t-'+id),cal(){calM=today().slice(0,7);calD='';go('calendar')},day(){calD=calD===id?'':id;render()},month(){calM=shiftM(calM,+id);calD='';render()},jump(){calM=id;calD='';render()},
     tripon(){const s=store.get('draft-trip-')||{};open({kind:'trip',...s,v:{...s.v,start:id,end:''}})},map(){mt=id||'';fitted=false;go('map')},fit(){fit()},home:()=>{$('rp').close();go('')},csv,
     backs(){backS=id;document.querySelectorAll('#bso button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.id===id));fillBack()},backf(){backF=id;document.querySelectorAll('#bf button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.id===id));fillBack()},contacts:()=>go('contacts'),asksend:()=>askSend(id),sendthis:()=>askSend(id,true),picktrip:()=>pickTrip(id),makesend:()=>makeSend(b,id),send:()=>sendIt(b),unsend:()=>$('sh').close(),askfriend:()=>askFriend(),frask:()=>askTrip(),frsend:()=>whichTrip(),keepfriend:()=>keepFriend(b),kind(){kf=id;render()},alltrips(){allTrips=!allTrips;render();$('more3')?.querySelector('button')?.focus({preventScroll:true})},likes(){cf=id;render()},async favperson(){const c=people.find(x=>x.id===id);if(!c)return;const{id:_,...v}=c;pOpen.add(id);try{await wait(db.doc('contacts/'+id).set({...v,fav:!c.fav}))}catch(e){say(why(e))}},savemore(){if(form){form.more=true;$('save').click()}},tellgo:tellGo,newperson(){open({kind:'contact',...store.get('draft-contact-')})},fromphone:pickPeople,editperson(){const c=people.find(x=>x.id===id);if(c)open({kind:'contact',id,made:c.made,v:{...c,likes:likes(c)}})},
     newtrip(){open({kind:'trip',...store.get('draft-trip-')})},
@@ -1757,6 +1765,195 @@ const SERVE=[['Ambulance','Badly hurt or ill, with a road close by','<path d="M-
 ['Police, then mountain rescue','Hurt, stuck or lost on hills, moors or a remote river','<path d="M-23 15-8-13 3 6l5-8 15 17z" fill="#8a5a3a"/><path d="M-8-13-13.500-3l4 2 2.500-3 3 4 2-1z" fill="#fff7ea"/><path d="M-23 15q22-7 46 0v3h-46z" fill="#67873a"/><path d="M11 13V-9" stroke="#2a130c" stroke-width="2"/><path d="M11-10q6-3 11 0v8q-5-3-11 0z" fill="#b3261e"/><path d="M16.500-9v5M14-6.500h5" stroke="#fff" stroke-width="1.600"/>'],
 ['Fire service','Someone in trouble in a river or lake','<path d="M-23 7q6-5 11.500 0T0 7t11.500 0T23 7v11h-46z" fill="#5fa9c4"/><path d="M-19 13q4.500-3 9 0t9 0 9 0 9 0" fill="none" stroke="#a9dbe6" stroke-width="2" stroke-linecap="round"/><circle cy="-4" r="10" fill="none" stroke="#fff7ea" stroke-width="7"/><circle cy="-4" r="10" fill="none" stroke="#c62f26" stroke-width="7" stroke-dasharray="7.850 7.850" stroke-dashoffset="4"/><circle cy="-4" r="13.500" fill="none" stroke="#2a130c"/><circle cy="-4" r="6.500" fill="none" stroke="#2a130c"/>'],
 ['Coastguard','On a beach, at sea or by sea cliffs','<path d="M-23 9q6-5 11.500 0T0 9t11.500 0T23 9v9h-46z" fill="#5fa9c4"/><path d="M-19 14q4.500-3 9 0t9 0 9 0 9 0" fill="none" stroke="#a9dbe6" stroke-width="2" stroke-linecap="round"/><path d="M-19 0h38l-6 10h-27z" fill="#e8622a" stroke="#2a130c" stroke-width="1.500"/><path d="M-7-10H6l4 10H-9z" fill="#fff7ea" stroke="#2a130c" stroke-width="1.500"/><path d="M-4-7h8l2 4H-5z" fill="#4d8197"/><path d="M-1-10v-7l7 2.500-7 2.500" fill="#f5b921" stroke="#2a130c"/>']];
+// ---- References: public sources for a chosen place ----
+let refAt=null,refGot={},refRun=0,refHits=null,refK='',refLand='',refMap=null,refDot=null,refOff=null;
+const REFW='https://map.bgs.ac.uk/arcgis/services/GeoIndex_Onshore/minerals_wms/MapServer/WMSServer?',REFR='https://map.bgs.ac.uk/arcgis/rest/services/GeoIndex_Onshore/';
+// A rough guess at the country, so the right rules show first. The person can switch it.
+const lineAt=(pts,v)=>{if(v<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(v<=pts[i][0]){const [a,b]=pts[i-1],[c,d]=pts[i];return b+(d-b)*(v-a)/(c-a)}return pts.at(-1)[1]};
+const landOf=(la,lo)=>la>lineAt([[-3.07,54.99],[-2.68,55.12],[-2.48,55.35],[-2.2,55.47],[-2.03,55.81]],lo)&&!(lo<-3.07&&la<54.95)?'S':la>51.37&&la<53.45&&lo<(la>53.36?-3.3:la<51.6?-2.9:lineAt([[51.6,-2.66],[51.83,-2.7],[52.05,-3.05],[52.35,-3.1],[52.7,-3.05],[52.95,-2.8],[53.2,-2.92],[53.36,-3.1]],la))?'W':'E';
+const LANDS={E:'England',W:'Wales',S:'Scotland'};
+// [who it suits (g gold, d detecting, f fossils, m minerals, blank for all), countries, title, what you get, address, opens at the place]
+const REFS={
+  'Old maps and photos':[
+    ['','EWS','Old OS map, 1888 to 1913','Six-inch map laid over today. Shows old shafts, levels, quarries, lanes and field edges.',p=>`https://maps.nls.uk/geo/explore/#zoom=15&lat=${p.lat}&lon=${p.lng}&layers=6&b=1`,1],
+    ['','EWS','Old OS map, large scale, 1892 to 1914','The 25-inch map, the most detailed old map there is.',p=>`https://maps.nls.uk/geo/explore/#zoom=16&lat=${p.lat}&lon=${p.lng}&layers=168&b=1`,1],
+    ['','EWS','Old map beside a satellite photo','Slide between then and now.',p=>`https://maps.nls.uk/geo/explore/side-by-side/#zoom=15&lat=${p.lat}&lon=${p.lng}&layers=6&right=ESRIWorld`,1],
+    ['','EWS','Photos of this map square','Geograph: photos people have taken in this one-kilometre square.',p=>p.gr?`https://www.geograph.org.uk/gridref/${p.gr}`:'https://www.geograph.org.uk/',1],
+    ['','EWS','Satellite view','Google Maps, satellite photo.',p=>`https://www.google.com/maps/@?api=1&map_action=map&center=${p.lat},${p.lng}&zoom=15&basemap=satellite`,1],
+    ['','W','Welsh tithe maps, 1840s','Field names, owners and tenants from the 1840s.',p=>`https://places.library.wales/browse/${p.lat}/${p.lng}/14`,1],
+    ['','EWS','Britain from Above','Old aerial photos, 1919 to 1953.','https://www.britainfromabove.org.uk/'],
+    ['','E','Historic England aerial photos','Old and new aerial photos on a map.','https://historicengland.org.uk/images-books/archive/collections/aerial-photos/'],
+    ['','S','National Collection of Aerial Photography','Aerial photos, strongest for Scotland. Zooming in is paid.','https://ncap.org.uk/'],
+    ['','E','British History Online','Parish histories from the Victoria County History.','https://www.british-history.ac.uk/'],
+    ['','EWS','A Vision of Britain through Time','Old descriptions, boundaries and census figures for a place.','https://www.visionofbritain.org.uk/']],
+  'Geology':[
+    ['','EWS','BGS Geology Viewer','Tap the map to see the rock beneath you and how old it is.','https://geologyviewer.bgs.ac.uk/'],
+    ['','EWS','BGS GeoIndex','One map of mineral finds, report areas, boreholes, mines and quarries.','https://www.bgs.ac.uk/map-viewers/geoindex-onshore/'],
+    ['','EWS','BGS Maps Portal','Scanned geological maps from 1832 to today, free to view.','https://webapps.bgs.ac.uk/data/maps'],
+    ['','EWS','BGS memoirs and publications','Read the survey memoirs page by page, free.','https://webapps.bgs.ac.uk/data/publications/pubs.cfc?method=viewHome'],
+    ['','EWS','BGS rock names explained','Look up any rock unit named on a map.','https://webapps.bgs.ac.uk/lexicon'],
+    ['','EWS','BGS Earthwise','Regional guides and field excursions.',p=>p.name?`https://earthwise.bgs.ac.uk/index.php?search=${encodeURIComponent(p.name)}`:'https://earthwise.bgs.ac.uk/'],
+    ['','EWS','Nationally important geology sites','The Geological Conservation Review, from JNCC.','https://jncc.gov.uk/our-work/gcr-sites/'],
+    ['','S','Scottish Geology Trust geosites','A map of over a thousand geology sites with photos.','https://geosites.scottishgeologytrust.org']],
+  'Gold':[
+    ['g','EWS','Mineral Reconnaissance Programme reports','146 free survey reports, many on gold in named burns and streams.','https://www.bgs.ac.uk/mineralsuk/exploration-and-maps/mrp-reports/'],
+    ['g','EWS','Minerals in Britain: gold','A six-page BGS overview of where gold occurs and why.','https://nora.nerc.ac.uk/id/eprint/534494'],
+    ['g','EWS','Map of mineral occurrences','BGS GeoIndex with the mineral occurrence layer switched on.','https://mapapps2.bgs.ac.uk/geoindex/home.html?layer=BGSMinOcc'],
+    ['g','EW','The Crown Estate on gold','Gold belongs to the Crown. Read what the Crown Estate says about panning.','https://www.thecrownestate.co.uk/about-us/faqs'],
+    ['g','S','Crown Estate Scotland on gold panning','Its statement on recreational panning.','https://www.crownestatescotland.com/sites/default/files/2023-07/crown-estate-scotland-statement-on-recreational-gold-panning.pdf'],
+    ['g','S','SEPA good practice for panning','How to pan without harming the river. Hand tools only.','https://www.sepa.gov.uk/media/0hhiwkfq/national-gold-panning-position-and-good-practice.pdf'],
+    ['g','S','NatureScot on gold panning','Its position statement, including protected sites.','https://www.nature.scot/doc/naturescot-gold-panning-position-statement'],
+    ['g','S','Wanlockhead panning licences','The Museum of Lead Mining sells licences for local burns.','https://www.leadminingmuseum.co.uk/visit/gold-panning/gold-panning-courses/'],
+    ['g','W','Panning in Wales','Natural Resources Wales does not allow panning on its land, including Coed y Brenin, and has prosecuted people for it. Ask the landowner first.',''],
+    ['g','E','River levels in England','Check the level before you get in.','https://check-for-flooding.service.gov.uk/river-and-sea-levels'],
+    ['g','S','River levels in Scotland','SEPA water levels.','https://waterlevels.sepa.org.uk/'],
+    ['g','W','River levels in Wales','Natural Resources Wales river levels.','https://rivers-and-seas.naturalresources.wales/']],
+  'Minerals and old mines':[
+    ['gm','EWS','Mindat','Minerals recorded at every known locality, with photos.',p=>p.name?`https://www.mindat.org/search.php?search=${encodeURIComponent(p.name)}`:'https://www.mindat.org/'],
+    ['gm','EWS','Northern Mine Research Society maps','Maps and lists of old metal mines, collieries and quarries across the British Isles.','https://nmrs.org.uk/mines-map/index/'],
+    ['m','EWS','MineralsUK','BGS pages on each mineral, exploration history and who owns minerals.','https://www.bgs.ac.uk/mineralsuk/'],
+    ['m','EWS','BritPits','BGS record of mines and quarries, past and present.','https://www.bgs.ac.uk/datasets/britpits/'],
+    ['gm','EWS','Coal mine entries map','Recorded coal shafts and adits. Keep well clear of them.','https://datamine-cauk.hub.arcgis.com'],
+    ['gmd','W','Coflein','The national record of sites in Wales, including mines, with photos.','https://coflein.gov.uk/en/'],
+    ['gmd','S','trove.scot','Scotland’s national record of sites, with a map. It replaced Canmore.','https://www.trove.scot/'],
+    ['gmd','E','Heritage Gateway','County records of old mines and other sites in England.','https://www.heritagegateway.org.uk/gateway/']],
+  'Fossils':[
+    ['f','EWS','UK Fossils location guides','Hundreds of site guides: what you find, access and safety.',p=>p.name?`https://ukfossils.co.uk/?s=${encodeURIComponent(p.name)}`:'https://ukfossils.co.uk/locations/'],
+    ['f','EWS','Discovering Fossils','Well-written guides to classic sites.','https://www.discoveringfossils.co.uk/'],
+    ['f','EWS','Museum fossil records near here','GBIF: fossil specimens held by museums, on a map.',p=>{const d=.09,w=(p.lng-d*1.6).toFixed(3),e=(+p.lng+d*1.6).toFixed(3),s=(p.lat-d).toFixed(3),n=(+p.lat+d).toFixed(3);return`https://www.gbif.org/occurrence/search?basis_of_record=FOSSIL_SPECIMEN&has_coordinate=true&geometry=${encodeURIComponent(`POLYGON((${w} ${s},${e} ${s},${e} ${n},${w} ${n},${w} ${s}))`)}`},1],
+    ['f','EWS','Paleobiology Database','The published scientific record of fossil finds, on a map.','https://paleobiodb.org/navigator/'],
+    ['f','EWS','BGS fossil collection','Search a quarter of a million BGS fossil specimens by place.','https://webapps.bgs.ac.uk/palaeosaurus'],
+    ['f','EWS','3D fossils','Photos and 3D models of British type fossils, to compare with your find.','https://www.3d-fossils.ac.uk/search.cfm'],
+    ['f','EWS','Get a find identified','The Natural History Museum identifies fossils for free.','https://www.nhm.ac.uk/take-part/identify-nature.html'],
+    ['f','EWS','The rules on collecting fossils','A plain summary from the Palaeontological Association.','https://palass.org/fossil-collecting-uk'],
+    ['f','S','Scottish Fossil Code','The code for collecting in Scotland.','https://www.nature.scot/scottish-fossil-code'],
+    ['f','E','West Dorset fossil collecting code','The local rules for Lyme Regis and Charmouth.','https://charmouth.org/chcc/the-fossil-collecting-code/'],
+    ['f','EWS','Tide times','Official tide predictions. Go out on a falling tide.','https://easytide.admiralty.co.uk/'],
+    ['f','EWS','Coast safety','HM Coastguard advice on tides, cut-off and cliffs.','https://www.hmcoastguard.uk/coast-clever'],
+    ['f','EWS','Rockwatch','The club for young geologists and families.','https://www.rockwatch.org.uk/']],
+  'Detecting and archaeology':[
+    ['d','EW','Finds recorded near here','The Portable Antiquities Scheme database, within 5 km.',p=>`https://finds.org.uk/database/search/results/lat/${p.lat}/lon/${p.lng}/d/5`,1],
+    ['d','EW','Treasure: what you must report','The law in England and Wales.','https://www.gov.uk/treasure'],
+    ['d','S','Treasure Trove Scotland','In Scotland every archaeological find must be reported.','https://treasuretrovescotland.co.uk/'],
+    ['d','EWS','Detecting code of conduct','From the National Council for Metal Detecting.','https://www.ncmd.co.uk/code-of-conduct/'],
+    ['d','E','Protected sites on a map','Historic England: scheduled monuments and listed sites. Detecting on a scheduled monument is a crime.','https://historicengland.org.uk/listing/the-list/map-search'],
+    ['d','S','PastMap','Scheduled monuments and site records for Scotland on one map.','https://pastmap.org.uk/'],
+    ['d','W','Cof Cymru','Cadw’s map of scheduled monuments and listed sites in Wales.','https://cadw.gov.wales/advice-support/cof-cymru/search-cadw-records'],
+    ['d','W','Archwilio','The historic environment records for Wales.','https://archwilio.org.uk/'],
+    ['d','E','Cropmarks and earthworks map','Historic England’s map of features traced from air photos and laser scans.','https://historicengland.org.uk/research/results/aerial-archaeology-mapping-explorer/'],
+    ['d','EWS','Laser ground scans explained','How to see humps and hollows on the National Library of Scotland maps.','https://maps.nls.uk/guides/lidar'],
+    ['d','W','Laser scan viewer for Wales','All of Wales at one metre.','https://datamap.gov.wales/maps/lidar-viewer/'],
+    ['d','E','Domesday Book','What was here in 1086.','https://opendomesday.org/'],
+    ['d','EWS','Archaeology reports','Free dig reports from the Archaeology Data Service.','https://archaeologydataservice.ac.uk/']],
+  'Permission and protected land':[
+    ['','EWS','MAGIC map','One government map of protected sites and access land across Great Britain.','https://magic.defra.gov.uk/MagicMap.html'],
+    ['','E','Protected nature sites in England','Natural England: what each site protects and what needs consent.','https://designatedsites.naturalengland.org.uk/'],
+    ['','S','Protected nature sites in Scotland','NatureScot SiteLink.','https://sitelink.nature.scot/'],
+    ['','W','Protected sites in Wales','Natural Resources Wales designated sites.','https://naturalresources.wales/guidance-and-advice/environmental-topics/wildlife-and-biodiversity/find-protected-areas-of-land-and-seas/designated-sites/?lang=en'],
+    ['','S','Scottish Outdoor Access Code','Your access rights and responsibilities in Scotland.','https://www.outdooraccess-scotland.scot/'],
+    ['','EW','Open access land and rights of way','Where you may walk in England and Wales.','https://www.gov.uk/right-of-way-open-access-land'],
+    ['','EW','Who owns this land','HM Land Registry map search. Looking is free, a title costs a few pounds.','https://search-property-information.service.gov.uk/'],
+    ['','S','Who owns this land','ScotLIS, the Scottish land register.','https://scotlis.ros.gov.uk/'],
+    ['','EWS','Weather forecast','Met Office.','https://www.metoffice.gov.uk/']]};
+const refPlace=()=>{const p=refAt;return{lat:p.lat.toFixed(5),lng:p.lng.toFixed(5),gr:osRef(p.lat,p.lng).replace(/^(\w\w) (\d\d)\d\d (\d\d)\d\d$/,'$1$2$3'),name:p.name||''}};
+const refJson=async u=>{const a=await fetch(u,{signal:AbortSignal.timeout?.(25000)});if(!a.ok)throw 0;const j=await a.json();if(j.error)throw 0;return j};
+const refNear=(E,N,x)=>{const e=+(x.EASTING??x.BNG_EASTIN),n=+(x.NORTHING??x.BNG_NORTHI),d=Math.hypot(e-E,n-N),b=(Math.atan2(e-E,n-N)*180/Math.PI+360)%360;return{d,say:isFinite(d)?`${far(d)} ${DIRS[Math.round(b/45)%8]}`:''}};
+// Ask each public source about the place. Each answer fills its own part of the page as it arrives.
+function refLook(){
+  const p=refAt,run=++refRun;refGot={};if(!p)return;const set=(k,v)=>{if(run!==refRun)return;refGot[k]=v;refDraw()};
+  if(!inGB(p.lat,p.lng)){refGot.out=true;return}
+  const [E,N]=toGrid(p.lat,p.lng),box=[E-5000,N-5000,E+5000,N+5000].map(Math.round).join(','),ask=(k,f)=>f().then(v=>set(k,v),()=>set(k,{bad:true}));
+  const wms=l=>refJson(REFW+new URLSearchParams({service:'WMS',version:'1.3.0',request:'GetFeatureInfo',layers:l,query_layers:l,styles:'',crs:'EPSG:27700',bbox:box,width:5,height:5,i:2,j:2,info_format:'application/geo+json',feature_count:60})).then(j=>(j.features||[]).map(f=>f.properties||{}));
+  const rest=(s,l,dist,n=20)=>refJson(REFR+s+'/MapServer/'+l+'/query?'+new URLSearchParams({geometry:Math.round(E)+','+Math.round(N),geometryType:'esriGeometryPoint',inSR:27700,spatialRel:'esriSpatialRelIntersects',...(dist?{distance:dist,units:'esriSRUnit_Meter'}:{}),outFields:'*',returnGeometry:false,resultRecordCount:n,f:'json'})).then(j=>(j.features||[]).map(f=>f.attributes||{}));
+  ask('mrp',()=>wms('Mineral.Reconnaissance.Programme'));
+  ask('occ',()=>wms('Mineral.Occurrences').then(l=>l.map(x=>({...x,...refNear(E,N,x)})).sort((a,b)=>a.d-b.d)));
+  ask('pits',()=>wms('Mines.and.quarries').then(l=>l.map(x=>({...x,...refNear(E,N,x)})).sort((a,b)=>a.d-b.d)));
+  ask('memo',()=>rest('products',4,3000));ask('sheet',()=>rest('products',6,3000));ask('old1',()=>rest('products',2,3000));
+  ask('foss',()=>rest('collections',3,5000,200));
+  ask('rock',async()=>{const q={x:6378137*p.lng*Math.PI/180,y:6378137*Math.log(Math.tan(Math.PI/4+p.lat*Math.PI/360))},d=40,j=await refJson(ask4({request:'GetFeatureInfo',layers:GEO.rock,query_layers:GEO.rock,width:101,height:101,i:50,j:50,info_format:'application/geo+json',feature_count:2},[q.x-d,q.y-d,q.x+d,q.y+d]));return(j.features||[]).map(f=>f.properties||{})});
+  const wfs=(base,type,geom,dist,props)=>refJson(base+'?'+new URLSearchParams({service:'WFS',version:'2.0.0',request:'GetFeature',typeNames:type,outputFormat:'application/json',count:40,propertyName:props,CQL_FILTER:`DWITHIN(${geom},POINT(${Math.round(E)} ${Math.round(N)}),${dist},meters)`})).then(j=>(j.features||[]).map(f=>f.properties||{})),DMW='https://datamap.gov.wales/geoserver/ows',c=refLand,one=(l,k)=>l.filter((x,i)=>l.findIndex(y=>y[k]===x[k])===i);
+  ask('sssi',()=>c==='W'?wfs(DMW,'inspire-nrw:NRW_SSSI','geom',2000,'sssi_name').then(l=>one(l.map(x=>({n:x.sssi_name,u:'https://naturalresources.wales/guidance-and-advice/environmental-topics/wildlife-and-biodiversity/find-protected-areas-of-land-and-seas/designated-sites/?lang=en'})),'n')):c==='S'?wfs('https://ogc.nature.scot/geoserver/protectedareas/wfs','protectedareas:sssi','the_geom',2000,'NAME,PA_CODE,TYPE').then(l=>one(l.map(x=>({n:x.NAME,u:'https://sitelink.nature.scot/site/'+encodeURIComponent(x.PA_CODE),t:/GEO|MIXED/i.test(x.TYPE||'')?'Protected partly for its geology.':''})),'n')):wfs('https://environment.data.gov.uk/spatialdata/sites-of-special-scientific-interest-england/wfs','dataset-ba8dc201-66ef-4983-9d46-7378af21027e:Sites_of_Special_Scientific_Interest_England','shape',2000,'name,ref_code').then(l=>one(l.map(x=>({n:x.name,u:'https://designatedsites.naturalengland.org.uk/'})),'n')));
+  if(c==='W')ask('wmines',()=>wfs(DMW,'geonode:nrw_metal_mines','geom',5000,'minename,ore,easting,northing,miningarea').then(l=>l.map(x=>({...x,...refNear(E,N,{EASTING:x.easting,NORTHING:x.northing})})).sort((a,b)=>a.d-b.d)));
+  if(c==='W')ask('mons',()=>wfs(DMW,'inspire-wg:Cadw_SAM','geom',2000,'Name,SAMNumber,Report').then(l=>l.map(x=>({Name:String(x.Name||'').trim(),hyperlink:/^https:\/\/[\w.-]+\/reports\/sam\//.test(x.Report||'')?x.Report:'https://cadw.gov.wales/advice-support/cof-cymru/search-cadw-records'}))));
+  else if(c==='S')ask('mons',()=>refJson('https://inspire.hes.scot/arcgis/rest/services/HES/Scheduled_Monuments/MapServer/0/query?'+new URLSearchParams({geometry:Math.round(E)+','+Math.round(N),geometryType:'esriGeometryPoint',inSR:27700,spatialRel:'esriSpatialRelIntersects',distance:2000,units:'esriSRUnit_Meter',outFields:'DES_TITLE,DES_REF,LINK',returnGeometry:false,f:'json'})).then(j=>(j.features||[]).slice(0,12).map(f=>({Name:f.attributes.DES_TITLE,hyperlink:/^https:\/\/portal\.historicenvironment\.scot\//.test(f.attributes.LINK||'')?f.attributes.LINK:'https://pastmap.org.uk/'}))));
+  else ask('mons',()=>refJson('https://services-eu1.arcgis.com/ZOdPfBS3aqqDYPUQ/ArcGIS/rest/services/National_Heritage_List_for_England_NHLE_v02_VIEW/FeatureServer/6/query?'+new URLSearchParams({geometry:Math.round(E)+','+Math.round(N),geometryType:'esriGeometryPoint',inSR:27700,spatialRel:'esriSpatialRelIntersects',distance:2000,units:'esriSRUnit_Meter',outFields:'Name,ListEntry,hyperlink',returnGeometry:false,resultRecordCount:12,f:'json'})).then(j=>(j.features||[]).map(f=>f.attributes||{})));
+  if(c==='E')ask('river',()=>refJson('https://environment.data.gov.uk/flood-monitoring/id/stations?'+new URLSearchParams({lat:p.lat.toFixed(4),long:p.lng.toFixed(4),dist:10,_limit:30})).then(j=>(j.items||[]).filter(x=>x.riverName&&x.RLOIid).map(x=>({...x,d:way(p,[+x.lat,+x.long]).d})).sort((a,b)=>a.d-b.d).filter((x,i,l)=>l.findIndex(y=>y.RLOIid===x.RLOIid)===i).slice(0,4)));
+  ask('wiki',()=>refJson('https://en.wikipedia.org/w/api.php?'+new URLSearchParams({action:'query',list:'geosearch',gscoord:p.lat.toFixed(5)+'|'+p.lng.toFixed(5),gsradius:8000,gslimit:12,format:'json',origin:'*'})).then(j=>j.query?.geosearch||[]));
+}
+const refA=(u,t,d,tag)=>u&&/^https:\/\//.test(u)?`<a class="rfa" href="${esc(u)}" target="_blank" rel="noopener"><span><b>${esc(t)}</b>${d?`<small>${esc(d)}</small>`:''}</span>${tag?`<em>${tag}</em>`:''}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`:`<div class="rfa rfn"><span><b>${esc(t)}</b>${d?`<small>${esc(d)}</small>`:''}</span></div>`;
+const refSay=v=>{v=String(v??'').trim();return/^(|not (defined|applicable)|no parent|null)$/i.test(v)?'':v};
+// What the public sources said about this place, for the chosen hobby
+function refFound(){
+  const g=refGot,k=refK,want=c=>!k||c.includes(k),box=(c,t,l,empty)=>!want(c)?'':l==null?`<section class="rfc"><h3>${t}</h3><p class="soft">Looking…</p></section>`:l.bad?`<section class="rfc"><h3>${t}</h3><p class="soft">This didn't load. Check your signal.</p></section>`:l.length?`<section class="rfc"><h3>${t}</h3>${l.join('')}</section>`:empty?`<section class="rfc"><h3>${t}</h3><p class="soft">${empty}</p></section>`:'';
+  if(g.out)return'<section class="rfc"><p class="soft">Live look-ups cover Great Britain only. The links below still work.</p></section>';
+  const list=(v,f)=>v==null||v.bad?v:v.map(f).filter(Boolean),gold=x=>/gold/i.test(x.COMMODITY||'');
+  const occ=g.occ&&!g.occ.bad?(k==='g'&&g.occ.some(gold)?[...g.occ.filter(gold),...g.occ.filter(x=>!gold(x))]:g.occ).slice(0,10):g.occ;
+  const foss=g.foss&&!g.foss.bad?Object.entries(g.foss.reduce((a,x)=>{const t=[refSay(x.GENUS)&&refSay(x.GENUS)+(refSay(x.SPECIES)?' '+refSay(x.SPECIES):''),refSay(x.TAXON_DESC)].filter(Boolean)[0],w=[refSay(x.TAXON_DESC),refSay(x.AGE)].filter(Boolean).join(', ');if(t){a[t]??={n:0,w};a[t].n++}return a},{})).sort((a,b)=>b[1].n-a[1].n).slice(0,10):g.foss;
+  return box('gdfm','The rock here',list(g.rock,x=>{const old=[...new Set([refSay(x.MAX_PERIOD),refSay(x.MIN_PERIOD)].filter(Boolean))].join(' to '),web=refSay(x.LEX_WEB);return refA(/^https:\/\/webapps\.bgs\.ac\.uk\//.test(web)?web:'',refSay(x.LEX_D)||refSay(x.LEX_RCS_D)||'Unnamed rock',[refSay(x.RCS_D),old&&'Age: '+old].filter(Boolean).join('. '),'BGS')}),'No bedrock is mapped at this exact spot.')
+    +box('gm','Survey reports that cover this area',list(g.mrp,x=>refA(/^https:\/\/nora\.nerc\.ac\.uk\//.test(x.REP_LINK||'')?x.REP_LINK:'https://www.bgs.ac.uk/mineralsuk/exploration-and-maps/mrp-reports/',refSay(x.REPORT_TIT)||'Mineral Reconnaissance Programme report',`Mineral Reconnaissance Programme report ${refSay(x.MRPNUM)}. Free to read${refSay(x.DOWNLOAD_S)?', '+refSay(x.DOWNLOAD_S):''}.`,'Report')),k==='g'||k==='m'?'No Mineral Reconnaissance Programme report covers this spot.':'')
+    +box('gm','Recorded minerals within 5 km',list(occ,x=>refA('',refSay(x.OCCURRENCE)||'Unnamed',[refSay(x.COMMODITY),x.say].filter(Boolean).join(', '))),k==='g'||k==='m'?'The BGS has no mineral occurrences recorded within 5 km.':'')
+    +(refLand==='W'?box('gm','Old metal mines within 5 km',list(g.wmines&&!g.wmines.bad?g.wmines.slice(0,10):g.wmines,x=>{const cap=v=>String(v||'').trim().toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());return refA('',cap(x.minename)||'Unnamed mine',[cap(x.ore)&&'Ore: '+cap(x.ore),String(x.miningarea||'').trim(),x.say].filter(Boolean).join(', '))}),k==='g'||k==='m'?'Natural Resources Wales lists no metal mines within 5 km.':''):'')
+    +box('gmf','Mines and quarries within 5 km',list(g.pits&&!g.pits.bad?g.pits.slice(0,8):g.pits,x=>refA('',refSay(x.PIT_NAME)||'Unnamed',[x.PIT_STATUS==='C'?'Closed':x.PIT_STATUS==='A'?'Active':'',x.say].filter(Boolean).join(', '))))
+    +box('gdfm','Geological maps and memoirs for this area',g.memo==null&&g.sheet==null?null:[...(list(g.memo?.bad?[]:g.memo||[],x=>refA('https://webapps.bgs.ac.uk/data/publications/pubs.cfc?method=viewHome',`Memoir: ${refSay(x.TITLE)}`,`Geological memoir${x.MEMOIR_DATE?', '+x.MEMOIR_DATE:''}. Search for the title in the BGS publications viewer.`,'Memoir'))||[]),...(list(g.sheet?.bad?[]:(g.sheet||[]).filter((x,i,l)=>l.findIndex(y=>y.SHEET===x.SHEET&&y.TITLE===x.TITLE)===i),x=>refA('https://webapps.bgs.ac.uk/data/maps',`Map sheet ${refSay(x.SHEET)}: ${refSay(x.TITLE)}`,`1:50 000 geological map${refSay(x.COUNTRY)?', '+refSay(x.COUNTRY):''}${x.PUBLISHED_DATE?', '+x.PUBLISHED_DATE:''}. Search for the sheet in the BGS Maps Portal.`,'Map'))||[]),...(list(g.old1?.bad?[]:(g.old1||[]).slice(0,2),x=>refA('https://webapps.bgs.ac.uk/data/maps',`Old one-inch sheet ${refSay(x.SHEET)}: ${refSay(x.TITLE)}`,`Old Series geological map${x.PUBLISHED_DATE?', '+x.PUBLISHED_DATE:''}.`,'Map'))||[])])
+    +box('f','Fossils in the BGS collection from within 5 km',foss==null||foss.bad?foss:foss.map(([t,o])=>refA('',t,[o.w,o.n>1?o.n+' specimens':'1 specimen'].filter(Boolean).join(', '))),k==='f'?'The BGS collection has no fossil specimens recorded within 5 km.':'')
+    +box('d','Scheduled monuments within 2 km',list(g.mons,x=>refA(x.hyperlink||(x.ListEntry?`https://historicengland.org.uk/listing/the-list/list-entry/${x.ListEntry}`:''),refSay(x.Name)||'Scheduled monument','Detecting or digging here without consent is a crime.','Protected')),k==='d'?'No scheduled monuments are listed within 2 km.':'')
+    +box('gdfm','Protected nature sites within 2 km',list(g.sssi,x=>refA(x.u,x.n,(x.t||'')+' A Site of Special Scientific Interest. Digging or collecting usually needs consent.','Protected')),'No Sites of Special Scientific Interest within 2 km.')
+    +box('g','River levels nearby',list(g.river,x=>refA(`https://check-for-flooding.service.gov.uk/station/${encodeURIComponent(x.RLOIid)}`,`${refSay(x.riverName)} at ${refSay(x.label)}`,`${far(x.d)} away. Live level from the Environment Agency.`,'Live')))
+    +box('gdfm','On Wikipedia nearby',list(g.wiki,x=>refA(`https://en.wikipedia.org/?curid=${+x.pageid}`,x.title,far(x.dist)+' away')));
+}
+function refLinks(){
+  const p=refPlace(),k=refK,l=refLand;
+  return Object.entries(REFS).map(([t,rows])=>{const v=rows.filter(r=>(!k||!r[0]||r[0].includes(k))&&r[1].includes(l));return v.length?`<section class="rfc"><h3>${t}</h3>${v.map(r=>refA(typeof r[4]==='function'?r[4](p):r[4],r[2],r[3],r[5]?'Opens here':'')).join('')}</section>`:''}).join('');
+}
+function refDraw(){
+  const o=$('rfo');if(!o)return;const p=refAt;
+  if(!p){o.innerHTML='<div class="none1"><h2>Pick a place</h2><p>Search for a place by name, tap one of your pins, or tap anywhere on the map.</p></div>';return}
+  const os=osRef(p.lat,p.lng),open=new Set([...o.querySelectorAll('details[open]')].map(e=>e.id));
+  o.innerHTML=`<div class="rfh"><h2>${esc(p.name||'Chosen place')}</h2><p class="soft">${os?'OS '+os+', ':''}${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</p></div>
+  <div class="chips pchips" role="group" aria-label="Show sources for">${[['','Everything'],['g','Gold'],['d','Detecting'],['f','Fossils'],['m','Minerals']].map(([a,w])=>`<button data-a="refkind" data-id="${a}" aria-pressed="${a===refK}">${w}</button>`).join('')}</div>
+  <div class="chips pchips" role="group" aria-label="Rules for">${Object.entries(LANDS).map(([a,w])=>`<button data-a="refland" data-id="${a}" aria-pressed="${a===refLand}">${w}</button>`).join('')}</div>
+  <h2 class="rft">Found for this place</h2>${refFound()}<h2 class="rft">Where to look next</h2><p class="soft rfs">These open the source in a new page. Ones marked "Opens here" go straight to this place.</p>${refLinks()}
+  <p class="soft rfs">Being listed here does not mean you may search, dig or collect. Always get the landowner's permission and check the site is not protected.</p><p class="soft rfs">Contains British Geological Survey materials © UKRI, and public sector information from Historic England, Historic Environment Scotland, Natural England, the Environment Agency, Natural Resources Wales, Cadw and NatureScot under the Open Government Licence. Place search © OpenStreetMap contributors. Nearby articles from Wikipedia.</p>`;
+  for(const d of o.querySelectorAll('details'))if(open.has(d.id))d.open=true;
+}
+function refSet(lat,lng,name,fly){
+  refAt={lat:+lat,lng:+lng,name:name||''};refLand=landOf(refAt.lat,refAt.lng);refHits=null;if($('rhits'))$('rhits').innerHTML='';
+  if(refMap){refDot?.remove();refDot=L.marker([refAt.lat,refAt.lng],{icon:L.divIcon({className:'pin',iconSize:[44,44],html:'<svg width="1" height="1" aria-hidden="true"><path d="M0-30c-9 0-15 6.500-15 15C-15-5 0 10 0 10s15-15 15-25c0-8.500-6-15-15-15Z" fill="#a3271c" stroke="#fff" stroke-width="2"/><circle cy="-15" r="5" fill="#fff"/></svg>'}),interactive:false,keyboard:false}).addTo(refMap);if(fly)refMap.setView([refAt.lat,refAt.lng],Math.max(refMap.getZoom(),13))}
+  paintSign('rs1',(refAt.name||'Chosen place').slice(0,18));refDraw();refLook();
+}
+async function refSearch(){
+  const q=($('rq')?.value||'').trim(),out=$('rhits');if(!out)return;if(q.length<2){out.innerHTML='<p class="err">Type a place name first.</p>';return}
+  const w=q.toLowerCase(),own=[...trips.map(t=>{const s=[...of(t.id),...bases().filter(b=>b.trip===t.id)].find(hasPos);return s&&[t.name,t.area].join(' ').toLowerCase().includes(w)?{name:t.area||t.name,sub:'Your trip: '+t.name,lat:s.lat,lng:s.lng}:null}),...finds.filter(f=>hasPos(f)&&(nm(f)+' '+(f.note||'')).toLowerCase().includes(w)).map(f=>({name:nm(f),sub:'Your saved spot',lat:f.lat,lng:f.lng}))].filter(Boolean).slice(0,4);
+  const show=(l,msg)=>{refHits=l;out.innerHTML=l.length?`<ul class="rhl">${l.map((x,i)=>`<li><button data-a="refpick" data-id="${i}"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></button></li>`).join('')}</ul>`:'';if(msg)out.insertAdjacentHTML('beforeend',`<p class="soft" role="status">${msg}</p>`)};
+  show(own,'Searching…');
+  try{const j=await refJson('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q,format:'jsonv2',countrycodes:'gb,im',limit:6,addressdetails:0}));if(($('rq')?.value||'').trim()!==q)return;
+    const l=[...own,...j.map(x=>({name:String(x.name||x.display_name||q).split(',')[0],sub:String(x.display_name||'').split(',').slice(1,4).join(',').trim(),lat:+x.lat,lng:+x.lon})).filter(x=>isFinite(x.lat)&&isFinite(x.lng))];show(l,l.length?'':'Nothing found for that name. Try a nearby town, or tap the map.')}
+  catch{show(own,"The place search didn't load. Check your signal, or tap the map instead.")}
+}
+function refsView(){
+  if(!$('rfo')){
+    view.innerHTML=`<header class="hero sosh frh"><div class="wrap">${HOMEB}<h1>References</h1></div>${dayland(210,`<g class="folks"><path d="M262 210v-96" stroke="#6b3d26" stroke-width="9"/>${plank('rs1',262,120,186,'Pick a place',22)}${plank('rs2',256,160,168,'What is known',17)}${folkArt(76,180,'#43692c','#6b3a1e',.8)}</g>`)}</header><div class="sheet"><main class="wrap rfp"><p id="msg" role="status">${esc(note)}</p>
+    <form class="rfq" id="rff" role="search"><input id="rq" type="search" placeholder="Search for a place, such as Dolgellau" aria-label="Search for a place by name" autocomplete="off" enterkeyhint="search"><button class="main">Search</button></form><div id="rhits"></div>
+    <div class="rfmw"><div id="rfm" aria-label="Map. Tap a pin or anywhere on the map to choose a place."></div></div><div class="row rfb"><button data-a="refme">${fi('pin',20)}Where I am now</button><span class="soft" id="rfms">Tap a pin or the map to choose a place.</span></div>
+    <div id="rfo"></div></main></div>`;
+    paintSign('rs1','Pick a place');paintSign('rs2','What is known');if(refAt)paintSign('rs1',(refAt.name||'Chosen place').slice(0,18));
+    $('rff').addEventListener('submit',e=>{e.preventDefault();$('rq').blur();refSearch()});refDraw();refMapOn();
+  }
+}
+async function refMapOn(){
+  const el=$('rfm');if(!el)return;
+  try{await loadLibs()}catch{if(el.isConnected)$('rfms').textContent="The map didn't load. Search by name instead.";return}
+  if(!el.isConnected||location.hash!=='#refs'||refMap)return;
+  const spots=[...finds,...bases()].filter(hasPos),last=refAt||spots.slice().sort((a,b)=>(a.made||0)-(b.made||0)).pop();
+  const m=refMap=L.map(el,{minZoom:4,maxZoom:18,maxBounds:[[-85,-200],[85,200]],attributionControl:true}).setView(last?[last.lat,last.lng]:[54.5,-3.4],last?(refAt?13:10):5),g=canvasBase();g.layer.addTo(m);m.attributionControl.setPrefix(false);
+  (sheet(navigator.onLine?'osm':''))?.addTo(m);const fitBox=new ResizeObserver(()=>m.invalidateSize({animate:false}));fitBox.observe(el);refOff=()=>fitBox.disconnect();
+  const seen=new Set;for(const x of spots){const key=x.lat.toFixed(3)+','+x.lng.toFixed(3);if(seen.has(key))continue;seen.add(key);const t=trips.find(t=>t.id===x.trip),name=(t?.area||t?.name||nm(x)||'Saved spot');L.circleMarker([x.lat,x.lng],{radius:9,color:'#2a130c',weight:2,fillColor:'#f5b921',fillOpacity:1,bubblingMouseEvents:false}).addTo(m).on('click',()=>refSet(x.lat,x.lng,name))}
+  m.on('click',e=>{const c=e.latlng.wrap();refSet(c.lat,c.lng,'')});
+  if(refAt)refSet(refAt.lat,refAt.lng,refAt.name);
+  for(const k of ['land','lakes','rivers','roads']){try{geo[k]??=await shape(k)}catch{}if(refMap!==m)return;g.layer.redraw()}
+}
+const refActs=(b,id)=>({refs(){say('');go('refs')},refkind(){refK=id;refDraw()},refland(){refLand=id;refDraw();refLook();refDraw()},refpick(){const x=refHits?.[+id];if(x){if($('rq'))$('rq').value=x.name;refSet(x.lat,x.lng,x.name,true)}},
+  refme(){const s=$('rfms'),use=p=>{refSet(p.lat,p.lng,'Where I am now',true);if(s)s.textContent='Showing sources for where you are.'};if(fix&&Date.now()-fix.at<120000)return use(fix);if(s)s.textContent='Finding where you are…';let off;off=gps((p,e)=>{if(!p){if(s)s.textContent=e||"Couldn't find where you are.";off?.();return}off?.();if(location.hash==='#refs')use(p)})}});
 function sosView(){
   if(!$('sos')){
     view.innerHTML=`<header class="hero sosh"><div class="wrap">${HOMEB}<h1 style="max-width:230px">Call emergency services</h1></div>${COPTER}</header><div class="sheet"><main class="wrap" id="sos"><p id="msg" role="status">${esc(note)}</p><section class="where" id="sosw" aria-label="Where you are"></section><p class="spk">Tap Call 999, put it on <b>speaker</b>, then come back here and read this out.</p>
