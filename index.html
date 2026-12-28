@@ -194,6 +194,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 .rfh{margin-top:18px}.rfh h2{font-size:26px}.rfp .pchips{margin-top:10px}.rft{font-size:21px;margin:22px 0 2px}.rfs{font-size:14px;margin:6px 0 0}
 .rfc{background:light-dark(#fdf6ea,#26170f);border-radius:16px;padding:12px 14px 4px;margin-top:10px}.rfc h3{font-size:18px;margin-bottom:2px}.rfc>.soft{padding-bottom:10px}
 .rfa{display:flex;align-items:center;gap:10px;padding:10px 0;text-decoration:none;color:inherit;border-top:1px solid var(--line);min-height:48px}.rfc h3+.rfa{border-top:0}.rfa>span{flex:1;min-width:0;display:grid;gap:2px}.rfa b{font-weight:600;overflow-wrap:anywhere}a.rfa b{text-decoration:underline;text-decoration-color:light-dark(#b9a898,#6d5a4c);text-underline-offset:3px}.rfa small{color:var(--soft);font-size:14px;line-height:1.35;overflow-wrap:anywhere}.rfa em{font-style:normal;font-size:12px;font-weight:700;border-radius:10px;padding:3px 8px;background:light-dark(#eef3e2,#2b3520);color:light-dark(#3f5f28,#b4d086);white-space:nowrap}.rfa>svg{flex:none;color:var(--soft)}.rfp>#rfo{padding-bottom:60px}
+.rfmq{width:100%;border-radius:22px;min-height:48px;padding:0 16px;margin:10px 0 0}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>Prospector's Toolkit</h1><p>Opening your logbook…</p></div></div>
 
@@ -1930,14 +1931,25 @@ async function refSearch(){
     const l=[...own,...j.map(x=>({name:String(x.name||x.display_name||q).split(',')[0],sub:String(x.display_name||'').split(',').slice(1,4).join(',').trim(),lat:+x.lat,lng:+x.lon})).filter(x=>isFinite(x.lat)&&isFinite(x.lng))];show(l,l.length?'':'Nothing found for that name. Try a nearby town, or tap the map.')}
   catch{show(own,"The place search didn't load. Check your signal, or tap the map instead.")}
 }
+let mrpQ='',mrpAll=null,mrpWait=null;
+// Every report title is kept in the app, so this search needs no signal
+async function mrpDraw(){
+  const o=$('mhits');if(!o)return;const q=mrpQ.trim().toLowerCase();if(q.length<2){o.innerHTML='';return}
+  if(!mrpAll){try{mrpAll=await(mrpWait??=fetch('mrp.json').then(a=>{if(!a.ok)throw 0;return a.json()}))}catch{mrpWait=null;if($('mhits'))$('mhits').innerHTML='<section class="rfc"><p class="soft">The list of reports didn\'t load. Open the app once with signal and try again.</p></section>';return}}
+  if(mrpQ.trim().toLowerCase()!==q||!$('mhits'))return;
+  const ws=q.split(/\s+/).filter(Boolean),l=mrpAll.filter(x=>ws.every(w=>x[1].toLowerCase().includes(w))),n=l.length;
+  $('mhits').innerHTML=`<section class="rfc"><h3>${n?n+(n===1?' report':' reports'):'No reports'} with "${esc(mrpQ.trim())}" in the title</h3>${n?l.slice(0,60).map(x=>refA(x[2]||'https://www.bgs.ac.uk/mineralsuk/exploration-and-maps/mrp-reports/',x[1],x[0]>1000?`Data release ${x[0]}. Listed on the survey's reports page.`:`Report ${x[0]}. Free to read.`,x[0]>1000?'':'Report')).join(''):'<p class="soft">Try one word, such as a nearby town, a river or a metal. Only report titles are searched.</p>'}</section>`;
+}
 function refsView(){
   if(!$('rfo')){
     view.innerHTML=`<header class="hero sosh frh"><div class="wrap">${HOMEB}<h1>References</h1></div>${dayland(210,`<g class="folks"><path d="M262 210v-96" stroke="#6b3d26" stroke-width="9"/>${plank('rs1',262,120,186,'Pick a place',22)}${plank('rs2',256,160,168,'What is known',17)}${folkArt(76,180,'#43692c','#6b3a1e',.8)}</g>`)}</header><div class="sheet"><main class="wrap rfp"><p id="msg" role="status">${esc(note)}</p>
     <form class="rfq" id="rff" role="search"><input id="rq" type="search" placeholder="Search for a place, such as Dolgellau" aria-label="Search for a place by name" autocomplete="off" enterkeyhint="search"><button class="main">Search</button></form><div id="rhits"></div>
     <div class="rfmw"><div id="rfm" aria-label="Map. Tap a pin or anywhere on the map to choose a place."></div></div><div class="row rfb"><button data-a="refme">${fi('pin',20)}Where I am now</button><span class="soft" id="rfms">Tap a pin or the map to choose a place.</span></div>
+    <h2 class="rft">Search the survey reports</h2><p class="soft rfs">All ${'156'} Mineral Reconnaissance Programme reports from the British Geological Survey. Type a place, a river or a metal. This works without signal.</p>
+    <input id="mq" type="search" class="rfmq" placeholder="Such as gold, Ochil or tin" aria-label="Search the survey reports by stream, place or metal" autocomplete="off" enterkeyhint="search" value="${esc(mrpQ)}"><div id="mhits" aria-live="polite"></div>
     <div id="rfo"></div></main></div>`;
     paintSign('rs1','Pick a place');paintSign('rs2','What is known');if(refAt)paintSign('rs1',(refAt.name||'Chosen place').slice(0,18));
-    $('rff').addEventListener('submit',e=>{e.preventDefault();$('rq').blur();refSearch()});refDraw();refMapOn();
+    $('mq').addEventListener('input',e=>{mrpQ=e.target.value;mrpDraw()});$('mq').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});mrpDraw();$('rff').addEventListener('submit',e=>{e.preventDefault();$('rq').blur();refSearch()});refDraw();refMapOn();
   }
 }
 async function refMapOn(){
