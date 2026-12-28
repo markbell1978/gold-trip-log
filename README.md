@@ -15,4 +15,4 @@ Credits: Leaflet and Leaflet.markercluster, Work Sans and Zilla Slab (see `licen
 Things to change when the app goes on the App Store as a paid app:
 
 - **Share this app button.** Change the link it sends (`APPURL` in `index.html`) from the free web address to the App Store page.
-- **The free web link stays.** The owner wants to keep the free web version to give to friends. Only the store version's button should point to the App Store. Consider removing the Share this app button from the free version then, so the free link is not passed on widely.
+- **The free web link stays.** The owner wants to keep the free web version to give to friends and to people promoting the app. Only the store version's button should point to the App Store. Consider removing the Share this app button from the free version then, so the free link is not passed on widely.
