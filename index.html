@@ -1964,6 +1964,7 @@ async function refMapOn(){
   if(refAt)refSet(refAt.lat,refAt.lng,refAt.name);
   for(const k of ['land','lakes','rivers','roads']){try{geo[k]??=await shape(k)}catch{}if(refMap!==m)return;g.layer.redraw()}
 }
+// STORE VERSION: when the app goes on the App Store, change this link to the store page (see README, 'Before the store version')
 const APPURL='https://markbell1978.github.io/gold-trip-log/';
 const refActs=(b,id)=>({async shareapp(){const text="Prospector's Toolkit: a free logbook for gold panning, detecting, fossil and mineral trips. Open the link, then add it to your home screen.";try{if(navigator.share){await navigator.share({title:"Prospector's Toolkit",text,url:APPURL});return}await navigator.clipboard.writeText(text+' '+APPURL);say('Link copied. Paste it into a message to a friend.')}catch(e){if(e?.name!=='AbortError')say('Send your friend this link: '+APPURL)}},refs(){say('');go('refs')},refkind(){refK=id;refDraw()},refland(){refLand=id;refDraw();refLook();refDraw()},refpick(){const x=refHits?.[+id];if(x){if($('rq'))$('rq').value=x.name;refSet(x.lat,x.lng,x.name,true)}},
   refme(){const s=$('rfms'),use=p=>{refSet(p.lat,p.lng,'Where I am now',true);if(s)s.textContent='Showing sources for where you are.'};if(fix&&Date.now()-fix.at<120000)return use(fix);if(s)s.textContent='Finding where you are…';let off;off=gps((p,e)=>{if(!p){if(s)s.textContent=e||"Couldn't find where you are.";off?.();return}off?.();if(location.hash==='#refs')use(p)})}});
