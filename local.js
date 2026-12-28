@@ -66,10 +66,13 @@ let ear=null,rest;const fail=code=>Object.assign(Error(code),{code});
 const heard1=()=>{try{return localStorage.getItem('voice-ready')==='1'}catch{return false}};
 async function hear(id,tell){
   const b=await run('blobs','readonly',s=>s.get(id));let a;
-  try{a=(await new OfflineAudioContext(1,1,16000).decodeAudioData(b.buf.slice(0))).getChannelData(0).slice()}catch{throw fail('sound')}
+  try{const d=await new OfflineAudioContext(1,1,16000).decodeAudioData(b.buf.slice(0));a=d.getChannelData(0).slice();
+    // Some phones hand the sound back at its own speed. Bring it to the speed the listener needs.
+    if(d.sampleRate!==16000){const k=d.sampleRate/16000,o=new Float32Array(Math.floor(a.length/k));for(let i=0;i<o.length;i++){const s=i*k,e=Math.min(a.length,Math.max(Math.floor(s)+1,Math.floor(s+k)));let t=0;for(let j=Math.floor(s);j<e;j++)t+=a[j];o[i]=t/(e-Math.floor(s))}a=o}
+  }catch{throw fail('sound')}
   clearTimeout(rest);ear??=new Worker('speech.js');const w=ear,end=()=>{w.terminate();if(ear===w)ear=null};
   return new Promise((ok,no)=>{
-    w.onmessage=({data:d})=>{if(d.stage){if(d.stage==='hear')try{localStorage.setItem('voice-ready','1')}catch{}return tell(d)}rest=setTimeout(end,60000);if(d.bad){end();no(fail(d.bad))}else ok(d.text)};
+    w.onmessage=({data:d})=>{if(d.stage){if(d.stage==='hear')try{localStorage.setItem('voice-ready','1')}catch{}return tell(d)}rest=setTimeout(end,60000);if(d.bad){end();no(fail(d.bad))}else{window.vault.lastHeard={secs:d.secs,level:d.level};ok(d.text)}};
     w.onerror=()=>{end();no(fail('other'))};w.postMessage(a,[a.buffer]);
   });
 }

@@ -1263,7 +1263,7 @@ async function toText(ids){
     const t=await window.vault.hear(id,e=>say(e.stage==='get'?'Downloading, '+e.pct+'%. Keep the app open.':e.stage==='start'?'Getting ready…':'Turning recording'+of+' into text, '+e.pct+'%. Keep the app open.'));
     if(form!==F)return;if(!t){none++;continue}
     $('ftype').open=true;const x=$('f-text');x.value=x.value.trimEnd()+(x.value.trim()?'\n\n':'')+t;x.scrollTop=x.scrollHeight;grab()}
-    say(none===ids.length?"I couldn't hear any words in that recording.":'Done. Check the words above, fix any mistakes, then press Save.')}
+    say(none===ids.length?(h=>{const c=(F.clips||[]).find(c=>c.id===ids[ids.length-1]),want=num(c?.secs),got=h?.secs;return want>3&&got<want*.6?`I could only read the first ${Math.max(1,Math.round(got))} seconds of that ${Math.round(want)} second recording, and heard no words in it. Tell Johnny 5 this message.`:h&&!(h.level>.00002)?'That recording is silent. Check the microphone is allowed for this app, then record again.':"I couldn't hear any words in that recording. Hold the phone closer and try a new one."})(window.vault.lastHeard):'Done. Check the words above, fix any mistakes, then press Save.')}
   catch(e){say('');if(form===F)err(e?.code==='net'?'This needs signal the first time. Try again when you have signal, or on Wi-Fi.':e?.code==='sound'?"The sound in that recording couldn't be read.":"That didn't turn into text. Close the app fully, open it and try again.")}
   finally{hearing=false;if(form===F)b.forEach(x=>x.disabled=false)}
 }

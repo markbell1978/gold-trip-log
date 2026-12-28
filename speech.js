@@ -35,9 +35,11 @@ async function hear(m,a){
 onmessage=async({data:a})=>{
   try{
     ready??=load();let m;try{m=await ready}catch(e){ready=null;throw e}
-    let top=0;for(const x of a)top=Math.max(top,Math.abs(x));if(top>.0005&&top<.5){const g=Math.min(20,.7/top);for(let i=0;i<a.length;i++)a[i]*=g}
+    // Bring the voice up to a steady level. Go by how loud the speech is, not by the loudest click, so a tap on the phone can't hide a quiet voice.
+    const fr=[];for(let k=0;k+1600<=a.length;k+=1600)fr.push(loud(a,k,k+1600));fr.sort((x,y)=>x-y);const ref=fr.length?fr[Math.min(fr.length-1,Math.floor(fr.length*.9))]:loud(a,0,a.length),top=ref>.00002?1:0;
+    if(top){const g=Math.min(400,.09/ref);if(g>1.2||g<.6)for(let i=0;i<a.length;i++){const v=a[i]*g;a[i]=v>1?1:v<-1?-1:v}}
     const l=cuts(a),out=[];
-    for(let i=0;i<l.length;i++){postMessage({stage:'hear',pct:Math.round(i/l.length*100)});const c=a.slice(...l[i]);let peak=0;for(let k=0;k<c.length;k+=1600)peak=Math.max(peak,loud(c,k,Math.min(k+1600,c.length)));if(top>.002&&peak>.01)out.push(await hear(m,c))}
-    postMessage({text:out.filter(Boolean).join(' ')});
+    for(let i=0;i<l.length;i++){postMessage({stage:'hear',pct:Math.round(i/l.length*100)});const c=a.slice(...l[i]);let peak=0;for(let k=0;k<c.length;k+=1600)peak=Math.max(peak,loud(c,k,Math.min(k+1600,c.length)));if(top&&peak>.01)out.push(await hear(m,c))}
+    postMessage({text:out.filter(Boolean).join(' '),secs:a.length/16000,level:ref});
   }catch(e){postMessage({bad:e.message==='net'?'net':'other',why:String(e.message||e).slice(0,200)})}
 };
