@@ -195,6 +195,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 .rfc{background:light-dark(#fdf6ea,#26170f);border-radius:16px;padding:12px 14px 4px;margin-top:10px}.rfc h3{font-size:18px;margin-bottom:2px}.rfc>.soft{padding-bottom:10px}
 .rfa{display:flex;align-items:center;gap:10px;padding:10px 0;text-decoration:none;color:inherit;border-top:1px solid var(--line);min-height:48px}.rfc h3+.rfa{border-top:0}.rfa>span{flex:1;min-width:0;display:grid;gap:2px}.rfa b{font-weight:600;overflow-wrap:anywhere}a.rfa b{text-decoration:underline;text-decoration-color:light-dark(#b9a898,#6d5a4c);text-underline-offset:3px}.rfa small{color:var(--soft);font-size:14px;line-height:1.35;overflow-wrap:anywhere}.rfa em{font-style:normal;font-size:12px;font-weight:700;border-radius:10px;padding:3px 8px;background:light-dark(#eef3e2,#2b3520);color:light-dark(#3f5f28,#b4d086);white-space:nowrap}.rfa>svg{flex:none;color:var(--soft)}.rfp>#rfo{padding-bottom:60px}
 .rfmq{width:100%;border-radius:22px;min-height:48px;padding:0 16px;margin:10px 0 0}
+.sosl{display:grid;gap:4px;font-size:14px;color:var(--soft);margin:10px 0 4px}.sosl select{min-height:44px}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>Prospector's Toolkit</h1><p>Opening your logbook…</p></div></div>
 
@@ -1762,17 +1763,51 @@ function sosCar(p){const t=todays();if(t?.park&&hasPos(t.park))return{...t.park,
 const from8=(a,p)=>DIRS[Math.round(way({lat:a.lat,lng:a.lng},[p.lat,p.lng]).b/45)%8];
 const sosWords=()=>{const p=sosAt;if(!p)return'';const os=osRef(p.lat,p.lng);return`${os?'OS grid '+os+', ':''}${p.lat}, ${p.lng}, within about ${Math.max(1,Math.round(p.acc))} m at ${hm(p.at)}`};
 const COPTER=`<svg class="rvs" viewBox="0 0 390 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="var(--far)" d="M0 92C60 20 110 40 165 78S260 72 300 36 360 26 390 56V170H0Z"/><path fill="var(--hill)" d="M0 122C60 76 130 92 190 116S320 104 390 84V170H0Z"/><path fill="var(--bank)" d="M0 140C120 126 260 138 390 128V170H0Z"/>${rTree(24,150,.7)}${rTree(362,152,.8)}<g transform="translate(276 68) scale(.85)"><path d="M-52 0h104" stroke="#2a130c" stroke-width="3.500" stroke-linecap="round"/><path d="M0 0v10" stroke="#2a130c" stroke-width="4"/><path d="M20 16 74 12l4-12h7l-3 22-60 10Z" fill="#b3261e"/><path d="M-34 26C-32 12-16 9 4 9s28 6 28 16-10 15-28 15h-20c-12 0-19-5-18-14Z" fill="#c62f26"/><path d="M-31 23c4-8 11-10 19-10v12h-19Z" fill="#d6eef5"/><path d="M8 16v14M1 23h14" stroke="#fff" stroke-width="5"/><path d="M-26 47h52M-14 40v7M14 40v7" stroke="#2a130c" stroke-width="3" stroke-linecap="round"/><path d="M-4 47v10" stroke="#fff7ea" stroke-width="2"/><circle cx="-4" cy="63" r="6.500" fill="none" stroke="#f5b921" stroke-width="4"/></g></svg>`;
+// ---- Which country: a rough guess that works with no signal. The person can always switch it. ----
+const lineAt=(pts,v)=>{if(v<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(v<=pts[i][0]){const [a,b]=pts[i-1],[c,d]=pts[i];return b+(d-b)*(v-a)/(c-a)}return pts.at(-1)[1]};
+const COUNTRY={GB:'United Kingdom',IE:'Ireland',US:'United States',CA:'Canada',AU:'Australia',NZ:'New Zealand',EU:'Europe',XX:'Somewhere else'};
+const USCA=[[-95,49],[-94.6,48.7],[-92,48.3],[-89.5,48],[-88.4,48.3],[-84.8,46.9],[-84.4,46.5],[-83.6,46.1],[-82.5,45.3],[-82.4,43],[-83.1,42.2],[-82.7,41.7],[-79,42.9],[-79.1,43.3],[-78.7,43.6],[-76.8,43.6],[-76.3,44.2],[-74.7,45],[-71.5,45],[-70.4,46],[-70,46.7],[-69.2,47.4],[-68.3,47.35],[-67.8,47.1],[-67.8,45.7],[-67.4,45.3],[-67,44.8],[-66.9,44.4]];
+function countryAt(la,lo){
+  if(inGB(la,lo))return'GB';
+  if(la>51.3&&la<55.5&&lo>-10.8&&lo<-5.3)return(la>=54.6?lo>-7.45&&la<55.3:la>54.12&&lo>-8.17&&!(lo>-7.35&&lo<-6.75&&la<54.4)&&!(la>54.45&&lo<-7.6))?'GB':'IE';
+  if(la>-44.5&&la<-9&&lo>112&&lo<154.5)return'AU';
+  if(la>-48&&la<-33.8&&lo>165.5&&lo<179.5)return'NZ';
+  if(la>18.5&&la<22.6&&lo>-161&&lo<-154.5)return'US';
+  if(la>51&&la<72&&lo<-129.9&&lo>-170)return lo<-141||(la>54.6&&la<60.3&&lo<lineAt([[54.7,-130],[56,-130],[57,-132],[58.3,-133.3],[59.5,-135],[59.8,-137.5],[60.3,-139.1]],la))?'US':'CA';
+  if(la>24.3&&la<84&&lo>=-129.9&&lo<-52)return la>(lo<-95?(lo<-123.1&&la>48.25?48.2:49):lineAt(USCA,lo))?'CA':lo>-125&&lo<-66.5?'US':'XX';
+  if(la>34.5&&la<72&&lo>-25&&lo<45)return'EU';
+  return'XX';
+}
+// The country for the whole app: what the person chose, else where the phone last was, else the phone's language
+const landCode=()=>{const c=store.get('land');if(COUNTRY[c])return c;const f=fix||store.get('lastfix');if(f&&hasPos(f))return countryAt(f.lat,f.lng);const g=(navigator.language||'').split('-')[1]?.toUpperCase();return COUNTRY[g]?g:/^(FR|DE|ES|IT|NL|BE|DK|SE|NO|FI|PT|CH|AT|PL|CZ)$/.test(g||'')?'EU':'GB'};
+// Emergency numbers. sms is a number you can text, with what to know about it; reg is the word to text to sign up
+const SOSN={GB:{n:'999',sms:'999',note:"Only works if you've signed up",reg:'register'},IE:{n:'112',sms:'112',note:"Only works if you've signed up"},US:{n:'911',sms:'911',note:'Not available everywhere. Call if you can'},CA:{n:'911'},AU:{n:'000'},NZ:{n:'111',sms:'111',note:"Only works if you've signed up"},EU:{n:'112'},XX:{n:'112'}};
+const SOSWHO={IE:['Garda, then mountain rescue',,'Coast Guard'],US:['Search and rescue','Hurt, stuck or lost in the backcountry. The operator sends the sheriff or a rescue team','Coast Guard'],CA:['Search and rescue','Hurt, stuck or lost in the backcountry. The operator sends police or a rescue team','Coast Guard'],AU:['Police','Hurt, stuck or lost in the bush. Police run search and rescue','Police or marine rescue'],NZ:['Police','Hurt, stuck or lost in the bush or hills. Police run search and rescue','Police or Coastguard'],EU:['Police or mountain rescue',,'Coast guard'],XX:['Police or rescue',,'Coast guard']};
+const serve=c=>SERVE.map((x,i)=>{const o=SOSWHO[c];return!o?x:i===1?[o[0]||x[0],o[1]||x[1],x[2]]:i===3?[o[2]||x[0],x[1],x[2]]:x});
 const SERVE=[['Ambulance','Badly hurt or ill, with a road close by','<path d="M-20-9H6v19h-26z" fill="#fff7ea" stroke="#2a130c" stroke-width="1.500"/><path d="M6-4h8l6 7v7H6z" fill="#f5b921" stroke="#2a130c" stroke-width="1.500"/><path d="M9-1h4l4 5H9z" fill="#a9dbe6"/><path d="M-20 4H20v3h-40z" fill="#43692c"/><path d="M-7-6v9M-11.500-1.500h9" stroke="#b3261e" stroke-width="3.500"/><path d="M-3-13h6v4h-6z" fill="#5fa9c4"/><g fill="#2a130c"><circle cx="-12" cy="11" r="4.500"/><circle cx="12" cy="11" r="4.500"/></g><g fill="#c9b8a8"><circle cx="-12" cy="11" r="1.700"/><circle cx="12" cy="11" r="1.700"/></g>'],
 ['Police, then mountain rescue','Hurt, stuck or lost on hills, moors or a remote river','<path d="M-23 15-8-13 3 6l5-8 15 17z" fill="#8a5a3a"/><path d="M-8-13-13.500-3l4 2 2.500-3 3 4 2-1z" fill="#fff7ea"/><path d="M-23 15q22-7 46 0v3h-46z" fill="#67873a"/><path d="M11 13V-9" stroke="#2a130c" stroke-width="2"/><path d="M11-10q6-3 11 0v8q-5-3-11 0z" fill="#b3261e"/><path d="M16.500-9v5M14-6.500h5" stroke="#fff" stroke-width="1.600"/>'],
 ['Fire service','Someone in trouble in a river or lake','<path d="M-23 7q6-5 11.500 0T0 7t11.500 0T23 7v11h-46z" fill="#5fa9c4"/><path d="M-19 13q4.500-3 9 0t9 0 9 0 9 0" fill="none" stroke="#a9dbe6" stroke-width="2" stroke-linecap="round"/><circle cy="-4" r="10" fill="none" stroke="#fff7ea" stroke-width="7"/><circle cy="-4" r="10" fill="none" stroke="#c62f26" stroke-width="7" stroke-dasharray="7.850 7.850" stroke-dashoffset="4"/><circle cy="-4" r="13.500" fill="none" stroke="#2a130c"/><circle cy="-4" r="6.500" fill="none" stroke="#2a130c"/>'],
 ['Coastguard','On a beach, at sea or by sea cliffs','<path d="M-23 9q6-5 11.500 0T0 9t11.500 0T23 9v9h-46z" fill="#5fa9c4"/><path d="M-19 14q4.500-3 9 0t9 0 9 0 9 0" fill="none" stroke="#a9dbe6" stroke-width="2" stroke-linecap="round"/><path d="M-19 0h38l-6 10h-27z" fill="#e8622a" stroke="#2a130c" stroke-width="1.500"/><path d="M-7-10H6l4 10H-9z" fill="#fff7ea" stroke="#2a130c" stroke-width="1.500"/><path d="M-4-7h8l2 4H-5z" fill="#4d8197"/><path d="M-1-10v-7l7 2.500-7 2.500" fill="#f5b921" stroke="#2a130c"/>']];
 // ---- References: public sources for a chosen place ----
-let refAt=null,refGot={},refRun=0,refHits=null,refK='',refLand='',refMap=null,refDot=null,refOff=null;
+let refAt=null,refGot={},refRun=0,refHits=null,refK='',refMap=null,refDot=null,refOff=null;
 const REFW='https://map.bgs.ac.uk/arcgis/services/GeoIndex_Onshore/minerals_wms/MapServer/WMSServer?',REFR='https://map.bgs.ac.uk/arcgis/rest/services/GeoIndex_Onshore/';
 // A rough guess at the country, so the right rules show first. The person can switch it.
-const lineAt=(pts,v)=>{if(v<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(v<=pts[i][0]){const [a,b]=pts[i-1],[c,d]=pts[i];return b+(d-b)*(v-a)/(c-a)}return pts.at(-1)[1]};
 const landOf=(la,lo)=>la>lineAt([[-3.07,54.99],[-2.68,55.12],[-2.48,55.35],[-2.2,55.47],[-2.03,55.81]],lo)&&!(lo<-3.07&&la<54.95)?'S':la>51.37&&la<53.45&&lo<(la>53.36?-3.3:la<51.6?-2.9:lineAt([[51.6,-2.66],[51.83,-2.7],[52.05,-3.05],[52.35,-3.1],[52.7,-3.05],[52.95,-2.8],[53.2,-2.92],[53.36,-3.1]],la))?'W':'E';
 const LANDS={E:'England',W:'Wales',S:'Scotland'};
+// A zone is a country, or a country and one of its parts, such as AU-VIC. It decides which rules and sources show.
+const ZONES={'GB-E':'England','GB-W':'Wales','GB-S':'Scotland','GB-N':'Northern Ireland',IE:'Ireland',US:'United States','CA-BC':'Canada: British Columbia','CA-YT':'Canada: Yukon','CA-AB':'Canada: Alberta','CA-SK':'Canada: Saskatchewan','CA-ON':'Canada: Ontario','CA-QC':'Canada: Quebec','CA-NS':'Canada: Nova Scotia',CA:'Canada: somewhere else','AU-WA':'Australia: Western Australia','AU-VIC':'Australia: Victoria','AU-NSW':'Australia: New South Wales','AU-QLD':'Australia: Queensland','AU-SA':'Australia: South Australia','AU-TAS':'Australia: Tasmania','AU-NT':'Australia: Northern Territory',NZ:'New Zealand',EU:'Europe',XX:'Somewhere else'};
+function zoneAt(la,lo){
+  const c=countryAt(la,lo);
+  if(c==='GB')return inGB(la,lo)?'GB-'+landOf(la,lo):'GB-N';
+  if(c==='AU')return'AU-'+(lo<129?'WA':la<-39.2?'TAS':lo<138?(la>-26?'NT':'SA'):lo<141?(la>-26?'QLD':'SA'):la>(lo>153?-28.2:-29)?'QLD':lo<150&&la<lineAt([[141,-34],[142.5,-34.7],[144,-35.6],[145,-35.9],[147,-36],[148.2,-36.8],[149.98,-37.5]],lo)?'VIC':'NSW');
+  if(c==='CA'){const z=la>60?(lo<-124?'YT':''):lo<lineAt([[49,-114.1],[53.8,-120],[60,-120]],la)?'BC':lo<-110?'AB':lo<-101.5?'SK':lo<-95.2?'':lo<-79.5&&la<52?'ON':la>43.3&&la<47.1&&lo>-66.4&&lo<-59.7&&!(la>45.3&&lo<-64.3)?'NS':lo>-79.5&&lo<-57&&la>45?'QC':lo>-79.5&&lo<-74.3?'ON':'';return z?'CA-'+z:'CA'}
+  return c;
+}
+// From a place search answer: country code and region code to one of our zones
+const zoneOf=a=>{if(!a?.country_code)return'';const c=a.country_code.toUpperCase(),i=String(a['ISO3166-2-lvl4']||'').toUpperCase(),g={'GB-ENG':'GB-E','GB-WLS':'GB-W','GB-SCT':'GB-S','GB-NIR':'GB-N'};return c==='GB'?g[i]||'':c==='IM'||c==='JE'||c==='GG'?'GB-E':ZONES[i]?i:ZONES[c]?c:/^(FR|DE|ES|IT|NL|BE|DK|SE|NO|FI|PT|CH|AT|PL|CZ|IS|LU|GR|HU|RO|BG|HR|SI|SK|EE|LV|LT|MT|CY)$/.test(c)?'EU':'XX'};
+let refZone='';
+// Does a row of sources apply here? Its scope is letters for parts of Great Britain, or a list of zones; * is everywhere, + is everywhere outside Great Britain
+const inScope=sc=>{const [c,part]=refZone.split('-');return/^[EWSN]+$/.test(sc)?c==='GB'&&sc.includes(part):sc.split(' ').some(t=>t==='*'||t===refZone||t===c||(t==='+'&&!(c==='GB'&&part!=='N')))};
 // [who it suits (g gold, d detecting, f fossils, m minerals, blank for all), countries, title, what you get, address, opens at the place]
 const REFS={
   'Old maps and photos':[
@@ -1780,7 +1815,7 @@ const REFS={
     ['','EWS','Old OS map, large scale, 1892 to 1914','The 25-inch map, the most detailed old map there is.',p=>`https://maps.nls.uk/geo/explore/#zoom=16&lat=${p.lat}&lon=${p.lng}&layers=168&b=1`,1],
     ['','EWS','Old map beside a satellite photo','Slide between then and now.',p=>`https://maps.nls.uk/geo/explore/side-by-side/#zoom=15&lat=${p.lat}&lon=${p.lng}&layers=6&right=ESRIWorld`,1],
     ['','EWS','Photos of this map square','Geograph: photos people have taken in this one-kilometre square.',p=>p.gr?`https://www.geograph.org.uk/gridref/${p.gr}`:'https://www.geograph.org.uk/',1],
-    ['','EWS','Satellite view','Google Maps, satellite photo.',p=>`https://www.google.com/maps/@?api=1&map_action=map&center=${p.lat},${p.lng}&zoom=15&basemap=satellite`,1],
+    ['','*','Satellite view','Google Maps, satellite photo.',p=>`https://www.google.com/maps/@?api=1&map_action=map&center=${p.lat},${p.lng}&zoom=15&basemap=satellite`,1],
     ['','W','Welsh tithe maps, 1840s','Field names, owners and tenants from the 1840s.',p=>`https://places.library.wales/browse/${p.lat}/${p.lng}/14`,1],
     ['','EWS','Britain from Above','Old aerial photos, 1919 to 1953.','https://www.britainfromabove.org.uk/'],
     ['','E','Historic England aerial photos','Old and new aerial photos on a map.','https://historicengland.org.uk/images-books/archive/collections/aerial-photos/'],
@@ -1810,7 +1845,7 @@ const REFS={
     ['g','S','River levels in Scotland','SEPA water levels.','https://waterlevels.sepa.org.uk/'],
     ['g','W','River levels in Wales','Natural Resources Wales river levels.','https://rivers-and-seas.naturalresources.wales/']],
   'Minerals and old mines':[
-    ['gm','EWS','Mindat','Minerals recorded at every known locality, with photos.',p=>p.name?`https://www.mindat.org/search.php?search=${encodeURIComponent(p.name)}`:'https://www.mindat.org/'],
+    ['gm','*','Mindat','Minerals recorded at every known locality, with photos.',p=>p.name?`https://www.mindat.org/search.php?search=${encodeURIComponent(p.name)}`:'https://www.mindat.org/'],
     ['gm','EWS','Northern Mine Research Society maps','Maps and lists of old metal mines, collieries and quarries across the British Isles.','https://nmrs.org.uk/mines-map/index/'],
     ['m','EWS','MineralsUK','BGS pages on each mineral, exploration history and who owns minerals.','https://www.bgs.ac.uk/mineralsuk/'],
     ['m','EWS','BritPits','BGS record of mines and quarries, past and present.','https://www.bgs.ac.uk/datasets/britpits/'],
@@ -1821,8 +1856,8 @@ const REFS={
   'Fossils':[
     ['f','EWS','UK Fossils location guides','Hundreds of site guides: what you find, access and safety.',p=>p.name?`https://ukfossils.co.uk/?s=${encodeURIComponent(p.name)}`:'https://ukfossils.co.uk/locations/'],
     ['f','EWS','Discovering Fossils','Well-written guides to classic sites.','https://www.discoveringfossils.co.uk/'],
-    ['f','EWS','Museum fossil records near here','GBIF: fossil specimens held by museums, on a map.',p=>{const d=.09,w=(p.lng-d*1.6).toFixed(3),e=(+p.lng+d*1.6).toFixed(3),s=(p.lat-d).toFixed(3),n=(+p.lat+d).toFixed(3);return`https://www.gbif.org/occurrence/search?basis_of_record=FOSSIL_SPECIMEN&has_coordinate=true&geometry=${encodeURIComponent(`POLYGON((${w} ${s},${e} ${s},${e} ${n},${w} ${n},${w} ${s}))`)}`},1],
-    ['f','EWS','Paleobiology Database','The published scientific record of fossil finds, on a map.','https://paleobiodb.org/navigator/'],
+    ['f','*','Museum fossil records near here','GBIF: fossil specimens held by museums, on a map.',p=>{const d=.09,w=(p.lng-d*1.6).toFixed(3),e=(+p.lng+d*1.6).toFixed(3),s=(p.lat-d).toFixed(3),n=(+p.lat+d).toFixed(3);return`https://www.gbif.org/occurrence/search?basis_of_record=FOSSIL_SPECIMEN&has_coordinate=true&geometry=${encodeURIComponent(`POLYGON((${w} ${s},${e} ${s},${e} ${n},${w} ${n},${w} ${s}))`)}`},1],
+    ['f','*','Paleobiology Database','The published scientific record of fossil finds, on a map.','https://paleobiodb.org/navigator/'],
     ['f','EWS','BGS fossil collection','Search a quarter of a million BGS fossil specimens by place.','https://webapps.bgs.ac.uk/palaeosaurus'],
     ['f','EWS','3D fossils','Photos and 3D models of British type fossils, to compare with your find.','https://www.3d-fossils.ac.uk/search.cfm'],
     ['f','EWS','Get a find identified','The Natural History Museum identifies fossils for free.','https://www.nhm.ac.uk/take-part/identify-nature.html'],
@@ -1834,7 +1869,7 @@ const REFS={
     ['f','EWS','Rockwatch','The club for young geologists and families.','https://www.rockwatch.org.uk/']],
   'Detecting and archaeology':[
     ['d','EW','Finds recorded near here','The Portable Antiquities Scheme database, within 5 km.',p=>`https://finds.org.uk/database/search/results/lat/${p.lat}/lon/${p.lng}/d/5`,1],
-    ['d','EW','Treasure: what you must report','The law in England and Wales.','https://www.gov.uk/treasure'],
+    ['d','EWN','Treasure: what you must report','The law in England, Wales and Northern Ireland.','https://www.gov.uk/treasure'],
     ['d','S','Treasure Trove Scotland','In Scotland every archaeological find must be reported.','https://treasuretrovescotland.co.uk/'],
     ['d','EWS','Detecting code of conduct','From the National Council for Metal Detecting.','https://www.ncmd.co.uk/code-of-conduct/'],
     ['d','E','Protected sites on a map','Historic England: scheduled monuments and listed sites. Detecting on a scheduled monument is a crime.','https://historicengland.org.uk/listing/the-list/map-search'],
@@ -1856,13 +1891,157 @@ const REFS={
     ['','EW','Who owns this land','HM Land Registry map search. Looking is free, a title costs a few pounds.','https://search-property-information.service.gov.uk/'],
     ['','S','Who owns this land','ScotLIS, the Scottish land register.','https://scotlis.ros.gov.uk/'],
     ['','EWS','Weather forecast','Met Office.','https://www.metoffice.gov.uk/']]};
+const GOV='https://www2.gov.bc.ca/gov/content/industry/';
+Object.entries({
+  'Old maps and photos':[
+    ['','+','Contour map','OpenTopoMap: hills, streams and tracks.',p=>`https://opentopomap.org/#map=14/${p.lat}/${p.lng}`,1],
+    ['','+','Old Maps Online','Search the world\u2019s old map collections by place.','https://www.oldmapsonline.org/'],
+    ['','+','David Rumsey Map Collection','Over 100,000 scanned historic maps.','https://www.davidrumsey.com/'],
+    ['','US','Historic USGS topo maps','topoView: every USGS topo map since the 1880s. Old mines, camps and trails are marked.',p=>`https://ngmdb.usgs.gov/topoview/viewer/#14/${p.lat}/${p.lng}`,1],
+    ['','US','Library of Congress maps','Old maps, including Sanborn town plans.',p=>p.name?`https://www.loc.gov/maps/?q=${encodeURIComponent(p.name)}`:'https://www.loc.gov/maps/'],
+    ['','US','Land patents and survey plats','BLM General Land Office records: who first owned the land, and the original survey.','https://glorecords.blm.gov/'],
+    ['','US','Historic Aerials','Old air photos and topo maps side by side.','https://www.historicaerials.com/viewer'],
+    ['','CA','Toporama','The federal topographic map of Canada.','https://atlas.gc.ca/toporama/en/index.html'],
+    ['','CA','Library and Archives Canada','Search archive maps and photos by keyword.','https://recherche-collection-search.bac-lac.gc.ca/eng'],
+    ['','AU','Trove: old newspapers','The National Library\u2019s archive. Old reports of diggings, rushes and finds.',p=>p.name?`https://trove.nla.gov.au/search/category/newspapers?keyword=${encodeURIComponent(p.name+' gold')}`:'https://trove.nla.gov.au/'],
+    ['','NZ','NZ Topo Map','The Topo50 map of New Zealand.',p=>`https://www.topomap.co.nz/NZTopoMap?v=2&ll=${p.lat},${p.lng}&z=14`,1],
+    ['','NZ','MapsPast','Earlier editions of New Zealand topo maps.','https://www.mapspast.org.nz/'],
+    ['','IE','GeoHive map viewer','Tailte \u00c9ireann: includes the historic 6-inch and 25-inch maps.','https://webapps.geohive.ie/mapviewer/index.html'],
+    ['','EU','Arcanum old maps of Europe','19th-century survey maps laid over today. Some detail needs a login.','https://maps.arcanum.com/en/map/europe-19century-secondsurvey/']],
+  'Geology':[
+    ['','+','Macrostrat geology map','Tap anywhere in the world to see the rock and its age.',p=>`https://macrostrat.org/map/loc/${p.lng}/${p.lat}`,1],
+    ['','US','USGS geologic maps','National Geologic Map Database: published maps on one viewer.','https://ngmdb.usgs.gov/mapview/'],
+    ['','US','USGS reports','The Publications Warehouse: geology and mining reports, free.',p=>p.name?`https://pubs.usgs.gov/search?q=${encodeURIComponent(p.name)}`:'https://pubs.usgs.gov/'],
+    ['','US','State geological surveys','Find your state survey. Most publish gold, mineral and fossil guides.','https://www.stategeologists.org/'],
+    ['','CA','GEOSCAN','Geological Survey of Canada reports and maps, free.','https://geoscan.nrcan.gc.ca/'],
+    ['','CA-AB','Alberta Geological Survey','Maps and reports for Alberta.','https://ags.aer.ca/'],
+    ['','CA-YT','Yukon Geological Survey','Mineral occurrences, maps and reports.','https://data.geology.gov.yk.ca/'],
+    ['','CA-ON','OGSEarth','Ontario geology and the Ontario Mineral Inventory.','https://www.geologyontario.mndm.gov.on.ca/ogsearth.html'],
+    ['','CA-QC','SIGEOM','Quebec\u2019s interactive geology and mineral occurrence map.','https://sigeom.mines.gouv.qc.ca/signet/classes/I1108_afchCarteIntr?l=A'],
+    ['','AU','State geology and titles maps','An index of every state\u2019s geology and tenement map portal.','https://australiaminerals.gov.au/portals'],
+    ['','AU','Geoscience Australia portal','National geology, mines and mineral deposits on one map.','https://portal.ga.gov.au/'],
+    ['','AU-WA','GeoVIEW.WA','Geology, tenements and mineral sites for Western Australia.','https://www.wa.gov.au/service/natural-resources/mineral-resources/search-geoscience-and-titles-information-geoviewwa'],
+    ['','AU-VIC','GeoVic','Geology, old mines and licences for Victoria.','https://resources.vic.gov.au/geology-and-data/maps-reports-data/geovic'],
+    ['','AU-NSW','MinView','Geology, titles, mineral occurrences and fossicking districts for New South Wales.','https://resources.nsw.gov.au/geological-survey/minview'],
+    ['','AU-QLD','GeoResGlobe','Permits, geology and native title for Queensland.','https://www.business.qld.gov.au/industries/mining-energy-water/resources/minerals-coal/online-services/georesglobe'],
+    ['','AU-SA','SARIG','Geology, tenements and mineral deposits for South Australia.','https://www.energymining.sa.gov.au/industry/energy-resources/data-centre/online-databases/sarig'],
+    ['','NZ','GNS minerals map','MinMap: mineral deposits, permits and drillholes.','https://gns.cri.nz/data-and-resources/minerals-map-minmap'],
+    ['','IE','Geological Survey Ireland bedrock map','The national bedrock geology viewer.','https://dcenr.maps.arcgis.com/apps/webappviewer/index.html?id=de7012a99d2748ea9106e7ee1b6ab8d5'],
+    ['','IE','Geological Survey Ireland data and maps','Minerals, geochemistry and more.','https://www.gsi.ie/en-ie/data-and-maps/'],
+    ['','N','Geological Survey of Northern Ireland','Maps, data and guides.','https://www.bgs.ac.uk/gsni'],
+    ['','EU','European geology map viewer','EGDI: geology and mineral data from the national surveys of Europe.','https://www.europe-geology.eu/map-viewer/']],
+  'Gold':[
+    ['g','US','The rules in the United States','Hand panning is generally allowed as casual use on Bureau of Land Management and national forest land that is open to mineral entry. Gold on an active mining claim belongs to the claim holder, so check for claims first. Dredges and motors are restricted by state. No panning in national parks.',''],
+    ['g','US','Check for mining claims','BLM\u2019s claim records and research map.','https://mlrs.blm.gov/s/'],
+    ['gm','US','USGS mines and prospects','The Mineral Resources Data System: mines, prospects and what they produced.','https://mrdata.usgs.gov/mrds/'],
+    ['g','US','The Diggings','Mining claims and old mines, browsable by state and county.','https://thediggings.com/'],
+    ['g','US','Western Mining History','Histories and maps of mining towns and districts.','https://westernmininghistory.com/'],
+    ['g','US','River levels and flow','USGS water data for the nation.','https://waterdata.usgs.gov/'],
+    ['g','CA-BC','Hand panning in British Columbia','Pan and shovel only. No certificate needed, but you need the holder\u2019s permission on a claim. The page lists the public panning reserves.',GOV+'mineral-exploration-mining/mineral-titles/recreational-hand-panning'],
+    ['gm','CA-BC','Mineral Titles Online','Check for mineral and placer claims in British Columbia.','https://www.mtonline.gov.bc.ca/'],
+    ['gm','CA-BC','MINFILE','British Columbia\u2019s record of mineral occurrences.','https://minfile.gov.bc.ca/'],
+    ['g','CA-YT','Panning in Yukon','Gold pan and shovel only. Most creek ground is claimed, so ask the Mining Recorder where you may pan.','https://yukon.ca/en/outdoor-recreation-and-wildlife/trails-tours-and-activities/pan-gold-recreationally'],
+    ['gm','CA-YT','Yukon mineral claims','How to look up claims and tenure.','https://yukon.ca/en/science-and-natural-resources/mining/find-information-mineral-tenure'],
+    ['g','CA-AB','Placer rules in Alberta','Hand panning needs no licence. A sluice box needs a licence. Dredging is not allowed.','https://www.alberta.ca/minerals-placer-mining-tool-kit'],
+    ['g','CA-SK','Panning in Saskatchewan','The rules for recreational panning and placer mining.','https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/mineral-exploration-and-mining/mineral-tenure/recreational-gold-panning-and-placer-mining'],
+    ['gm','CA-ON','Ontario mining claims','The Mining Lands Administration System and its claim map.','https://www.ontario.ca/page/mining-lands-administration-system'],
+    ['gm','CA-QC','GESTIM','Quebec\u2019s register of mining titles.','https://gestim.mines.gouv.qc.ca/'],
+    ['gm','CA-NS','Nova Scotia claims registry','NovaROC: check for mineral claims.','https://novaroc.novascotia.ca/'],
+    ['g','CA','Panning elsewhere in Canada','Rules are set by each province and territory. Check for claims, and ask the claim holder and the landowner.',''],
+    ['g','CA','River levels','Real-time water levels and flows across Canada.','https://wateroffice.ec.gc.ca/search/real_time_e.html'],
+    ['g','AU-WA','Where you can prospect in WA','You need a Miner\u2019s Right. It covers Crown land only, and granted tenements need the holder\u2019s written permission.','https://www.wa.gov.au/service/natural-resources/mineral-resources/where-you-can-prospect-miners-right'],
+    ['g','AU-WA','Section 40E permits','To prospect on someone\u2019s exploration licence in WA.','https://www.wa.gov.au/organisation/department-of-mines-petroleum-and-exploration/section-40e-permit-system'],
+    ['gm','AU-WA','TENGRAPH Web','Live tenements and land status. Free registration.','https://www.wa.gov.au/service/natural-resources/mineral-resources/access-tengraph-web'],
+    ['gm','AU-WA','MINEDEX','WA\u2019s database of mines and mineral deposits.','https://www.wa.gov.au/service/natural-resources/mineral-resources/access-mines-and-mineral-deposits-minedex'],
+    ['g','AU-VIC','Recreational prospecting in Victoria','You need a Miner\u2019s Right, carried at all times.','https://resources.vic.gov.au/recreational-prospecting'],
+    ['g','AU-VIC','Where you can prospect in Victoria','Most national and state parks are closed. This lists the parks with permitted areas.','https://resources.vic.gov.au/licensing-approvals/fossicking/where-you-can-prospect-and-fossick'],
+    ['g','AU-VIC','Parks Victoria prospecting maps','Maps of the areas inside parks where prospecting is allowed.','https://www.parks.vic.gov.au/things-to-do/fossicking-prospecting'],
+    ['gmf','AU-NSW','Fossicking in New South Wales','No general licence, but you need consent from the landholder and any title holder. No powered equipment.','https://resources.nsw.gov.au/mining-and-exploration/fossicking-nsw'],
+    ['gmf','AU-NSW','State forest fossicking permit','A 12-month permit for NSW state forests.','https://www.service.nsw.gov.au/transaction/apply-permit-fossick-nsw-state-forest'],
+    ['gmf','AU-NSW','National parks policy','Fossicking in NSW national parks is prohibited without consent.','https://www.environment.nsw.gov.au/topics/parks-reserves-and-protected-areas/park-policies/fossicking'],
+    ['gmf','AU-QLD','Where you can fossick in Queensland','A fossicking licence is needed everywhere. National parks and state forests are closed apart from listed areas.','https://www.qld.gov.au/recreation/activities/areas-facilities/fossicking/rules/designated-areas'],
+    ['gmf','AU-QLD','Queensland fossicking licence','Buy a licence or a camping permit.','https://www.qld.gov.au/recreation/activities/areas-facilities/fossicking/licences-permits'],
+    ['gmf','AU-SA','Fossicking in South Australia','No licence, but you need the landowner\u2019s and tenement holder\u2019s permission. Not in national or conservation parks.','https://www.parks.sa.gov.au/insider-tips/a-guide-to-fossicking-in-south-australia'],
+    ['gmf','AU-TAS','Tasmanian fossicking areas','Free in declared fossicking areas, by hand. Metal detectors are not allowed in them.','https://mrt.tas.gov.au/prospecting_and_fossicking/fossicking_areas'],
+    ['gmf','AU-TAS','Prospecting in Tasmania','Outside the declared areas you need a prospecting licence.','https://www.mrt.tas.gov.au/prospecting_and_fossicking/prospecting_in_tasmania'],
+    ['gmf','AU-NT','Fossicking in the Northern Territory','Permits, declared areas and land access. The rules are changing, so read this first.','https://fossicking.nt.gov.au/'],
+    ['g','AU','River levels and floods','Bureau of Meteorology water data.','https://www.bom.gov.au/waterdata/'],
+    ['g','NZ','Public gold fossicking areas','Gold belongs to the Crown. You may pan without a permit only in these designated areas, all in the South Island.','https://www.nzpam.govt.nz/permits/minerals/gold-fossicking'],
+    ['g','NZ','Gold fossicking on conservation land','The Department of Conservation\u2019s rules.','https://www.doc.govt.nz/parks-and-recreation/things-to-do/gold-fossicking'],
+    ['gm','NZ','Mineral permits map','Current permits and applications.','https://gis.nzpam.govt.nz/permitwebmaps/?commodity=minerals'],
+    ['g','NZ','River flows','LAWA: river levels and flows from the regional councils.','https://www.lawa.org.nz/'],
+    ['g','IE','Gold in Ireland','All gold is State property. Geological Survey Ireland says recreational panning is permitted, but finds cannot be sold. Ask the landowner first.','https://www.gsi.ie/en-ie/data-and-maps/Pages/Minerals.aspx'],
+    ['g','IE','River levels','Office of Public Works live water levels.','https://waterlevel.ie/'],
+    ['g','EU','Panning in Europe','Rules differ by country and often by region. Many places need a permit or the landowner\u2019s consent, and nature reserves are usually closed. Check locally before you pan.','']],
+  'Minerals and old mines':[
+    ['m','US','Rockhounding on BLM land','Reasonable amounts for personal use, with no permit, outside closed areas.','https://www.blm.gov/programs/recreation/rockhounding'],
+    ['mf','US','Can I keep this?','BLM\u2019s plain guide to what you may take from public land.','https://www.blm.gov/learn/can-i-keep-this'],
+    ['m','CA-ON','Hobby mineral collecting in Ontario','Hand tools, what one person can carry, and only on land open for claims.','https://www.geologyontario.mndm.gov.on.ca/mines/lands/policies/hobby_mineral_collecting_policy_e.html'],
+    ['m','CA-NS','Rock and mineral collecting in Nova Scotia','The province\u2019s guide.','https://novascotia.ca/natr/meb/pdf/ic66.asp'],
+    ['gm','CA-NS','Nova Scotia mineral occurrences','A database of over 3,000 occurrences.','https://gesner.novascotia.ca/modb/Default.aspx']],
+  'Fossils':[
+    ['f','US','Fossils on BLM land','Common invertebrate and plant fossils may be collected for personal use, not for sale. Bones, teeth and tracks need a scientific permit.','https://www.blm.gov/programs/paleontology/collecting-fossils'],
+    ['f','US','Fossils in national forests','The federal rule on collecting.','https://www.ecfr.gov/current/title-36/chapter-II/part-291'],
+    ['f','US','myFOSSIL','A community of amateur and professional fossil hunters.','https://www.myfossil.org/'],
+    ['f','CA-AB','Fossils and the law in Alberta','Surface collecting only. The Province keeps ownership. No digging without a permit, and none in parks.','https://tyrrellmuseum.com/node/54'],
+    ['f','CA-BC','Fossil collecting in British Columbia','Common fossils from the surface with hand tools on Crown land. Not for sale, and none in parks.',GOV+'natural-resource-use/fossil-management/collection-and-use'],
+    ['fd','CA-NS','Nova Scotia: permit needed','It is illegal to collect fossils, or to look for historical objects, without a Heritage Research Permit.','https://museum.novascotia.ca/special-places-protection-act'],
+    ['f','AU','Australian fossil sites','The Australian Museum on fossil sites and collecting.','https://australian.museum/learn/australia-over-time/fossils/sites/'],
+    ['f','AU','Fossil rules in Australia','Rules are set by each state, and parks are closed everywhere. Taking fossils out of Australia needs an export permit.','']],
+  'Detecting and archaeology':[
+    ['d','US','Detecting in national forests','Generally allowed for lost modern items and prospecting. Individual forests can ban it.','https://www.fs.usda.gov/visit/know-before-you-go/metal-detecting'],
+    ['d','US','Historic and archaeological finds','On federal or tribal land it is illegal to dig up or remove anything archaeological or historic, roughly 100 years old or more. On private land you need the owner\u2019s permission.',''],
+    ['dgfm','US','National parks: not allowed','Collecting, panning and even having a metal detector are prohibited in national parks.','https://www.ecfr.gov/current/title-36/chapter-I/part-2/section-2.1'],
+    ['d','CA','National parks and historic sites','Parks Canada bans metal detecting or allows it only by permit, park by park. Removing artifacts is illegal.',''],
+    ['d','CA-ON','Archaeology in Ontario','Recovering artifacts counts as archaeological fieldwork and needs a licence.','https://www.ontario.ca/page/archaeology'],
+    ['d','CA-NS','Metal detecting in Nova Scotia','Legal with the landowner\u2019s permission, but seeking historical items needs a permit.','https://museum.novascotia.ca/stories/metal-detecting'],
+    ['d','CA-BC','Detecting in British Columbia','Detecting for minerals counts as exploration and needs a Free Miner Certificate. Heritage sites are protected.',''],
+    ['d','AU','Relics and heritage','Each state\u2019s heritage law protects relics and archaeological sites, and Aboriginal heritage is protected everywhere. Check the state rules before you dig.',''],
+    ['d','AU-VIC','Heritage Victoria for detectorists','What you must not disturb, and what to report.','https://heritage.vic.gov.au/about-us/news/news-stories/information-for-prospectors,-detectorists-and-collectors'],
+    ['d','NZ','Archaeological sites','Any site from before 1900, recorded or not, needs an authority from Heritage New Zealand before you disturb it.','https://www.heritage.org.nz/archaeology/archaeological-authorities'],
+    ['d','IE','Metal detecting in Ireland: the law','It is an offence to use a detector to search for archaeological objects anywhere in Ireland without consent, and consent is not given for hobby use.','https://www.museum.ie/The-Collections/Metal-Detecting-in-Ireland-The-Law'],
+    ['d','IE','Historic Environment Viewer','Recorded monuments and sites across Ireland.','https://www.archaeology.ie/archaeological-survey-ireland/historic-environment-viewer-application'],
+    ['d','N','Detecting in Northern Ireland','You need a licence to dig for archaeological objects, and licences normally go only to archaeologists.','https://www.communities-ni.gov.uk/articles/guide-metal-detecting-archaeology-and-law'],
+    ['d','N','Historic Environment Map Viewer','Scheduled and recorded sites in Northern Ireland.','https://www.communities-ni.gov.uk/services/historic-environment-map-viewer'],
+    ['d','EU','Detecting in Europe','The law differs sharply between countries. In many, including France, Spain, Sweden and Ireland, hobby detecting needs an official permit that is rarely given. Others, such as Denmark and the Netherlands, allow it with conditions. Check the national rules before you travel with a detector.',''],
+    ['d','EU','Finds recording across Europe','The European Public Finds Recording Network\u2019s page for detectorists.','https://www.helsinki.fi/en/networks/european-public-finds-recording-network/metal-detectorists']],
+  'Permission and protected land':[
+    ['','US','Who manages this land','The USGS protected areas map: federal, state and local public land.','https://maps.usgs.gov/padusdataexplorer/'],
+    ['','US','Weather forecast','National Weather Service forecast for this spot.',p=>`https://forecast.weather.gov/MapClick.php?lat=${p.lat}&lon=${p.lng}`,1],
+    ['','US','Tide predictions','NOAA tides and currents.','https://tidesandcurrents.noaa.gov/'],
+    ['','CA','Weather forecast','Environment Canada.','https://weather.gc.ca/'],
+    ['','CA','Tide tables','Fisheries and Oceans Canada.','https://tides.gc.ca/en/stations'],
+    ['','CA-YT','GeoYukon','Claims, land tenure, parks and First Nation land on one map.','https://mapservices.gov.yk.ca/GeoYukon/'],
+    ['','AU','Weather and tides','Bureau of Meteorology.','https://www.bom.gov.au/'],
+    ['','AU-NSW','Fossicking on Crown land','When you need consent on NSW Crown land.','https://www.crownland.nsw.gov.au/about-crown-lands/using-crown-land/fossicking'],
+    ['','NZ','Minerals on conservation land','Department of Conservation access rules.','https://www.doc.govt.nz/minerals'],
+    ['','NZ','Weather forecast','MetService.','https://www.metservice.com/'],
+    ['','IE','Protected nature sites','National Parks and Wildlife Service.','https://www.npws.ie/protected-sites'],
+    ['','IE','Weather forecast','Met \u00c9ireann.','https://www.met.ie/'],
+    ['','EU','Protected nature sites in Europe','The Natura 2000 network viewer.','https://natura2000.eea.europa.eu/'],
+    ['','IE N EU XX','Weather forecast','Windy: wind, rain and temperature for this spot.',p=>`https://www.windy.com/${p.lat}/${p.lng}`,1]]}).forEach(([k,v])=>REFS[k].push(...v));
 const refPlace=()=>{const p=refAt;return{lat:p.lat.toFixed(5),lng:p.lng.toFixed(5),gr:osRef(p.lat,p.lng).replace(/^(\w\w) (\d\d)\d\d (\d\d)\d\d$/,'$1$2$3'),name:p.name||''}};
 const refJson=async u=>{const a=await fetch(u,{signal:AbortSignal.timeout?.(25000)});if(!a.ok)throw 0;const j=await a.json();if(j.error)throw 0;return j};
 const refNear=(E,N,x)=>{const e=+(x.EASTING??x.BNG_EASTIN),n=+(x.NORTHING??x.BNG_NORTHI),d=Math.hypot(e-E,n-N),b=(Math.atan2(e-E,n-N)*180/Math.PI+360)%360;return{d,say:isFinite(d)?`${far(d)} ${DIRS[Math.round(b/45)%8]}`:''}};
 // Ask each public source about the place. Each answer fills its own part of the page as it arrives.
 function refLook(){
   const p=refAt,run=++refRun;refGot={};if(!p)return;const set=(k,v)=>{if(run!==refRun)return;refGot[k]=v;refDraw()};
-  if(!inGB(p.lat,p.lng)){refGot.out=true;return}
+  const ZC=refZone.split('-')[0],near=(k,f)=>f().then(v=>set(k,v),()=>set(k,{bad:true})),b4=d=>[p.lng-d/Math.cos(p.lat*rad),p.lat-d,p.lng+d/Math.cos(p.lat*rad),p.lat+d].map(v=>v.toFixed(4)),dist=(x,la,lo)=>({...x,...(d=>({d:d.d,say:`${far(d.d)} ${DIRS[Math.round(d.b/45)%8]}`}))(way(p,[+la,+lo]))});
+  if(!inGB(p.lat,p.lng)){
+    refGot.world=true;const [w,s0,e,n]=b4(.12);
+    near('wiki',()=>refJson('https://en.wikipedia.org/w/api.php?'+new URLSearchParams({action:'query',list:'geosearch',gscoord:p.lat.toFixed(5)+'|'+p.lng.toFixed(5),gsradius:10000,gslimit:12,format:'json',origin:'*'})).then(j=>j.query?.geosearch||[]));
+    near('pb',()=>refJson('https://paleobiodb.org/data1.2/occs/list.json?'+new URLSearchParams({lngmin:w,lngmax:e,latmin:s0,latmax:n,show:'coords',limit:300,vocab:'pbdb'})).then(j=>j.records||[]));
+    if(ZC==='AU'){
+      near('rock2',()=>refJson('https://services.ga.gov.au/gis/rest/services/GA_Surface_Geology/MapServer/11/query?'+new URLSearchParams({geometry:p.lng+','+p.lat,geometryType:'esriGeometryPoint',inSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'name,descr,geolhist,lithology',returnGeometry:false,f:'json'})).then(j=>(j.features||[]).map(f=>({n:String(f.attributes.name||'').replace(/ \d+$/,''),d:[f.attributes.descr,f.attributes.geolhist&&'Age: '+f.attributes.geolhist].filter(Boolean).join('. '),t:'Geoscience Australia'}))));
+      near('occ2',()=>refJson('https://services.ga.gov.au/gis/earthresource/ows?'+new URLSearchParams({service:'WFS',version:'1.1.0',request:'GetFeature',typeName:'ama:MineralOccurrences',bbox:(([w,s0,e,n])=>[s0,w,n,e])(b4(.05)).join(','),outputFormat:'application/json',maxFeatures:400})).then(j=>(j.features||[]).map(f=>dist(f.properties||{},f.properties?.LAT_GDA94,f.properties?.LONG_GDA94)).sort((a,b)=>a.d-b.d)));
+    }else near('rock2',()=>refJson('https://macrostrat.org/api/v2/geologic_units/map?'+new URLSearchParams({lat:p.lat.toFixed(5),lng:p.lng.toFixed(5),scale:'medium'})).then(j=>(j.success?.data||[]).slice(0,2).map(x=>({n:String(x.name||x.strat_name||'').slice(0,90),d:[String(x.lith||'').replace(/[{}]/g,' ').replace(/\s+/g,' ').replace(/ ,/g,',').trim().slice(0,160),[...new Set([x.b_int_name,x.t_int_name].filter(Boolean))].join(' to ')&&'Age: '+[...new Set([x.b_int_name,x.t_int_name].filter(Boolean))].join(' to ')].filter(Boolean).join('. '),t:'Macrostrat'}))));
+    if(ZC==='US'){
+      near('land',()=>refJson('https://services.arcgis.com/v01gqwM5QqNysAAi/ArcGIS/rest/services/Manager_Name_PADUS/FeatureServer/0/query?'+new URLSearchParams({geometry:p.lng+','+p.lat,geometryType:'esriGeometryPoint',inSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'Mang_Name,Unit_Nm,Des_Tp',returnGeometry:false,f:'json'})).then(j=>(j.features||[]).map(f=>f.attributes||{}).filter((x,i,l)=>l.findIndex(y=>y.Unit_Nm===x.Unit_Nm)===i).slice(0,4)));
+      near('river2',()=>refJson('https://api.waterdata.usgs.gov/ogcapi/v0/collections/monitoring-locations/items?'+new URLSearchParams({bbox:b4(.2).join(','),f:'json',limit:40,site_type_code:'ST'})).then(j=>(j.features||[]).filter(f=>f.geometry?.coordinates).map(f=>dist({n:f.properties.monitoring_location_name,u:'https://waterdata.usgs.gov/monitoring-location/'+encodeURIComponent(f.properties.id)+'/',who:'USGS'},f.geometry.coordinates[1],f.geometry.coordinates[0])).sort((a,b)=>a.d-b.d).slice(0,5)));
+    }
+    if(ZC==='CA')near('river2',()=>refJson('https://api.weather.gc.ca/collections/hydrometric-stations/items?'+new URLSearchParams({f:'json',bbox:b4(.3).join(','),limit:60})).then(j=>(j.features||[]).filter(f=>f.geometry?.coordinates&&f.properties.STATUS_EN==='Active'&&f.properties.REAL_TIME).map(f=>dist({n:f.properties.STATION_NAME,u:'https://wateroffice.ec.gc.ca/report/real_time_e.html?stn='+encodeURIComponent(f.properties.STATION_NUMBER),who:'Environment and Climate Change Canada'},f.geometry.coordinates[1],f.geometry.coordinates[0])).sort((a,b)=>a.d-b.d).slice(0,5)));
+    return;
+  }
   const [E,N]=toGrid(p.lat,p.lng),box=[E-5000,N-5000,E+5000,N+5000].map(Math.round).join(','),ask=(k,f)=>f().then(v=>set(k,v),()=>set(k,{bad:true}));
   const wms=l=>refJson(REFW+new URLSearchParams({service:'WMS',version:'1.3.0',request:'GetFeatureInfo',layers:l,query_layers:l,styles:'',crs:'EPSG:27700',bbox:box,width:5,height:5,i:2,j:2,info_format:'application/geo+json',feature_count:60})).then(j=>(j.features||[]).map(f=>f.properties||{}));
   const rest=(s,l,dist,n=20)=>refJson(REFR+s+'/MapServer/'+l+'/query?'+new URLSearchParams({geometry:Math.round(E)+','+Math.round(N),geometryType:'esriGeometryPoint',inSR:27700,spatialRel:'esriSpatialRelIntersects',...(dist?{distance:dist,units:'esriSRUnit_Meter'}:{}),outFields:'*',returnGeometry:false,resultRecordCount:n,f:'json'})).then(j=>(j.features||[]).map(f=>f.attributes||{}));
@@ -1872,7 +2051,7 @@ function refLook(){
   ask('memo',()=>rest('products',4,3000));ask('sheet',()=>rest('products',6,3000));ask('old1',()=>rest('products',2,3000));
   ask('foss',()=>rest('collections',3,5000,200));
   ask('rock',async()=>{const q={x:6378137*p.lng*Math.PI/180,y:6378137*Math.log(Math.tan(Math.PI/4+p.lat*Math.PI/360))},d=40,j=await refJson(ask4({request:'GetFeatureInfo',layers:GEO.rock,query_layers:GEO.rock,width:101,height:101,i:50,j:50,info_format:'application/geo+json',feature_count:2},[q.x-d,q.y-d,q.x+d,q.y+d]));return(j.features||[]).map(f=>f.properties||{})});
-  const wfs=(base,type,geom,dist,props)=>refJson(base+'?'+new URLSearchParams({service:'WFS',version:'2.0.0',request:'GetFeature',typeNames:type,outputFormat:'application/json',count:40,propertyName:props,CQL_FILTER:`DWITHIN(${geom},POINT(${Math.round(E)} ${Math.round(N)}),${dist},meters)`})).then(j=>(j.features||[]).map(f=>f.properties||{})),DMW='https://datamap.gov.wales/geoserver/ows',c=refLand,one=(l,k)=>l.filter((x,i)=>l.findIndex(y=>y[k]===x[k])===i);
+  const wfs=(base,type,geom,dist,props)=>refJson(base+'?'+new URLSearchParams({service:'WFS',version:'2.0.0',request:'GetFeature',typeNames:type,outputFormat:'application/json',count:40,propertyName:props,CQL_FILTER:`DWITHIN(${geom},POINT(${Math.round(E)} ${Math.round(N)}),${dist},meters)`})).then(j=>(j.features||[]).map(f=>f.properties||{})),DMW='https://datamap.gov.wales/geoserver/ows',c=refZone.split('-')[1],one=(l,k)=>l.filter((x,i)=>l.findIndex(y=>y[k]===x[k])===i);
   ask('sssi',()=>c==='W'?wfs(DMW,'inspire-nrw:NRW_SSSI','geom',2000,'sssi_name').then(l=>one(l.map(x=>({n:x.sssi_name,u:'https://naturalresources.wales/guidance-and-advice/environmental-topics/wildlife-and-biodiversity/find-protected-areas-of-land-and-seas/designated-sites/?lang=en'})),'n')):c==='S'?wfs('https://ogc.nature.scot/geoserver/protectedareas/wfs','protectedareas:sssi','the_geom',2000,'NAME,PA_CODE,TYPE').then(l=>one(l.map(x=>({n:x.NAME,u:'https://sitelink.nature.scot/site/'+encodeURIComponent(x.PA_CODE),t:/GEO|MIXED/i.test(x.TYPE||'')?'Protected partly for its geology.':''})),'n')):wfs('https://environment.data.gov.uk/spatialdata/sites-of-special-scientific-interest-england/wfs','dataset-ba8dc201-66ef-4983-9d46-7378af21027e:Sites_of_Special_Scientific_Interest_England','shape',2000,'name,ref_code').then(l=>one(l.map(x=>({n:x.name,u:'https://designatedsites.naturalengland.org.uk/'})),'n')));
   if(c==='W')ask('wmines',()=>wfs(DMW,'geonode:nrw_metal_mines','geom',5000,'minename,ore,easting,northing,miningarea').then(l=>l.map(x=>({...x,...refNear(E,N,{EASTING:x.easting,NORTHING:x.northing})})).sort((a,b)=>a.d-b.d)));
   if(c==='W')ask('mons',()=>wfs(DMW,'inspire-wg:Cadw_SAM','geom',2000,'Name,SAMNumber,Report').then(l=>l.map(x=>({Name:String(x.Name||'').trim(),hyperlink:/^https:\/\/[\w.-]+\/reports\/sam\//.test(x.Report||'')?x.Report:'https://cadw.gov.wales/advice-support/cof-cymru/search-cadw-records'}))));
@@ -1886,14 +2065,25 @@ const refSay=v=>{v=String(v??'').trim();return/^(|not (defined|applicable)|no pa
 // What the public sources said about this place, for the chosen hobby
 function refFound(){
   const g=refGot,k=refK,want=c=>!k||c.includes(k),box=(c,t,l,empty)=>!want(c)?'':l==null?`<section class="rfc"><h3>${t}</h3><p class="soft">Looking…</p></section>`:l.bad?`<section class="rfc"><h3>${t}</h3><p class="soft">This didn't load. Check your signal.</p></section>`:l.length?`<section class="rfc"><h3>${t}</h3>${l.join('')}</section>`:empty?`<section class="rfc"><h3>${t}</h3><p class="soft">${empty}</p></section>`:'';
-  if(g.out)return'<section class="rfc"><p class="soft">Live look-ups cover Great Britain only. The links below still work.</p></section>';
-  const list=(v,f)=>v==null||v.bad?v:v.map(f).filter(Boolean),gold=x=>/gold/i.test(x.COMMODITY||'');
+  const list=(v,f)=>v==null||v.bad?v:v.map(f).filter(Boolean);
+  if(g.world){
+    const AG={NPS:'National Park Service',BLM:'Bureau of Land Management',USFS:'US Forest Service',FWS:'US Fish and Wildlife Service',SPR:'State park agency',SFW:'State fish and wildlife agency',SDNR:'State natural resources department',SLB:'State land board',TRIB:'Tribal land',DOD:'Department of Defense',USBR:'Bureau of Reclamation',CITY:'City',CNTY:'County',NGO:'Private conservation body',PVT:'Private'},cap=v=>String(v||'').toLowerCase().replace(/(^|[\s(-])\w/g,c=>c.toUpperCase());
+    const pb=g.pb&&!g.pb.bad?Object.entries(g.pb.reduce((a,x)=>{const t=x.accepted_name||x.identified_name;if(t){a[t]??={n:0,w:[...new Set([x.early_interval,x.late_interval].filter(Boolean))].join(' to ')};a[t].n++}return a},{})).sort((a,b)=>b[1].n-a[1].n).slice(0,10):g.pb;
+    const gold2=x=>/gold/i.test(x.COMMODITY_NAMES||''),occ2=g.occ2&&!g.occ2.bad?(k==='g'&&g.occ2.some(gold2)?[...g.occ2.filter(gold2),...g.occ2.filter(x=>!gold2(x))]:g.occ2).slice(0,12):g.occ2;
+    return box('gdfm','The rock here',list(g.rock2,x=>refA('',x.n||'Unnamed rock',x.d,x.t)),'No rock unit is mapped at this exact spot.')
+    +('land' in g||refZone==='US'?box('gdfm','Who manages this land',list(g.land,x=>refA('',cap(x.Unit_Nm)||'Public land',(AG[x.Mang_Name]||x.Mang_Name||'')+(x.Mang_Name==='NPS'?'. No collecting, panning or metal detectors here.':x.Mang_Name==='TRIB'?'. Off limits without the tribe\u2019s permission.':'. Check this manager\u2019s rules before you search.'),x.Mang_Name==='NPS'||x.Mang_Name==='TRIB'?'Protected':'')),'No public or protected land is recorded at this exact spot, so it is probably private. Ask the owner.'):'')
+    +(refZone.startsWith('AU')?box('gm','Recorded minerals within about 5 km',list(occ2,x=>refA('',x.OCCURRENCE_NAME&&x.OCCURRENCE_NAME!=='Unnamed'?x.OCCURRENCE_NAME:'Unnamed '+(x.CLASS||'occurrence'),[x.COMMODITY_NAMES,x.say].filter(Boolean).join(', '))),k==='g'||k==='m'?'Geoscience Australia has no mineral occurrences recorded this close.':''):'')
+    +box('f','Fossils recorded within about 13 km',pb==null||pb.bad?pb:pb.map(([t,o])=>refA('',t,[o.w,o.n>1?o.n+' records':'1 record'].filter(Boolean).join(', '))),k==='f'?'The Paleobiology Database has no fossil finds recorded this close.':'')
+    +('river2' in g||/^(US|CA)/.test(refZone)?box('g','River gauges nearby',list(g.river2,x=>refA(x.u,cap(x.n),`${x.say}. Live level from ${x.who}.`,'Live'))):'')
+    +box('gdfm','On Wikipedia nearby',list(g.wiki,x=>refA(`https://en.wikipedia.org/?curid=${+x.pageid}`,x.title,far(x.dist)+' away')));
+  }
+  const gold=x=>/gold/i.test(x.COMMODITY||'');
   const occ=g.occ&&!g.occ.bad?(k==='g'&&g.occ.some(gold)?[...g.occ.filter(gold),...g.occ.filter(x=>!gold(x))]:g.occ).slice(0,10):g.occ;
   const foss=g.foss&&!g.foss.bad?Object.entries(g.foss.reduce((a,x)=>{const t=[refSay(x.GENUS)&&refSay(x.GENUS)+(refSay(x.SPECIES)?' '+refSay(x.SPECIES):''),refSay(x.TAXON_DESC)].filter(Boolean)[0],w=[refSay(x.TAXON_DESC),refSay(x.AGE)].filter(Boolean).join(', ');if(t){a[t]??={n:0,w};a[t].n++}return a},{})).sort((a,b)=>b[1].n-a[1].n).slice(0,10):g.foss;
   return box('gdfm','The rock here',list(g.rock,x=>{const old=[...new Set([refSay(x.MAX_PERIOD),refSay(x.MIN_PERIOD)].filter(Boolean))].join(' to '),web=refSay(x.LEX_WEB);return refA(/^https:\/\/webapps\.bgs\.ac\.uk\//.test(web)?web:'',refSay(x.LEX_D)||refSay(x.LEX_RCS_D)||'Unnamed rock',[refSay(x.RCS_D),old&&'Age: '+old].filter(Boolean).join('. '),'BGS')}),'No bedrock is mapped at this exact spot.')
     +box('gm','Survey reports that cover this area',list(g.mrp,x=>refA(/^https:\/\/nora\.nerc\.ac\.uk\//.test(x.REP_LINK||'')?x.REP_LINK:'https://www.bgs.ac.uk/mineralsuk/exploration-and-maps/mrp-reports/',refSay(x.REPORT_TIT)||'Mineral Reconnaissance Programme report',`Mineral Reconnaissance Programme report ${refSay(x.MRPNUM)}. Free to read${refSay(x.DOWNLOAD_S)?', '+refSay(x.DOWNLOAD_S):''}.`,'Report')),k==='g'||k==='m'?'No Mineral Reconnaissance Programme report covers this spot.':'')
     +box('gm','Recorded minerals within 5 km',list(occ,x=>refA('',refSay(x.OCCURRENCE)||'Unnamed',[refSay(x.COMMODITY),x.say].filter(Boolean).join(', '))),k==='g'||k==='m'?'The BGS has no mineral occurrences recorded within 5 km.':'')
-    +(refLand==='W'?box('gm','Old metal mines within 5 km',list(g.wmines&&!g.wmines.bad?g.wmines.slice(0,10):g.wmines,x=>{const cap=v=>String(v||'').trim().toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());return refA('',cap(x.minename)||'Unnamed mine',[cap(x.ore)&&'Ore: '+cap(x.ore),String(x.miningarea||'').trim(),x.say].filter(Boolean).join(', '))}),k==='g'||k==='m'?'Natural Resources Wales lists no metal mines within 5 km.':''):'')
+    +(refZone==='GB-W'?box('gm','Old metal mines within 5 km',list(g.wmines&&!g.wmines.bad?g.wmines.slice(0,10):g.wmines,x=>{const cap=v=>String(v||'').trim().toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());return refA('',cap(x.minename)||'Unnamed mine',[cap(x.ore)&&'Ore: '+cap(x.ore),String(x.miningarea||'').trim(),x.say].filter(Boolean).join(', '))}),k==='g'||k==='m'?'Natural Resources Wales lists no metal mines within 5 km.':''):'')
     +box('gmf','Mines and quarries within 5 km',list(g.pits&&!g.pits.bad?g.pits.slice(0,8):g.pits,x=>refA('',refSay(x.PIT_NAME)||'Unnamed',[x.PIT_STATUS==='C'?'Closed':x.PIT_STATUS==='A'?'Active':'',x.say].filter(Boolean).join(', '))))
     +box('gdfm','Geological maps and memoirs for this area',g.memo==null&&g.sheet==null?null:[...(list(g.memo?.bad?[]:g.memo||[],x=>refA('https://webapps.bgs.ac.uk/data/publications/pubs.cfc?method=viewHome',`Memoir: ${refSay(x.TITLE)}`,`Geological memoir${x.MEMOIR_DATE?', '+x.MEMOIR_DATE:''}. Search for the title in the BGS publications viewer.`,'Memoir'))||[]),...(list(g.sheet?.bad?[]:(g.sheet||[]).filter((x,i,l)=>l.findIndex(y=>y.SHEET===x.SHEET&&y.TITLE===x.TITLE)===i),x=>refA('https://webapps.bgs.ac.uk/data/maps',`Map sheet ${refSay(x.SHEET)}: ${refSay(x.TITLE)}`,`1:50 000 geological map${refSay(x.COUNTRY)?', '+refSay(x.COUNTRY):''}${x.PUBLISHED_DATE?', '+x.PUBLISHED_DATE:''}. Search for the sheet in the BGS Maps Portal.`,'Map'))||[]),...(list(g.old1?.bad?[]:(g.old1||[]).slice(0,2),x=>refA('https://webapps.bgs.ac.uk/data/maps',`Old one-inch sheet ${refSay(x.SHEET)}: ${refSay(x.TITLE)}`,`Old Series geological map${x.PUBLISHED_DATE?', '+x.PUBLISHED_DATE:''}.`,'Map'))||[])])
     +box('f','Fossils in the BGS collection from within 5 km',foss==null||foss.bad?foss:foss.map(([t,o])=>refA('',t,[o.w,o.n>1?o.n+' specimens':'1 specimen'].filter(Boolean).join(', '))),k==='f'?'The BGS collection has no fossil specimens recorded within 5 km.':'')
@@ -1903,8 +2093,8 @@ function refFound(){
     +box('gdfm','On Wikipedia nearby',list(g.wiki,x=>refA(`https://en.wikipedia.org/?curid=${+x.pageid}`,x.title,far(x.dist)+' away')));
 }
 function refLinks(){
-  const p=refPlace(),k=refK,l=refLand;
-  return Object.entries(REFS).map(([t,rows])=>{const v=rows.filter(r=>(!k||!r[0]||r[0].includes(k))&&r[1].includes(l));return v.length?`<section class="rfc"><h3>${t}</h3>${v.map(r=>refA(typeof r[4]==='function'?r[4](p):r[4],r[2],r[3],r[5]?'Opens here':'')).join('')}</section>`:''}).join('');
+  const p=refPlace(),k=refK;
+  return Object.entries(REFS).map(([t,rows])=>{const v=rows.filter(r=>(!k||!r[0]||r[0].includes(k))&&inScope(r[1]));return v.length?`<section class="rfc"><h3>${t}</h3>${v.map(r=>refA(typeof r[4]==='function'?r[4](p):r[4],r[2],r[3],r[5]?'Opens here':'')).join('')}</section>`:''}).join('');
 }
 function refDraw(){
   const o=$('rfo');if(!o)return;const p=refAt;
@@ -1912,23 +2102,33 @@ function refDraw(){
   const os=osRef(p.lat,p.lng),open=new Set([...o.querySelectorAll('details[open]')].map(e=>e.id));
   o.innerHTML=`<div class="rfh"><h2>${esc(p.name||'Chosen place')}</h2><p class="soft">${os?'OS '+os+', ':''}${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</p></div>
   <div class="chips pchips" role="group" aria-label="Show sources for">${[['','Everything'],['g','Gold'],['d','Detecting'],['f','Fossils'],['m','Minerals']].map(([a,w])=>`<button data-a="refkind" data-id="${a}" aria-pressed="${a===refK}">${w}</button>`).join('')}</div>
-  <div class="chips pchips" role="group" aria-label="Rules for">${Object.entries(LANDS).map(([a,w])=>`<button data-a="refland" data-id="${a}" aria-pressed="${a===refLand}">${w}</button>`).join('')}</div>
-  <h2 class="rft">Found for this place</h2>${refFound()}<h2 class="rft">Where to look next</h2><p class="soft rfs">These open the source in a new page. Ones marked "Opens here" go straight to this place.</p>${refLinks()}
-  <p class="soft rfs">Being listed here does not mean you may search, dig or collect. Always get the landowner's permission and check the site is not protected.</p><p class="soft rfs">Contains British Geological Survey materials © UKRI, and public sector information from Historic England, Historic Environment Scotland, Natural England, the Environment Agency, Natural Resources Wales, Cadw and NatureScot under the Open Government Licence. Place search © OpenStreetMap contributors. Nearby articles from Wikipedia.</p>`;
+  <label class="sosl">Rules and sources for<select id="rfz" aria-label="Country or region for the rules and sources">${Object.entries(ZONES).map(([a,w])=>`<option value="${a}" ${a===refZone?'selected':''}>${w}</option>`).join('')}</select></label>
+  <h2 class="rft">Found for this place</h2>${refFound()}<h2 class="rft">Where to look next</h2><p class="soft rfs">These open the source in a new page. Ones marked "Opens here" go straight to this place. Rules are a short guide, not legal advice: check the official source before you go.</p>${refLinks()}
+  <p class="soft rfs">Being listed here does not mean you may search, dig or collect. Always get the landowner's permission and check the site is not protected.</p><p class="soft rfs">Contains British Geological Survey materials © UKRI, and public sector information from Historic England, Historic Environment Scotland, Natural England, the Environment Agency, Natural Resources Wales, Cadw and NatureScot under the Open Government Licence. Outside Great Britain: rock types from Macrostrat and Geoscience Australia (CC BY 4.0), fossils from the Paleobiology Database (CC BY 4.0), land managers and river gauges from the US Geological Survey, and river gauges from Environment and Climate Change Canada. Place search © OpenStreetMap contributors. Nearby articles from Wikipedia.</p>`;
   for(const d of o.querySelectorAll('details'))if(open.has(d.id))d.open=true;
+  $('rfz').onchange=e=>{refZone=e.target.value;refDraw();refLook();refDraw()};
 }
-function refSet(lat,lng,name,fly){
-  refAt={lat:+lat,lng:+lng,name:name||''};refLand=landOf(refAt.lat,refAt.lng);refHits=null;if($('rhits'))$('rhits').innerHTML='';
+// When a place is tapped on the map we only have a position. Ask the place search once for its name and country.
+async function refName(){
+  const p=refAt;if(!p||!navigator.onLine)return;
+  try{const j=await refJson('https://nominatim.openstreetmap.org/reverse?'+new URLSearchParams({lat:p.lat.toFixed(5),lon:p.lng.toFixed(5),format:'jsonv2',zoom:12,addressdetails:1,'accept-language':'en'}));if(refAt!==p)return;
+    const a=j.address||{},z=zoneOf(a),nm1=a.village||a.town||a.city||a.hamlet||a.suburb||a.municipality||a.county||j.name||'';let again=false;
+    if(!p.name&&nm1){p.name=String(nm1).slice(0,60);paintSign('rs1',p.name.slice(0,18))}
+    if(z&&z!==refZone&&!p.zoned){refZone=z;again=true}
+    refDraw();if(again){refLook();refDraw()}}catch{}
+}
+function refSet(lat,lng,name,fly,zone){
+  refAt={lat:+lat,lng:+lng,name:name||'',zoned:!!zone};refZone=zone||zoneAt(refAt.lat,refAt.lng);refHits=null;if($('rhits'))$('rhits').innerHTML='';
   if(refMap){refDot?.remove();refDot=L.marker([refAt.lat,refAt.lng],{icon:L.divIcon({className:'pin',iconSize:[44,44],html:'<svg width="1" height="1" aria-hidden="true"><path d="M0-30c-9 0-15 6.500-15 15C-15-5 0 10 0 10s15-15 15-25c0-8.500-6-15-15-15Z" fill="#a3271c" stroke="#fff" stroke-width="2"/><circle cy="-15" r="5" fill="#fff"/></svg>'}),interactive:false,keyboard:false}).addTo(refMap);if(fly)refMap.setView([refAt.lat,refAt.lng],Math.max(refMap.getZoom(),13))}
-  paintSign('rs1',(refAt.name||'Chosen place').slice(0,18));refDraw();refLook();
+  paintSign('rs1',(refAt.name||'Chosen place').slice(0,18));refLook();refDraw();if(!zone||!name)refName();
 }
 async function refSearch(){
   const q=($('rq')?.value||'').trim(),out=$('rhits');if(!out)return;if(q.length<2){out.innerHTML='<p class="err">Type a place name first.</p>';return}
   const w=q.toLowerCase(),own=[...trips.map(t=>{const s=[...of(t.id),...bases().filter(b=>b.trip===t.id)].find(hasPos);return s&&[t.name,t.area].join(' ').toLowerCase().includes(w)?{name:t.area||t.name,sub:'Your trip: '+t.name,lat:s.lat,lng:s.lng}:null}),...finds.filter(f=>hasPos(f)&&(nm(f)+' '+(f.note||'')).toLowerCase().includes(w)).map(f=>({name:nm(f),sub:'Your saved spot',lat:f.lat,lng:f.lng}))].filter(Boolean).slice(0,4);
   const show=(l,msg)=>{refHits=l;out.innerHTML=l.length?`<ul class="rhl">${l.map((x,i)=>`<li><button data-a="refpick" data-id="${i}"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></button></li>`).join('')}</ul>`:'';if(msg)out.insertAdjacentHTML('beforeend',`<p class="soft" role="status">${msg}</p>`)};
   show(own,'Searching…');
-  try{const j=await refJson('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q,format:'jsonv2',countrycodes:'gb,im',limit:6,addressdetails:0}));if(($('rq')?.value||'').trim()!==q)return;
-    const l=[...own,...j.map(x=>({name:String(x.name||x.display_name||q).split(',')[0],sub:String(x.display_name||'').split(',').slice(1,4).join(',').trim(),lat:+x.lat,lng:+x.lon})).filter(x=>isFinite(x.lat)&&isFinite(x.lng))];show(l,l.length?'':'Nothing found for that name. Try a nearby town, or tap the map.')}
+  try{const j=await refJson('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q,format:'jsonv2',limit:6,addressdetails:1,'accept-language':'en'}));if(($('rq')?.value||'').trim()!==q)return;
+    const l=[...own,...j.map(x=>({name:String(x.name||x.display_name||q).split(',')[0],sub:String(x.display_name||'').split(',').slice(1).slice(-3).join(',').trim(),lat:+x.lat,lng:+x.lon,zone:zoneOf(x.address)})).filter(x=>isFinite(x.lat)&&isFinite(x.lng))];show(l,l.length?'':'Nothing found for that name. Try a nearby town, or tap the map.')}
   catch{show(own,"The place search didn't load. Check your signal, or tap the map instead.")}
 }
 let mrpQ='',mrpAll=null,mrpWait=null;
@@ -1943,7 +2143,7 @@ async function mrpDraw(){
 function refsView(){
   if(!$('rfo')){
     view.innerHTML=`<header class="hero sosh frh"><div class="wrap">${HOMEB}<h1>References</h1></div>${dayland(210,`<g class="folks"><path d="M262 210v-96" stroke="#6b3d26" stroke-width="9"/>${plank('rs1',262,120,186,'Pick a place',22)}${plank('rs2',256,160,168,'What is known',17)}${folkArt(76,180,'#43692c','#6b3a1e',.8)}</g>`)}</header><div class="sheet"><main class="wrap rfp"><p id="msg" role="status">${esc(note)}</p>
-    <form class="rfq" id="rff" role="search"><input id="rq" type="search" placeholder="Search for a place, such as Dolgellau" aria-label="Search for a place by name" autocomplete="off" enterkeyhint="search"><button class="main">Search</button></form><div id="rhits"></div>
+    <form class="rfq" id="rff" role="search"><input id="rq" type="search" placeholder="Search for a place" aria-label="Search for a place by name" autocomplete="off" enterkeyhint="search"><button class="main">Search</button></form><div id="rhits"></div>
     <div class="rfmw"><div id="rfm" aria-label="Map. Tap a pin or anywhere on the map to choose a place."></div></div><div class="row rfb"><button data-a="refme">${fi('pin',20)}Where I am now</button><span class="soft" id="rfms">Tap a pin or the map to choose a place.</span></div>
     <h2 class="rft">Search the survey reports</h2><p class="soft rfs">All ${'156'} Mineral Reconnaissance Programme reports from the British Geological Survey. Type a place, a river or a metal. This works without signal.</p>
     <input id="mq" type="search" class="rfmq" placeholder="Such as gold, Ochil or tin" aria-label="Search the survey reports by stream, place or metal" autocomplete="off" enterkeyhint="search" value="${esc(mrpQ)}"><div id="mhits" aria-live="polite"></div>
@@ -1961,23 +2161,25 @@ async function refMapOn(){
   (sheet(navigator.onLine?'osm':''))?.addTo(m);const fitBox=new ResizeObserver(()=>m.invalidateSize({animate:false}));fitBox.observe(el);refOff=()=>fitBox.disconnect();
   const seen=new Set;for(const x of spots){const key=x.lat.toFixed(3)+','+x.lng.toFixed(3);if(seen.has(key))continue;seen.add(key);const t=trips.find(t=>t.id===x.trip),name=(t?.area||t?.name||nm(x)||'Saved spot');L.circleMarker([x.lat,x.lng],{radius:9,color:'#2a130c',weight:2,fillColor:'#f5b921',fillOpacity:1,bubblingMouseEvents:false}).addTo(m).on('click',()=>refSet(x.lat,x.lng,name))}
   m.on('click',e=>{const c=e.latlng.wrap();refSet(c.lat,c.lng,'')});
-  if(refAt)refSet(refAt.lat,refAt.lng,refAt.name);
+  if(refAt)refSet(refAt.lat,refAt.lng,refAt.name,false,refZone);
   for(const k of ['land','lakes','rivers','roads']){try{geo[k]??=await shape(k)}catch{}if(refMap!==m)return;g.layer.redraw()}
 }
 // STORE VERSION: when the app goes on the App Store, change this link to the store page (see README, 'Before the store version')
 const APPURL='https://markbell1978.github.io/gold-trip-log/';
-const refActs=(b,id)=>({async shareapp(){const text="Prospector's Toolkit: a free logbook for gold panning, detecting, fossil and mineral trips. Open the link, then add it to your home screen.";try{if(navigator.share){await navigator.share({title:"Prospector's Toolkit",text,url:APPURL});return}await navigator.clipboard.writeText(text+' '+APPURL);say('Link copied. Paste it into a message to a friend.')}catch(e){if(e?.name!=='AbortError')say('Send your friend this link: '+APPURL)}},refs(){say('');go('refs')},refkind(){refK=id;refDraw()},refland(){refLand=id;refDraw();refLook();refDraw()},refpick(){const x=refHits?.[+id];if(x){if($('rq'))$('rq').value=x.name;refSet(x.lat,x.lng,x.name,true)}},
+const refActs=(b,id)=>({async shareapp(){const text="Prospector's Toolkit: a free logbook for gold panning, detecting, fossil and mineral trips. Open the link, then add it to your home screen.";try{if(navigator.share){await navigator.share({title:"Prospector's Toolkit",text,url:APPURL});return}await navigator.clipboard.writeText(text+' '+APPURL);say('Link copied. Paste it into a message to a friend.')}catch(e){if(e?.name!=='AbortError')say('Send your friend this link: '+APPURL)}},refs(){say('');go('refs')},refkind(){refK=id;refDraw()},refpick(){const x=refHits?.[+id];if(x){if($('rq'))$('rq').value=x.name;refSet(x.lat,x.lng,x.name,true,x.zone)}},
   refme(){const s=$('rfms'),use=p=>{refSet(p.lat,p.lng,'Where I am now',true);if(s)s.textContent='Showing sources for where you are.'};if(fix&&Date.now()-fix.at<120000)return use(fix);if(s)s.textContent='Finding where you are…';let off;off=gps((p,e)=>{if(!p){if(s)s.textContent=e||"Couldn't find where you are.";off?.();return}off?.();if(location.hash==='#refs')use(p)})}});
 function sosView(){
   if(!$('sos')){
-    view.innerHTML=`<header class="hero sosh"><div class="wrap">${HOMEB}<h1 style="max-width:230px">Call emergency services</h1></div>${COPTER}</header><div class="sheet"><main class="wrap" id="sos"><p id="msg" role="status">${esc(note)}</p><section class="where" id="sosw" aria-label="Where you are"></section><p class="spk">Tap Call 999, put it on <b>speaker</b>, then come back here and read this out.</p>
-    <h2>Who to ask for</h2><ul class="svc">${SERVE.map(([n,w,a])=>`<li><svg viewBox="-24 -20 48 40" aria-hidden="true">${a}</svg><b>${n}</b><span>${w}</span></li>`).join('')}</ul>
+    view.innerHTML=`<header class="hero sosh"><div class="wrap">${HOMEB}<h1 style="max-width:230px">Call emergency services</h1></div>${COPTER}</header><div class="sheet"><main class="wrap" id="sos"><p id="msg" role="status">${esc(note)}</p><section class="where" id="sosw" aria-label="Where you are"></section><p class="spk">Tap Call <span class="sn">999</span>, put it on <b>speaker</b>, then come back here and read this out.</p>
+    <label class="sosl">Emergency number for<select id="sosc" aria-label="Country for the emergency number"><option value="">Where I am (automatic)</option>${Object.entries(COUNTRY).map(([k,v])=>`<option value="${k}">${v}: ${SOSN[k].n}</option>`).join('')}</select></label>
+    <h2>Who to ask for</h2><ul class="svc" id="svc"></ul>
     <div class="sosf">${fold('sos1','say','Read this out','Your details, trip and car','<div id="sosr"></div>',true)}
     ${fold('sos2','ask',"What they'll ask",'What happened, who is hurt','<ul class="qs"><li>What happened, and when?</li><li>How many people are hurt? Are they awake and breathing?</li><li>How many are in your group?</li><li>What\'s the ground like? Water, cliffs, fences or animals?</li><li>What clothes are you wearing, and what warm kit do you have?</li></ul>')}
-    ${fold('sos3','bars',"Can't talk or get through?",'Text, send your location, or signal','<div class="alts" id="sosb"></div><ul class="qs"><li>No bars? Try 999 anyway. Your phone can use any network it can find.</li><li>On an iPhone 14 or later, call 999 outdoors with a clear view of the sky. If it can\'t connect, it offers <b>Emergency Text via Satellite</b>.</li><li>Give six whistle blasts or torch flashes, wait a minute, then repeat.</li></ul>')}
-    ${fold('sos4','wait','While you wait','Stay put, stay warm','<ul class="qs"><li>Stay where you are unless it\'s dangerous. If you have to move, call 999 again.</li><li>Keep the phone free, warm and dry. Rescuers may ring you back.</li><li>Put on every layer and sit on your bag, off the cold ground.</li></ul>')}
+    ${fold('sos3','bars',"Can't talk or get through?",'Text, send your location, or signal','<div class="alts" id="sosb"></div><ul class="qs"><li>No bars? Try <span class="sn">999</span> anyway. Your phone can use any network it can find.</li><li>On an iPhone 14 or later, call <span class="sn">999</span> outdoors with a clear view of the sky. If it can\'t connect, it offers <b>Emergency Text via Satellite</b>.</li><li>Give six whistle blasts or torch flashes, wait a minute, then repeat.</li></ul>')}
+    ${fold('sos4','wait','While you wait','Stay put, stay warm','<ul class="qs"><li>Stay where you are unless it\'s dangerous. If you have to move, call <span class="sn">999</span> again.</li><li>Keep the phone free, warm and dry. Rescuers may ring you back.</li><li>Put on every layer and sit on your bag, off the cold ground.</li></ul>')}
     ${fold('sosd','who','My details','',HELPME.map(([f,l,ty,ac])=>`<label>${l}<input id="me-${f}" data-me="${f}" type="${ty}" autocomplete="${ac}" maxlength="200" ${f==='car'?'placeholder="Blue van, registration"':''}></label>`).join('')+'<p class="soft">Kept on this phone, and in any backup file you make. Never added to a trip you send.</p>')}</div>
-    <div class="sosb"><a class="btn" id="call" href="tel:999"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M6.600 3 9.500 3.500l1.400 4.300L8.700 9.600c1 2.300 3.300 4.700 5.700 5.700l1.800-2.200 4.300 1.400.5 2.900c0 2-1.600 3.600-3.600 3.600C9.500 21 3 14.500 3 6.600 3 4.600 4.600 3 6.600 3Z"/></svg>Call 999</a></div></main></div>`;
+    <div class="sosb"><a class="btn" id="call" href="tel:999"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M6.600 3 9.500 3.500l1.400 4.300L8.700 9.600c1 2.300 3.300 4.700 5.700 5.700l1.800-2.200 4.300 1.400.5 2.900c0 2-1.600 3.600-3.600 3.600C9.500 21 3 14.500 3 6.600 3 4.600 4.600 3 6.600 3Z"/></svg>Call <span class="sn">999</span></a></div></main></div>`;
+    $('sosc').value=COUNTRY[store.get('land')]?store.get('land'):'';$('sosc').addEventListener('change',e=>{store.set('land',e.target.value);fillSos()});
     sosAt=null;sosNo='';unsos?.();clearInterval(sosTick);sosTick=setInterval(fillSos,15000);
     const l=store.get('lastfix');if(l&&hasPos(l)&&Date.now()-l.at<864e5)sosAt=l;
     // A fresh reading wins unless it is much rougher than one from the last minute
@@ -1995,8 +2197,10 @@ async function fillSos(){
   const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:'',no='<button data-a="sosme">Add this now</button>',cp=car&&osRef(car.lat,car.lng);
   put('sosr',`<dl class="asks">${row('Nearest town I know of',n?`About ${d<1500?far(d):Math.round(d/1000)+' km'} ${from8(n,p)} of ${esc(n.name)}`:'')}${row('Trip',t?esc([...new Set([t.name,t.area])].filter(Boolean).join(', ')):'')}${row('Where I parked',car?`${cp?'OS '+cp:car.lat+', '+car.lng}${car.note?'. '+esc(car.note):''}`:p?'<span class="soft">No parking spot saved near here.</span>':'')}${row('My car',esc(me.car))}${row('My name',esc(me.name)||no)}${row('My number',esc(me.phone)||no)}${row('Medical',esc(me.health)||no)}${row('Daylight',z?(now<z.up?'Sunrise is '+hm(z.up):now<z.down?`Sunset is ${hm(z.down)}, in ${spell(z.down-now)}`:'It is dark. Sunset was '+hm(z.down)):'')}</dl>`);
   // iPhone needs "?&body=", which other phones accept too
-  const w=sosWords(),sms=(n,b)=>`sms:${n}?&body=${encodeURIComponent(b)}`,kin=dial(me.kinphone);
-  put('sosb',`<a class="btn" href="${sms('999',`Service needed: \nWhat happened: \n${w?'Where: '+w:'Where: '}${me.name?'\nName: '+me.name:''}${me.health?'\nMedical: '+me.health:''}`)}">Text 999<small>Only works if you've signed up</small></a><a class="btn" href="${sms('999','register')}">Sign up to text 999<small>Do this before you need it</small></a>${kin?`<a class="btn" href="${sms(kin,`I need help. ${w?`I'm at ${w}. https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`:''}`)}">Text ${esc(me.kin||'my contact')}<small>Sends where you are</small></a>`:''}<button data-a="sossend" ${p?'':'disabled'}>Send my location<small id="sosq">By message or WhatsApp</small></button>`);
+  const w=sosWords(),sms=(n,b)=>`sms:${n}?&body=${encodeURIComponent(b)}`,kin=dial(me.kinphone),C=COUNTRY[store.get('land')]?store.get('land'):p?countryAt(p.lat,p.lng):landCode(),E=SOSN[C];
+  for(const e of document.querySelectorAll('#sos .sn'))if(e.textContent!==E.n)e.textContent=E.n;if($('call').getAttribute('href')!=='tel:'+E.n)$('call').href='tel:'+E.n;
+  put('svc',serve(C).map(([n,w,a])=>`<li><svg viewBox="-24 -20 48 40" aria-hidden="true">${a}</svg><b>${n}</b><span>${w}</span></li>`).join(''));
+  put('sosb',`${E.sms?`<a class="btn" href="${sms(E.sms,`Service needed: \nWhat happened: \n${w?'Where: '+w:'Where: '}${me.name?'\nName: '+me.name:''}${me.health?'\nMedical: '+me.health:''}`)}">Text ${E.sms}<small>${E.note}</small></a>`:''}${E.reg?`<a class="btn" href="${sms(E.sms,E.reg)}">Sign up to text ${E.sms}<small>Do this before you need it</small></a>`:''}${kin?`<a class="btn" href="${sms(kin,`I need help. ${w?`I'm at ${w}. https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`:''}`)}">Text ${esc(me.kin||'my contact')}<small>Sends where you are</small></a>`:''}<button data-a="sossend" ${p?'':'disabled'}>Send my location<small id="sosq">By message or WhatsApp</small></button>`);
   const have=HELPME.filter(([f])=>me[f]).length;put('sosds',have===HELPME.length?'All filled in':have?`${have} of ${HELPME.length} filled in`:'Fill these in now, before you need them');
   for(const [f] of HELPME){const i=$('me-'+f);if(i&&i!==document.activeElement&&!i.dataset.wait)i.value=me[f]}
 }
