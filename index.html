@@ -199,7 +199,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 .tdel{text-align:center;margin:26px 0 70px}.tdel button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:22px;border:1.5px solid currentColor;background:none;font-weight:600}
 .unb{border:0;background:none;text-decoration:underline;color:var(--soft);font-size:15px;min-height:44px;padding:0 8px}
 .tfb{all:unset;display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:44px}.tfb svg{flex:none;color:var(--soft)}.tfb:focus-visible{outline:3px solid #f5b921;outline-offset:3px;border-radius:8px}.tpm>section.shut>*:not(:first-child){display:none}.tpm>section.shut>.row:first-child>:not(h2){display:none}.tpm>section.shut .tfb svg{transform:rotate(-90deg)}.tpm>section.shut h2{margin-bottom:0!important}
-.medot{overflow:visible}.medot b{display:block;position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:#1565c0;border:3px solid #fff;box-shadow:0 0 3px rgba(0,0,0,.45);box-sizing:content-box}.medot .mefan{display:block;position:absolute;left:-35px;top:-35px;width:92px;height:92px;border-radius:50%;background:conic-gradient(from -32deg,#0d47a1 0 64deg,transparent 64deg);-webkit-mask:radial-gradient(circle closest-side,rgba(0,0,0,.95) 20%,rgba(0,0,0,.45) 55%,transparent 100%);mask:radial-gradient(circle closest-side,rgba(0,0,0,.95) 20%,rgba(0,0,0,.45) 55%,transparent 100%);pointer-events:none}.medot .mefan[hidden]{display:none}
+.medot{overflow:visible}.medot b{display:block;position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:#2e7d32;border:3px solid #fff;box-shadow:0 0 3px rgba(0,0,0,.45);box-sizing:content-box}.medot .mefan{display:block;position:absolute;left:-35px;top:-35px;width:92px;height:92px;border-radius:50%;background:conic-gradient(from -32deg,#1b5e20 0 64deg,transparent 64deg);-webkit-mask:radial-gradient(circle closest-side,rgba(0,0,0,.95) 20%,rgba(0,0,0,.45) 55%,transparent 100%);mask:radial-gradient(circle closest-side,rgba(0,0,0,.95) 20%,rgba(0,0,0,.45) 55%,transparent 100%);pointer-events:none}.medot .mefan[hidden]{display:none}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>Prospector's Toolkit</h1><p>Opening your logbook…</p></div></div>
 
@@ -1093,7 +1093,7 @@ function live(){
   const M=map;let dot,ring;unlive?.();
   unlive=gps((p,e)=>{
     if(map!==M)return;if(!p){if(want){want=false;$('msg').textContent=e}return}
-    const ll=[p.lat,p.lng];if(!dot){ring=L.circle(ll,{radius:p.acc,color:'#1565c0',weight:1,fillOpacity:.12,interactive:false}).addTo(M);dot=meDot(M,ll,'You are here')}
+    const ll=[p.lat,p.lng];if(!dot){ring=L.circle(ll,{radius:p.acc,color:'#2e7d32',weight:1,fillOpacity:.12,interactive:false}).addTo(M);dot=meDot(M,ll,'You are here')}
     dot.setLatLng(ll);ring.setLatLng(ll).setRadius(p.acc);if(want)centre();
   });
 }
