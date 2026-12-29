@@ -199,6 +199,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 .tdel{text-align:center;margin:26px 0 70px}.tdel button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:22px;border:1.5px solid currentColor;background:none;font-weight:600}
 .unb{border:0;background:none;text-decoration:underline;color:var(--soft);font-size:15px;min-height:44px;padding:0 8px}
 .tfb{all:unset;display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:44px}.tfb svg{flex:none;color:var(--soft)}.tfb:focus-visible{outline:3px solid #f5b921;outline-offset:3px;border-radius:8px}.tpm>section.shut>*:not(:first-child){display:none}.tpm>section.shut>.row:first-child>:not(h2){display:none}.tpm>section.shut .tfb svg{transform:rotate(-90deg)}.tpm>section.shut h2{margin-bottom:0!important}
+.medot{overflow:visible}.medot b{display:block;position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:#1565c0;border:3px solid #fff;box-shadow:0 0 3px rgba(0,0,0,.45);box-sizing:content-box}.medot .mefan{display:block;position:absolute;left:-25px;top:-25px;width:72px;height:72px;border-radius:50%;background:conic-gradient(from -32deg,rgba(21,101,192,.6) 0 64deg,transparent 64deg);pointer-events:none}.medot .mefan[hidden]{display:none}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>Prospector's Toolkit</h1><p>Opening your logbook…</p></div></div>
 
@@ -1076,11 +1077,23 @@ function sheet(k){
   return o;
 }
 function backdrop(){if(!map)return;geoHint();over?.remove();over=sheet(store.get('base'))?.addTo(map)||null;setLays()}
+// Which way the phone is pointing, shared by every map. iPhones only tell us after the person has tapped and allowed it.
+let headNow=null,headAt=0,headOk=false;const headEars=new Set();
+const headTurn=e=>{const v=e.webkitCompassHeading!=null?e.webkitCompassHeading:e.type==='deviceorientationabsolute'&&e.alpha!=null?360-e.alpha:null;if(v==null||isNaN(v))return;headNow=(v+(screen.orientation?.angle||0))%360;const n=Date.now();if(n-headAt>90){headAt=n;headEars.forEach(f=>f(headNow))}};
+const headHear=()=>{for(const k of ['deviceorientationabsolute','deviceorientation']){removeEventListener(k,headTurn);addEventListener(k,headTurn)}};
+// Call from a tap. Safe to call again
+function askFacing(){headHear();if(headOk)return;try{const q=window.DeviceOrientationEvent?.requestPermission?.();if(q?.then)q.then(a=>{if(a==='granted'){headOk=true;headHear()}},()=>{});else headOk=true}catch{}}
+// The blue "you are here" dot, with a fan showing which way the phone points once that is known
+function meDot(m,ll,tip){
+  const mk=L.marker(ll,{icon:L.divIcon({className:'medot',iconSize:[22,22],html:'<i class="mefan" hidden></i><b></b>'}),interactive:!!tip,keyboard:false,zIndexOffset:900}).addTo(m);if(tip)mk.bindTooltip(tip);
+  const turn=h=>{const e=mk.getElement()?.firstChild;if(!mk._map||!e){headEars.delete(turn);return}e.hidden=false;e.style.transform=`rotate(${h.toFixed(0)}deg)`};
+  headEars.add(turn);headHear();if(headNow!=null)turn(headNow);m.on('unload',()=>headEars.delete(turn));return mk;
+}
 function live(){
   const M=map;let dot,ring;unlive?.();
   unlive=gps((p,e)=>{
     if(map!==M)return;if(!p){if(want){want=false;$('msg').textContent=e}return}
-    const ll=[p.lat,p.lng];if(!dot){ring=L.circle(ll,{radius:p.acc,color:'#1565c0',weight:1,fillOpacity:.12,interactive:false}).addTo(M);dot=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1565c0',fillOpacity:1}).bindTooltip('You are here').addTo(M)}
+    const ll=[p.lat,p.lng];if(!dot){ring=L.circle(ll,{radius:p.acc,color:'#1565c0',weight:1,fillOpacity:.12,interactive:false}).addTo(M);dot=meDot(M,ll,'You are here')}
     dot.setLatLng(ll);ring.setLatLng(ll).setRadius(p.acc);if(want)centre();
   });
 }
@@ -1135,7 +1148,7 @@ async function findOnMap(id){
   m.attributionControl.setPrefix(false);const sel=$('pkb');let top=null;const lay=()=>{top?.remove();top=sheet(sel.value)?.addTo(m)||null};sel.value=store.get('pbase')??store.get('base')??(navigator.onLine?'osm':'');sel.onchange=()=>{store.set('pbase',sel.value);lay()};lay();
   let dot,ask1=false;const mid=()=>{moved=true;ask1=false;m.setView([fix.lat,fix.lng],Math.max(16,m.getZoom()));show()};
   picker.me=()=>{if(fix&&Date.now()-fix.at<60000)mid();else{ask1=true;$('pks').textContent='Finding where you are…'}};
-  off=gps((p,e)=>{if(picker?.m!==m)return;if(!p){if(ask1){ask1=false;$('pks').textContent=e}return}if(!dot)dot=L.circleMarker([p.lat,p.lng],{radius:8,color:'#fff',weight:3,fillColor:'#1565c0',fillOpacity:1,interactive:false}).addTo(m);dot.setLatLng([p.lat,p.lng]);if(ask1||!moved)mid()});
+  off=gps((p,e)=>{if(picker?.m!==m)return;if(!p){if(ask1){ask1=false;$('pks').textContent=e}return}if(!dot)dot=meDot(m,[p.lat,p.lng]);dot.setLatLng([p.lat,p.lng]);if(ask1||!moved)mid()});
   show();for(const k of ['land','towns','lakes','states','rivers','roads']){try{geo[k]??=await shape(k)}catch{}if(picker?.m!==m)return;k==='towns'?label(m,names):g.layer.redraw()}
 }
 $('pk').addEventListener('close',()=>{picker?.end();$('pk').innerHTML=''});
@@ -1629,7 +1642,7 @@ document.addEventListener('click',e=>{
     newfind(){let s=store.get('draft-find-'+t.id);const k=b?.dataset.k;if(s&&k&&s.ty!==k)s={...s,v:{...s.v,kind:''}};open({kind:'find',trip:t.id,...(s||{v:{wu:unit}}),ty:k||s?.ty})},
     spothere(){const [la,ln]=b.dataset.ll.split(',').map(Number),t=trips.find(t=>t.id===mt&&!fromOf(t))||todays();map?.closePopup();open({kind:'find',spot:true,trip:t?t.id:'new',again:true,v:{wu:unit,kind:'Just a spot',pos:la+', '+ln}})},
     spot(){const t=trips.find(t=>t.id===id)||todays();open({kind:'find',spot:true,trip:t?t.id:'new',again:true,v:{wu:unit,kind:'Just a spot'}});here()},
-    here:()=>here(id),pickme:()=>picker?.me(),guide:()=>guide(b.dataset.ll.split(',').map(Number),b.dataset.n,b.dataset.note,b.dataset.pic),unguide:()=>$('gd').close(),me(){centre()},
+    here:()=>here(id),pickme:()=>{askFacing();picker?.me()},guide:()=>guide(b.dataset.ll.split(',').map(Number),b.dataset.n,b.dataset.note,b.dataset.pic),unguide:()=>$('gd').close(),me(){askFacing();centre()},
     view(){viewer(id)},ownspot(){const p=seen(id);if(p)setSpot(id,p.d.own)},undospot(){const u=undo;undo=null;if(u)setSpot(id,u,true)},unview:()=>$('pv').close(),keeppic(){keepPic(id,b)},keepshot(){keepShot(b)},
     hideinstall(){store.set('noinstall',1);render()},install(){ask?.prompt();ask=null},
     safe:()=>go('backup'),backup:()=>backup(b),handover:()=>vault.handOver('prospecting-backup-'+today()+'.json',ready2).then(()=>{store.set('backed',Date.now());ready2=null;render()}).catch(()=>{}),
