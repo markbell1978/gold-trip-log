@@ -1390,7 +1390,7 @@ function shafts(l){
 const rowUI=(x,i)=>{const k=typeIn(form),c=CAT[x.what],at=f=>`id="r-${i}-${f}" data-r="${i}" data-f="${f}"`,w=weighs(c,0),d=x.what!=='Nothing';return`<div class="hrow"><label>What came out<select ${at('what')}>${choices(thingsIn(form),x.what)}</select></label>${exUI(c,at,x)}${w||d?`<div class="two">${w?`<label>Weight<input ${at('weight')} inputmode="decimal" value="${esc(x.weight??'')}"></label>`:''}${d?`<label>At depth, cm<input ${at('depth')} inputmode="decimal" value="${esc(x.depth??'')}"></label>`:''}</div>`:''}<label>Detail<input ${at('note')} maxlength="300" placeholder="Condition, marks, colour" value="${esc(x.note??'')}"></label>${form.rows.length>1?`<button type="button" data-a="unrow" data-id="${i}">Remove</button>`:''}</div>`};
 const goldRow=()=>alsoIn(form).includes('gold')||form.rows.some(x=>GOLD.includes(x.what));
 const drawRows=()=>{$('rows').innerHTML=form.rows.map(rowUI).join('');$('wub').hidden=!goldRow()};
-function newHole(trip,at,more){const s=store.get('draft-hole-'+trip)||{},v={wu:unit,...s.v,...(more?.pos?{pos:more.pos}:{}),...(more?.date?{date:more.date}:{})},n=nextHole(trip,at);if(!v.hole||at||holesOf(trip).some(h=>String(h.hole)===String(v.hole)))v.hole=n;open({kind:'hole',trip,...s,v})}
+function newHole(trip,at,more){const s=store.get('draft-hole-'+trip)||{},v={wu:unit,...s.v,...(more?.pos?{pos:more.pos}:{}),...(more?.date?{date:more.date}:{})},n=nextHole(trip,at);if(v.autoPos&&v.pos===v.autoPos)v.pos='';delete v.autoPos;if(!v.hole||at||holesOf(trip).some(h=>String(h.hole)===String(v.hole)))v.hole=n;open({kind:'hole',trip,...s,v})}
 const fld=(k,l,at='',hint='')=>`<label>${l}<input id="f-${k}" data-k="${k}" ${at}>${hint?`<small>${hint}</small>`:''}</label>`;
 const pick=(k,l,o)=>`<label>${l}<select id="f-${k}" data-k="${k}">${o.map(x=>Array.isArray(x)?`<option value="${x[0]}">${x[1]}</option>`:`<option>${x}</option>`).join('')}</select></label>`;
 const yesNo=on=>`<fieldset class="yn"><legend>Place to revisit?</legend><div><label><input type="radio" name="again" id="f-again" ${on?'checked':''}>Yes</label><label><input type="radio" name="again" id="f-again-no" ${on?'':'checked'}>No</label></div></fieldset>`;
@@ -1531,6 +1531,8 @@ function open(f){
   dlg.querySelectorAll('[data-k]').forEach(e=>{if(f.v[e.dataset.k]!=null)e.value=f.v[e.dataset.k]});
   if(B)for(const k of ['park','camp']){$('l-'+k).value=f.slots[k].pos;$('n-'+k).value=f.slots[k].note}if(!P&&!T&&!B&&!C&&!N)shots();osHints();if(T||C||f.kind==='find'){for(const x of ['sg1','sg2'])if($(x))paintSign(x,$(x).textContent)}if(N)drawClips();if(!dlg.open){const h=$('dt');h.tabIndex=-1;h.autofocus=true;dlg.showModal();h.focus({preventScroll:true})}dlg.scrollTop=0;
   if(R&&!f.id&&(T&&(!f.v.start||f.v.start===today())||N&&f.v.date===today()&&f.pinOn))follow1(f);
+  // A new hole on today's trip starts with where you are standing
+  if(O&&!f.id&&!f.autoHere&&!f.v.pos&&f.v.date===today()){f.autoHere=true;here()}
 }
 const NOLOC="No location in this photo. On iPhone, tap Options in the photo picker and turn on Location, then choose it again.";
 const shots=()=>{const e=$('ph');if(!e)return;const q=e.dataset.said;e.innerHTML=pics(form.photos,true)+(q?`<p class="hint">${q==='-'?'This photo had no details saved in it.':'Read from the photo: '+esc(q)+'.'}${q.includes('location')?'':' '+NOLOC}</p>`:'')};
@@ -1621,7 +1623,7 @@ async function addPhotos(inp){
       $('ph').insertAdjacentHTML('beforeend','<p class="hint">Adding photo…</p>');
       const x=exif(await file.arrayBuffer());if(form!==F)return;
       if(bag(F)){const r=await assets.upload(await shrink(file));if(form!==F){assets.delete(r.id).catch(()=>{});return}const p={id:newId(),photo:r.id,date:x.date||tripDay(F.trip),time:x.time||'',lat:x.lat??null,lng:x.lng??null,alt:x.alt??null,dir:x.dir??null,acc:x.acc??null,read:[x.lat!=null?'location':'',x.date?'date and time':'',x.alt!=null?'elevation':'',x.dir!=null?'direction':''].filter(Boolean).join(', '),gpsText:x.lat!=null?x.lat+', '+x.lng:'',pos:x.lat!=null?x.lat+', '+x.lng:'',note:'',own:x.lat!=null?locOf(x):null,shot:{date:x.date,time:x.time},made:Date.now()};if(p.lat==null&&Math.abs(Date.now()-(x.date&&x.time?+new Date(x.date+'T'+x.time):file.lastModified))<6e5){$('ph').innerHTML='<p class="hint">Finding where you are…</p>';const q=await quickFix();if(form!==F){assets.delete(r.id).catch(()=>{});return}if(q){p.lat=q.lat;p.lng=q.lng;p.acc=q.acc;p.gpsText=p.pos=q.lat+', '+q.lng}}bag(F).push(p);$('cards').insertAdjacentHTML('beforeend',F.shots?tripCard(p):card(p));if(F.kind==='trip'&&x.date)tripDates(F,x.date);grab();$('ph').innerHTML='';continue}
-      if(x.lat!=null&&!$('f-pos').value){$('f-pos').value=x.lat+', '+x.lng;F.meta={lat:x.lat,lng:x.lng,alt:x.alt??null,dir:x.dir??null,acc:x.acc??null};F.acc=x.acc??null;F.gpsText=$('f-pos').value}
+      if(x.lat!=null&&(!$('f-pos').value||F.autoHere===true&&F.gpsText===$('f-pos').value)){if(F.autoHere){stopHere?.();F.autoHere='photo';if($('gs'))$('gs').textContent='Location read from the photo.'}$('f-pos').value=x.lat+', '+x.lng;F.meta={lat:x.lat,lng:x.lng,alt:x.alt??null,dir:x.dir??null,acc:x.acc??null};F.acc=x.acc??null;F.gpsText=$('f-pos').value}
       if(x.date&&(!$('f-date').value||!F.id&&$('f-date').value===F.v.auto)){F.v.auto=null;$('f-date').value=x.date;F.time={date:x.date,time:x.time}}
       $('ph').dataset.said=[x.lat!=null?'location':'',x.date?'date and time':'',x.alt!=null?'elevation':''].filter(Boolean).join(', ')||'-';
       const r=await assets.upload(await shrink(file));if(form!==F){assets.delete(r.id).catch(()=>{});return}F.photos.push(r.id);grab();
@@ -1645,7 +1647,7 @@ document.addEventListener('click',e=>{
     newfind(){let s=store.get('draft-find-'+t.id);const k=b?.dataset.k;if(s&&k&&s.ty!==k)s={...s,v:{...s.v,kind:''}};open({kind:'find',trip:t.id,...(s||{v:{wu:unit}}),ty:k||s?.ty})},
     spothere(){const [la,ln]=b.dataset.ll.split(',').map(Number),t=trips.find(t=>t.id===mt&&!fromOf(t))||todays();map?.closePopup();open({kind:'find',spot:true,trip:t?t.id:'new',again:true,v:{wu:unit,kind:'Just a spot',pos:la+', '+ln}})},
     spot(){const t=trips.find(t=>t.id===id)||todays();open({kind:'find',spot:true,trip:t?t.id:'new',again:true,v:{wu:unit,kind:'Just a spot'}});here()},
-    here:()=>here(id),pickme:()=>{askFacing();picker?.me()},guide:()=>guide(b.dataset.ll.split(',').map(Number),b.dataset.n,b.dataset.note,b.dataset.pic),unguide:()=>$('gd').close(),me(){askFacing();centre()},
+    here:()=>{if(!id&&form?.autoHere)form.autoHere='asked';here(id)},pickme:()=>{askFacing();picker?.me()},guide:()=>guide(b.dataset.ll.split(',').map(Number),b.dataset.n,b.dataset.note,b.dataset.pic),unguide:()=>$('gd').close(),me(){askFacing();centre()},
     view(){viewer(id)},ownspot(){const p=seen(id);if(p)setSpot(id,p.d.own)},undospot(){const u=undo;undo=null;if(u)setSpot(id,u,true)},unview:()=>$('pv').close(),keeppic(){keepPic(id,b)},keepshot(){keepShot(b)},
     hideinstall(){store.set('noinstall',1);render()},install(){ask?.prompt();ask=null},
     safe:()=>go('backup'),backup:()=>backup(b),handover:()=>vault.handOver('prospecting-backup-'+today()+'.json',ready2).then(()=>{store.set('backed',Date.now());ready2=null;render()}).catch(()=>{}),
@@ -1701,7 +1703,7 @@ function here(id){
   off=gps((p,e)=>{
     if(form!==F||!inp.isConnected)return;
     if(e){if(!best)out.textContent=e;if(e===NOGPS){out.dataset.bad=1;setTimeout(()=>{stopHere?.();if($('floc'))$('floc').open=true})}return}
-    if(best&&p.acc>=best.acc)return;best=p;inp.value=p.lat+', '+p.lng;const o=id?F.slots?.[id]||F.items.find(x=>x.id===id):F;o.acc=p.acc;o.gpsText=inp.value;grab();
+    if(best&&p.acc>=best.acc)return;best=p;inp.value=p.lat+', '+p.lng;if(!id&&F.autoHere===true)F.v.autoPos=inp.value;const o=id?F.slots?.[id]||F.items.find(x=>x.id===id):F;o.acc=p.acc;o.gpsText=inp.value;grab();
     if(!id)nearTell(p);const good=p.acc<=5;out.textContent=`Within about ${lenU(Math.max(1,Math.round(p.acc)))}.`+(good?'':' Stand still for a better reading.');if(good)setTimeout(()=>stopHere?.());
   });
 }
