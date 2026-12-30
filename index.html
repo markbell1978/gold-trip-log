@@ -201,6 +201,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:
 .tfb{all:unset;display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:44px}.tfb svg{flex:none;color:var(--soft)}.tfb:focus-visible{outline:3px solid #f5b921;outline-offset:3px;border-radius:8px}.tpm>section.shut>*:not(:first-child){display:none}.tpm>section.shut>.row:first-child>:not(h2){display:none}.tpm>section.shut .tfb svg{transform:rotate(-90deg)}.tpm>section.shut h2{margin-bottom:0!important}
 .medot{overflow:visible}.medot b{display:block;position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:#2e7d32;border:3px solid #fff;box-shadow:0 0 3px rgba(0,0,0,.45);box-sizing:content-box}.medot .mefan{display:block;position:absolute;left:-35px;top:-35px;width:92px;height:92px;border-radius:50%;background:conic-gradient(from -32deg,#1b5e20 0 64deg,transparent 64deg);-webkit-mask:radial-gradient(circle closest-side,rgba(0,0,0,.95) 20%,rgba(0,0,0,.45) 55%,transparent 100%);mask:radial-gradient(circle closest-side,rgba(0,0,0,.95) 20%,rgba(0,0,0,.45) 55%,transparent 100%);pointer-events:none}.medot .mefan[hidden]{display:none}
 .whc{position:absolute;left:8px;right:8px;bottom:8px;z-index:900;max-height:52%;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);border-radius:18px;padding:12px 14px 6px;box-shadow:0 2px 14px #0006}.whh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.whh h2{font-size:21px;margin:0}.whh p{margin:2px 0 0}.whh button{flex:none;min-width:44px;min-height:44px;border-radius:50%;padding:0;display:grid;place-items:center}.whb{margin:10px 0 4px;gap:8px}.whb button{flex:1;min-height:44px}.whc .rfc{padding-inline:12px}
+.rpin label.rpnone{opacity:.5;background:none;box-shadow:inset 0 0 0 1.5px var(--line);cursor:default}.rpin label.rpnone span{text-decoration:none!important}.rpin label.rpnone input{cursor:default}.rpgap{margin:0 0 8px;font-size:15px}
 </style></head><body>
 <div id="view"><div class="wrap" style="padding-block:40px"><h1>Prospector's Toolkit</h1><p>Opening your logbook…</p></div></div>
 
@@ -803,7 +804,7 @@ $('gm').addEventListener('click',e=>{if(e.target.closest('a'))setTimeout(()=>$('
 let done=null;
 const LIGHT={sky:'#ffd9a8',sky2:'#fff0d6',hill:'#dd9468',far:'#e9b48f',water:'#5fa9c4',water2:'#a9dbe6',bank:'#a3b95c',bank2:'#809a42',leaf:'#456328',leaf2:'#67873a'};
 // What can go in, and only offered when this trip has some of it
-const RPARTS=[['photos','Photos',(t,f)=>cover(t)],['words','Notes and diary',t=>(t.notes||'').trim()||talksOf(t.id).length],['finds','Finds and spots',(t,f)=>f.length],['base','Parking and camp',t=>bases().some(x=>x.trip===t.id)],['map','Map and walk',(t,f)=>f.filter(hasPos).length>1||walksOf(t).length],['cost','Money spent',t=>num(t.cost)!=null],['people','Who came',t=>t.people]];
+const RPARTS=[['stats','Totals at the top',()=>true],['photos','Photos',(t,f)=>cover(t)],['notes','Trip notes',t=>(t.notes||'').trim()],['diary','Trip diary',t=>talksOf(t.id).length],['holes','Hole by hole',t=>holesOf(t.id).length],['finds','Other finds',(t,f)=>f.some(x=>x.kind!=='Hole'&&!isPlace(x))],['places','Places worth knowing',(t,f)=>f.some(isPlace)],['again','Places to revisit flags',(t,f)=>f.some(x=>x.again)],['base','Parking and camp',t=>bases().some(x=>x.trip===t.id)],['map','Map of your spots',(t,f)=>f.filter(hasPos).length>1],['walk','Your walk',t=>walksOf(t).length],['cost','Money spent',t=>num(t.cost)!=null],['people','Who came',t=>t.people]];
 let rpHow='rough',rpOff=new Set();
 const RPIC={exact:'<circle cx="24" cy="20" r="0"/><path d="M24 40C15 29 12 24 12 18a12 12 0 0 1 24 0c0 6-3 11-12 22Z" fill="#c2410c"/><circle cx="24" cy="18" r="5" fill="#fff7ea"/>',rough:'<rect x="11" y="9" width="26" height="26" rx="3" fill="#f5b921" fill-opacity=".45" stroke="#c98508" stroke-width="2.500" stroke-dasharray="5 4"/>',none:'<path d="M24 40C15 29 12 24 12 18a12 12 0 0 1 24 0c0 6-3 11-12 22Z" fill="#a8988a"/><circle cx="24" cy="18" r="5" fill="#fff7ea"/><path d="M9 37 39 7" stroke="#fff7ea" stroke-width="7" stroke-linecap="round"/><path d="M9 37 39 7" stroke="#b3261e" stroke-width="3.500" stroke-linecap="round"/>'};
 const rpic=k=>`<svg viewBox="0 0 48 44" width="58" height="53" aria-hidden="true"><path d="M3 9 17 4l14 5 14-5v31l-14 5-14-5-14 5Z" fill="#cfdcae"/><path d="M17 4v31M31 9v31" stroke="#a3b95c" stroke-width="1.500"/><path d="M3 27q10-7 18-2t24-6v5q-14 8-23 6T3 33Z" fill="#5fa9c4"/>${RPIC[k]}</svg>`;
@@ -813,19 +814,20 @@ function repPage(t,a,b,body){
   if(!box.open)box.showModal();for(const x of ['rg1','rg2'])paintSign(x,$(x).textContent);box.scrollTop=0;
 }
 function askReport(id,keep){
-  const t=trips.find(t=>t.id===id);if(!t)return;if(!keep){rpHow='rough';rpOff=new Set()}const f=of(id),parts=RPARTS.filter(x=>x[2](t,f));
+  const t=trips.find(t=>t.id===id);if(!t)return;if(!keep){rpHow='rough';rpOff=new Set()}const f=of(id),parts=RPARTS.map(x=>[...x,!!x[2](t,f)]),gaps=parts.some(x=>!x[3]);
   const w=(k,a,b)=>`<label><input type="radio" name="rhow" value="${k}" ${k===rpHow?'checked':''}>${rpic(k)}<span><b>${a}</b><small>${b}</small></span></label>`;
-  repPage(t,total(t)||'My trip',day(t.start)||'Trip report',`<fieldset class="rhow"><legend>How should your locations be shown?</legend>${w('rough','Rough area only','To the nearest 1 km square, with no map.')}${w('exact','Exact spots','Best for your own copy. Anyone you send it to can find your spots.')}${w('none','No locations','Leaves out every grid reference and the map.')}</fieldset>${parts.length?`<fieldset class="tgs rpin"><legend>What should go in?</legend>${parts.map(([k,n])=>`<label class="rq-${k}"><input type="checkbox" name="rin" value="${k}" ${rpOff.has(k)?'':'checked'}><span>${n}</span></label>`).join('')}</fieldset><p class="soft rpno">The map only goes in with Exact spots.</p>`:''}<button class="main frb" data-a="makereport" data-t="${esc(id)}">Make my report</button><p class="soft">The trip name, area, notes and photos go in as they are, so check them for anything that gives a spot away.</p>`);
+  repPage(t,total(t)||'My trip',day(t.start)||'Trip report',`<fieldset class="rhow"><legend>How should your locations be shown?</legend>${w('rough','Rough area only','To the nearest 1 km square, with no map.')}${w('exact','Exact spots','Best for your own copy. Anyone you send it to can find your spots.')}${w('none','No locations','Leaves out every grid reference and the map.')}</fieldset>${parts.length?`<fieldset class="tgs rpin"><legend>What should go in?</legend>${parts.map(([k,n,,has])=>has?`<label class="rq-${k}"><input type="checkbox" name="rin" value="${k}" ${rpOff.has(k)?'':'checked'}><span>${n}</span></label>`:`<label class="rq-${k} rpnone"><input type="checkbox" disabled aria-label="${n}: nothing in this trip yet"><span>${n}</span></label>`).join('')}</fieldset>${gaps?'<p class="soft rpgap">Greyed-out ones have nothing in this trip yet. Add some and they can go in.</p>':''}<p class="soft rpno">The map only goes in with Exact spots.</p>`:''}<button class="main frb" data-a="makereport" data-t="${esc(id)}">Make my report</button><p class="soft">The trip name, area, notes and photos go in as they are, so check them for anything that gives a spot away.</p>`);
 }
 // Leaves out whatever was switched off
 function trimReport(m){
   const off=k=>rpOff.has(k),bare=l=>l.map(x=>({...x,photos:[]}));
   if(off('photos')){m.hero='';for(const k of ['bases','holes','finds'])m[k]=bare(m[k]);m.days=m.days.map(d=>({...d,shots:[]}))}
-  if(off('words')){m.notes='';m.days=m.days.map(d=>({...d,says:[]}))}
-  if(off('finds'))m.holes=m.finds=[];
+  if(off('notes'))m.notes='';if(off('diary'))m.days=m.days.map(d=>({...d,says:[]}));
+  if(off('holes'))m.holes=[];if(off('finds'))m.finds=m.finds.filter(x=>x.place);if(off('places'))m.finds=m.finds.filter(x=>!x.place);
+  if(off('again'))for(const k of ['holes','finds'])m[k]=m[k].map(x=>({...x,again:false}));
   if(off('base'))m.bases=[];
-  if(off('map')){m.spots=[];m.route=[];m.walked=[]}
-  if(off('cost'))m.stats=m.stats.filter(x=>x[1]!=='spent');
+  if(off('map')){m.spots=[];m.route=[]}if(off('walk')){m.walked=[];m.route=[]}
+  if(off('stats'))m.stats=[];if(off('cost'))m.stats=m.stats.filter(x=>x[1]!=='spent');
   if(off('people'))m.people='';
   m.days=m.days.filter(d=>d.shots.length||d.says.length);return m;
 }
@@ -840,7 +842,7 @@ function reportOf(t,how){
     hero:cover(t),people:t.people||'',about:oneDay?'The day':'The trip',notes:(t.notes||'').trim(),
     bases:bases().filter(x=>x.trip===t.id).map(x=>({h:x.kind,note:x.note,photos:ok(x.photos),...ref(x)})),
     holes:h.map(x=>({h:nm(x)+(num(x.grams)>0?', '+wt(num(x.grams)):''),meta:[when1(x),...more(x),num(x.dug)!=null?num(x.dug)+' cm deep':'',x.ground].filter(Boolean).join(', '),items:things(x).map(oneThing),note:x.note,again:x.again,photos:ok(x.photos),...ref(x)})),
-    finds:o.map(x=>({h:heading(x),meta:[...under(x),when1(x),...more(x),num(x.depth)!=null?num(x.depth)+' cm deep':''].filter(Boolean).join(', '),note:x.note,again:x.again,photos:ok(x.photos),...ref(x)})),
+    finds:o.map(x=>({place:isPlace(x),h:heading(x),meta:[...under(x),when1(x),...more(x),num(x.depth)!=null?num(x.depth)+' cm deep':''].filter(Boolean).join(', '),note:x.note,again:x.again,photos:ok(x.photos),...ref(x)})),
     spots:how==='exact'?pos.map(x=>({x:(x.lng-pos[0].lng)*kx,y:(x.lat-pos[0].lat)*k,g:num(x.grams)||0,label:[x.kind==='Hole'?nm(x):num(x.grams)>0?'':nm(x),num(x.grams)>0?wt(num(x.grams)):''].filter(Boolean).join(', ')})):[],
     walked:walksOf(t).map(walkWords).filter(Boolean),route:how==='exact'?walksOf(t).flatMap(lineOf).map(l=>l.map(q=>[(q[1]-org.lng)*kx,(q[0]-org.lat)*k])):[],
     dayTitles:!oneDay||dates.some(d=>d!==t.start),days:dates.map(d=>({h:day(d)||'No date',says:n.filter(x=>(x.date||'')===d).map(x=>({time:x.time,text:noteWords(x)||'Voice recording. Listen to it in the app.'})),shots:s.filter(x=>(x.date||'')===d).map(x=>({id:x.photo,cap:[more(x).join(', '),x.note].filter(Boolean).join('. '),...ref(x)}))})),

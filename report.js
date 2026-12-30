@@ -72,7 +72,7 @@ newPage();
   ops.push(()=>{const g=c.createLinearGradient(0,0,0,sh*.8);g.addColorStop(0,'#ffd9a8');g.addColorStop(1,'#fff0d6');c.fillStyle=g;c.fillRect(0,0,W,sh);if(art)c.drawImage(art,0,sh-266,W,280)});
   box(0,sh-22,W,H-sh+22,22,'#fff');
   text('Prospector\'s Toolkit',L,24,M(14),INK);let ty=46;for(const l of t){text(l,L,ty,Z(size),INK);ty+=lh}ty+=10;for(const l of sub){text(l,L,ty,B(15),INK);ty+=20}
-  y=sh;const cols=m.stats.length,cw=CW/cols;m.stats.forEach((s,i)=>{const w=Math.max(width(s[0],Z(27)),width(s[1],B(14))),x=cols===1?L:L+(CW-w)*i/(cols-1);text(s[0],x,y,Z(27),INK);text(s[1],x,y+31,B(14),SOFT)});y+=64;
+  y=sh;const cols=m.stats.length,cw=CW/cols;m.stats.forEach((s,i)=>{const w=Math.max(width(s[0],Z(27)),width(s[1],B(14))),x=cols===1?L:L+(CW-w)*i/(cols-1);text(s[0],x,y,Z(27),INK);text(s[1],x,y+31,B(14),SOFT)});y+=cols?64:10;
 }
 if(m.hero){photo(m.hero,L,y,CW,200);y+=212}
 if(m.people)para('With '+m.people,M(14.5));
